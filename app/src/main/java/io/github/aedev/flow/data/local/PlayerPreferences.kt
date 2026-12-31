@@ -2452,8 +2452,8 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching {
-                    HomeFeedColumns.valueOf(preferences[Keys.HOME_FEED_COLUMNS] ?: HomeFeedColumns.AUTO.name)
-                }.getOrDefault(HomeFeedColumns.AUTO)
+                    HomeFeedColumns.valueOf(preferences[Keys.HOME_FEED_COLUMNS] ?: HomeFeedColumns.TWO.name)
+                }.getOrDefault(HomeFeedColumns.TWO)
             }
 
     suspend fun setHomeFeedColumns(columns: HomeFeedColumns) {
