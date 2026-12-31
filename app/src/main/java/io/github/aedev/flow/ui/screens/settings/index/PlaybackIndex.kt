@@ -287,6 +287,15 @@ internal object PlaybackIndex {
             section = R.string.settings_section_language_captions,
             destination = page,
         )
+    val translateSubtitles =
+        SettingEntry(
+            key = "playback.translate_subtitles",
+            title = R.string.player_settings_translate_subtitles,
+            summary = R.string.player_settings_translate_subtitles_subtitle,
+            keywords = R.string.settings_keywords_captions,
+            section = R.string.settings_section_language_captions,
+            destination = page,
+        )
     val relatedVideos =
         SettingEntry(
             key = "playback.related_videos",
@@ -537,6 +546,7 @@ internal object PlaybackIndex {
                 audioLanguage,
                 subtitleLanguage,
                 autoCaptions,
+                translateSubtitles,
                 relatedVideos,
                 relatedCollections,
                 relatedCardStyle,

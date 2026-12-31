@@ -2083,6 +2083,8 @@
     <string name="player_settings_subtitle_language_none_desc">Use the first caption track the video offers</string>
     <string name="player_settings_auto_enable_subtitles">Turn Captions On Automatically</string>
     <string name="player_settings_auto_enable_subtitles_subtitle">Turn on captions in your preferred language</string>
+    <string name="player_settings_translate_subtitles">Translate Captions to Chinese</string>
+    <string name="player_settings_translate_subtitles_subtitle">Translate non-Chinese captions into Simplified Chinese</string>
     <string name="player_settings_video_codec">Default Video Codec</string>
     <string name="quality_codec_av1_no_hardware">%1$s. No hardware AV1 here, so another codec plays</string>
     <string name="player_settings_video_codec_dialog_title">Default Video Codec</string>

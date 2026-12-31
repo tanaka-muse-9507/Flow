@@ -243,6 +243,7 @@ internal fun SettingsListScope.playbackSections(
             subtitleLanguageLabel(code)
         }
         switch(PlaybackIndex.autoCaptions, viewModel.autoCaptions, viewModel::setAutoCaptions)
+        switch(PlaybackIndex.translateSubtitles, viewModel.translateSubtitles, viewModel::setTranslateSubtitles)
     }
     watchPageSection(viewModel, state, openDialog)
     shortsPlayerSection(viewModel, state, openDialog)

@@ -23,6 +23,7 @@ import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.extractor.DefaultExtractorsFactory
 import io.github.aedev.flow.R
 import io.github.aedev.flow.player.analytics.VideoStartupTrace
+import io.github.aedev.flow.player.subtitle.SubtitleTranslate
 import io.github.aedev.flow.player.cache.PlayerCacheManager
 import io.github.aedev.flow.player.config.PlayerConfig
 import io.github.aedev.flow.player.datasource.platformCaptionTransportOrNull
@@ -504,7 +505,7 @@ class MediaLoader(
                     }
                 val otherTransport = dataSourceFactory.takeIf { factory === captionTransport }
                 SingleSampleMediaSource
-                    .Factory(captionDataSourceFactory(caption, factory, otherTransport, label))
+                    .Factory(SubtitleTranslate.wrap(appContext, caption, captionDataSourceFactory(caption, factory, otherTransport, label)))
                     .setLoadErrorHandlingPolicy(SubtitleLoadErrorHandlingPolicy(caption.isTranslated))
                     // Stays true: a propagated subtitle error would surface as a fatal
                     // ExoPlaybackException and stop the video over a failed sidecar text track.

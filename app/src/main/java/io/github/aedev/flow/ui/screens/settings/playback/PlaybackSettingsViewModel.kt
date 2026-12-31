@@ -131,6 +131,7 @@ class PlaybackSettingsViewModel
         val audioLanguage = preferences.preferredAudioLanguage.asState(ORIGINAL_AUDIO)
         val subtitleLanguage = preferences.preferredSubtitleLanguage.asState(CaptionTrackResolver.NO_PREFERRED_LANGUAGE)
         val autoCaptions = preferences.autoEnableSubtitles.asState(false)
+        val translateSubtitles = preferences.translateSubtitlesToChinese.asState(true)
 
         val relatedVideos = preferences.showRelatedVideos.asState(true)
         val relatedCollections = preferences.showRelatedCollections.asState(true)
@@ -376,6 +377,8 @@ class PlaybackSettingsViewModel
         fun setSubtitleLanguage(value: String) = write { preferences.setPreferredSubtitleLanguage(value) }
 
         fun setAutoCaptions(value: Boolean) = write { preferences.setAutoEnableSubtitles(value) }
+
+        fun setTranslateSubtitles(value: Boolean) = write { preferences.setTranslateSubtitlesToChinese(value) }
 
         fun setRelatedVideos(value: Boolean) = write { preferences.setShowRelatedVideos(value) }
 

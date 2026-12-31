@@ -176,6 +176,7 @@ class PlayerPreferences(
 
         // Subtitle preferences
         val AUTO_ENABLE_SUBTITLES = booleanPreferencesKey("auto_enable_subtitles")
+        val TRANSLATE_SUBTITLES_TO_CHINESE = booleanPreferencesKey("translate_subtitles_to_chinese")
 
         // UI preferences
         val GRID_ITEM_SIZE = stringPreferencesKey("grid_item_size")
@@ -3961,6 +3962,19 @@ class PlayerPreferences(
     suspend fun setAutoEnableSubtitles(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.AUTO_ENABLE_SUBTITLES] = enabled
+        }
+    }
+
+    /** Fork patch: translate non-Chinese captions into Simplified Chinese. On by default. */
+    val translateSubtitlesToChinese: Flow<Boolean> =
+        context.playerPreferencesDataStore.data
+            .map { preferences ->
+                preferences[Keys.TRANSLATE_SUBTITLES_TO_CHINESE] ?: true
+            }.distinctUntilChanged()
+
+    suspend fun setTranslateSubtitlesToChinese(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.TRANSLATE_SUBTITLES_TO_CHINESE] = enabled
         }
     }
 
