@@ -107,6 +107,8 @@ android {
         }
         create("foss") {
             dimension = "version"
+            // Fork build (流光): installs beside the original Flow instead of colliding with it.
+            applicationIdSuffix = ".liuguang"
             buildConfigField("Boolean", "UPDATER_ENABLED", "false")
             buildConfigField("String", "UPDATE_APK_PREFIX", "\"flow-foss\"")
         }

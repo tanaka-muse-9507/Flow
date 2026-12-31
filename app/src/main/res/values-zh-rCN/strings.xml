@@ -5383,4 +5383,6 @@
     <plurals name="content_settings_watched_threshold_70">
         <item quantity="other">当视频播放到 70% 时</item>
     </plurals>
+    <string name="player_settings_translate_subtitles">字幕翻译成中文</string>
+    <string name="player_settings_translate_subtitles_subtitle">把非中文字幕翻译成简体中文</string>
 </resources>
