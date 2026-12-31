@@ -29,6 +29,7 @@ import io.github.aedev.flow.data.model.VideoCollaborator
 import io.github.aedev.flow.innertube.pages.ChannelBadge
 import io.github.aedev.flow.ui.components.layout.navigation.LocalMediaNavigator
 import io.github.aedev.flow.ui.components.shared.ChannelAvatarStack
+import io.github.aedev.flow.ui.components.shared.rememberChineseText
 import io.github.aedev.flow.ui.components.shared.ChannelOrganizeTarget
 import io.github.aedev.flow.ui.components.shared.CollaboratorsBottomSheet
 import io.github.aedev.flow.ui.components.shared.FlowSubscribeButton
@@ -144,7 +145,7 @@ internal fun VideoInfoSection(
             superTitle?.let { VideoSuperTitle(it) }
 
             Text(
-                text = title,
+                text = rememberChineseText(title),
                 style = MaterialTheme.typography.headlineMediumEmphasized,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = if (titleMaxLines <= 0) Int.MAX_VALUE else titleMaxLines,

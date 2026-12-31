@@ -114,9 +114,13 @@ fun FlowDescriptionBottomSheet(
     val scope = rememberCoroutineScope()
     var translated by remember(video.id) { mutableStateOf<TitledTranslation?>(null) }
     var translating by remember(video.id) { mutableStateOf(false) }
+    // Fork patch (流光): description in Chinese by default, original via the setting.
+    val autoChinese = rememberChineseText(descriptionText.take(4000))
     val shownDescription =
-        remember(translated, descriptionBlocks) {
+        remember(translated, descriptionBlocks, autoChinese, descriptionText) {
             translated?.body?.takeIf { it.isNotBlank() }?.let { listOf(DescriptionBlock.Text(AnnotatedString(it))) }
+                ?: autoChinese.takeIf { it.isNotBlank() && it != descriptionText.take(4000) }
+                    ?.let { listOf(DescriptionBlock.Text(AnnotatedString(it))) }
                 ?: descriptionBlocks
         }
 

@@ -6347,4 +6347,8 @@
     <string name="auth_feed_signed_out">Sign in with YouTube from your profile to see your YouTube home. Showing Flow\'s instead.</string>
     <string name="auth_feed_expired">YouTube signed you out. Sign in again from your profile. Showing Flow\'s feed instead.</string>
     <string name="auth_feed_failed">Couldn\'t load your YouTube home. Showing Flow\'s instead.</string>
+    <string name="player_settings_bilingual_subtitles">Bilingual Subtitles</string>
+    <string name="player_settings_bilingual_subtitles_subtitle">Show the original line above the Chinese translation</string>
+    <string name="player_settings_translate_titles">Translate Titles to Chinese</string>
+    <string name="player_settings_translate_titles_subtitle">Titles, descriptions and comments in Chinese; off shows the original</string>
 </resources>

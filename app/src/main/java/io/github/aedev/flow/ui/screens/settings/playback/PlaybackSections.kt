@@ -244,6 +244,8 @@ internal fun SettingsListScope.playbackSections(
         }
         switch(PlaybackIndex.autoCaptions, viewModel.autoCaptions, viewModel::setAutoCaptions)
         switch(PlaybackIndex.translateSubtitles, viewModel.translateSubtitles, viewModel::setTranslateSubtitles)
+        switch(PlaybackIndex.bilingualSubtitles, viewModel.bilingualSubtitles, viewModel::setBilingualSubtitles)
+        switch(PlaybackIndex.translateTitles, viewModel.translateTitles, viewModel::setTranslateTitles)
     }
     watchPageSection(viewModel, state, openDialog)
     shortsPlayerSection(viewModel, state, openDialog)

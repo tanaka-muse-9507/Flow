@@ -69,15 +69,20 @@ object SubtitleTranslate {
         return DataSource.Factory { TranslatingDataSource(appContext, caption, delegate) }
     }
 
-    internal fun enabled(context: Context): Boolean =
+    internal fun enabled(context: Context): Boolean = flags(context).first
+
+    internal fun bilingual(context: Context): Boolean = flags(context).second
+
+    private fun flags(context: Context): Pair<Boolean, Boolean> =
         runCatching {
             runBlocking {
                 withTimeoutOrNull(2_000) {
-                    PlayerPreferences(context).translateSubtitlesToChinese.first()
-                } ?: true
+                    val prefs = PlayerPreferences(context)
+                    prefs.translateSubtitlesToChinese.first() to prefs.bilingualSubtitles.first()
+                } ?: (true to true)
             }
         }.onFailure { Log.w(TAG, "enabled check failed error=${it.javaClass.simpleName}, defaulting on") }
-            .getOrDefault(true)
+            .getOrDefault(true to true)
 }
 
 @UnstableApi
@@ -117,7 +122,7 @@ private class TranslatingDataSource(
         Log.i(TAG, "open lang=${caption.languageTag} format=${caption.format} bytes=${bytes.size} enabled=$enabled")
         val translated =
             if (enabled) {
-                runCatching { CaptionTranslator.translateDocument(context, caption.format, bytes) }
+                runCatching { CaptionTranslator.translateDocument(context, caption.format, bytes, SubtitleTranslate.bilingual(context)) }
                     .onFailure { Log.w(TAG, "translate failed error=${it.javaClass.simpleName}", it) }
                     .getOrNull()
             } else {
@@ -187,8 +192,9 @@ internal object CaptionTranslator {
         context: Context,
         format: CaptionFormat,
         bytes: ByteArray,
+        bilingual: Boolean = true,
     ): ByteArray? {
-        val cacheFile = cacheFile(context, bytes)
+        val cacheFile = cacheFile(context, bytes, bilingual)
         if (cacheFile.isFile) {
             val cached = cacheFile.readBytes()
             if (cached.isNotEmpty()) {
@@ -201,8 +207,8 @@ internal object CaptionTranslator {
         Log.i(TAG, "document format=$format chars=${document.length} head=$head")
         val result =
             when (format) {
-                CaptionFormat.SRV3 -> translateSrv3(document)
-                CaptionFormat.VTT -> translateVtt(document)
+                CaptionFormat.SRV3 -> translateSrv3(document, bilingual)
+                CaptionFormat.VTT -> translateVtt(document, bilingual)
                 else -> null
             } ?: run {
                 Log.w(TAG, "parse produced no translation format=$format")
@@ -229,13 +235,14 @@ internal object CaptionTranslator {
     private fun cacheFile(
         context: Context,
         bytes: ByteArray,
+        bilingual: Boolean,
     ): File {
-        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes + if (bilingual) byteArrayOf(1) else byteArrayOf(0))
         val name = digest.joinToString("") { "%02x".format(it) }
-        return File(File(context.cacheDir, "subtitle-translate-v2"), "$name.txt")
+        return File(File(context.cacheDir, "subtitle-translate-v3"), "$name.txt")
     }
 
-    private fun translateSrv3(document: String): Translated? {
+    private fun translateSrv3(document: String, bilingual: Boolean): Translated? {
         val matches = paragraphPattern.findAll(document).toList()
         Log.i(TAG, "srv3 paragraphs=${matches.size}")
         if (matches.isEmpty()) return null
@@ -247,15 +254,27 @@ internal object CaptionTranslator {
             builder.append(document, cursor, match.range.first)
             val text = outcome.texts[index].ifBlank { segments[index] }
             builder.append("<p").append(match.groupValues[1]).append(">")
-            builder.append(escapeXml(text))
+            if (bilingual && text != segments[index] && segments[index].isNotBlank()) {
+                builder.append("<s p=\"9001\">").append(escapeXml(segments[index])).append("</s>\\n")
+                builder.append("<s p=\"9002\">").append(escapeXml(text)).append("</s>")
+            } else {
+                builder.append(escapeXml(text))
+            }
             builder.append("</p>")
             cursor = match.range.last + 1
         }
         builder.append(document, cursor, document.length)
-        return Translated(builder.toString().encodeToByteArray(), outcome.coverage)
+        var result = builder.toString()
+        if (bilingual && "</head>" in result) {
+            result = result.replace(
+                "</head>",
+                "<pen id=\"9001\" sz=\"70\" fc=\"#CCCCCC\" /><pen id=\"9002\" sz=\"115\" /></head>",
+            )
+        }
+        return Translated(result.encodeToByteArray(), outcome.coverage)
     }
 
-    private fun translateVtt(document: String): Translated? {
+    private fun translateVtt(document: String, bilingual: Boolean): Translated? {
         val lines = document.lines()
         val groups = mutableListOf<IntRange>()
         var start = -1
@@ -289,7 +308,13 @@ internal object CaptionTranslator {
         val outcome = translateSegments(segments) ?: return null
         val out = lines.toMutableList()
         groups.forEachIndexed { index, range ->
-            out[range.first] = outcome.texts[index].ifBlank { segments[index] }
+            val text = outcome.texts[index].ifBlank { segments[index] }
+            out[range.first] =
+                if (bilingual && text != segments[index] && segments[index].isNotBlank()) {
+                    segments[index] + "\n" + text
+                } else {
+                    text
+                }
             for (lineIndex in range.first + 1..range.last) out[lineIndex] = ""
         }
         return Translated(out.joinToString("\n").encodeToByteArray(), outcome.coverage)
@@ -299,6 +324,12 @@ internal object CaptionTranslator {
         val texts: List<String>,
         val coverage: Double,
     )
+
+    /** Batch-translates UI text (titles/descriptions/comments); original kept where untranslated. */
+    fun translateTexts(texts: List<String>): List<String> =
+        translateSegments(texts)?.texts ?: texts
+
+    fun needsChineseTranslation(text: String): Boolean = needsTranslation(text)
 
     /** Translates unique segments in parallel batches; null when nothing could be translated. */
     private fun translateSegments(segments: List<String>): Outcome? {

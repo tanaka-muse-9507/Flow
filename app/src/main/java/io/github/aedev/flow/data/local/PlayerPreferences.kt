@@ -177,6 +177,8 @@ class PlayerPreferences(
         // Subtitle preferences
         val AUTO_ENABLE_SUBTITLES = booleanPreferencesKey("auto_enable_subtitles")
         val TRANSLATE_SUBTITLES_TO_CHINESE = booleanPreferencesKey("translate_subtitles_to_chinese")
+        val BILINGUAL_SUBTITLES = booleanPreferencesKey("bilingual_subtitles")
+        val TRANSLATE_TITLES_TO_CHINESE = booleanPreferencesKey("translate_titles_to_chinese")
 
         // UI preferences
         val GRID_ITEM_SIZE = stringPreferencesKey("grid_item_size")
@@ -3831,7 +3833,7 @@ class PlayerPreferences(
                 val bottomPadding = preferences[Keys.SUBTITLE_BOTTOM_PADDING] ?: SubtitleStyle.DEFAULT_BOTTOM_PADDING
                 val fullscreenBottomPadding = preferences[Keys.SUBTITLE_FULLSCREEN_BOTTOM_PADDING] ?: bottomPadding
                 SubtitleStyle(
-                    fontSize = preferences[Keys.SUBTITLE_FONT_SIZE] ?: 14f,
+                    fontSize = preferences[Keys.SUBTITLE_FONT_SIZE] ?: 18f,
                     textColor = Color(preferences[Keys.SUBTITLE_TEXT_COLOR] ?: Color.White.toArgb()),
                     backgroundColor =
                         Color(
@@ -3975,6 +3977,30 @@ class PlayerPreferences(
     suspend fun setTranslateSubtitlesToChinese(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.TRANSLATE_SUBTITLES_TO_CHINESE] = enabled
+        }
+    }
+
+    /** Fork patch: show the original caption line above the Chinese translation. On by default. */
+    val bilingualSubtitles: Flow<Boolean> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.BILINGUAL_SUBTITLES] ?: true }
+            .distinctUntilChanged()
+
+    suspend fun setBilingualSubtitles(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.BILINGUAL_SUBTITLES] = enabled
+        }
+    }
+
+    /** Fork patch: translate video titles, descriptions and comments into Chinese. On by default. */
+    val translateTitlesToChinese: Flow<Boolean> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.TRANSLATE_TITLES_TO_CHINESE] ?: true }
+            .distinctUntilChanged()
+
+    suspend fun setTranslateTitlesToChinese(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.TRANSLATE_TITLES_TO_CHINESE] = enabled
         }
     }
 

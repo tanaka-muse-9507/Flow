@@ -13,6 +13,7 @@ internal data class Srv3Pen(
     val foregroundOpacity: Int? = null,
     val backgroundColor: String? = null,
     val backgroundOpacity: Int? = null,
+    val fontScalePercent: Int? = null,
 )
 
 /** A caption window declared by a YouTube srv3 `<wp>`/`<ws>` pair, referenced by id from a `<p>`. */
@@ -183,6 +184,7 @@ private fun XmlPullParser.toPen(): Srv3Pen =
         foregroundOpacity = getAttributeValue(null, "fo")?.toIntOrNull(),
         backgroundColor = getAttributeValue(null, "bc"),
         backgroundOpacity = getAttributeValue(null, "bo")?.toIntOrNull(),
+        fontScalePercent = getAttributeValue(null, "sz")?.toIntOrNull(),
     )
 
 /** YouTube encodes explicit line breaks as a literal two-character backslash-n escape, not a real newline. */

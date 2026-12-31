@@ -25,7 +25,7 @@ enum class SubtitleFont { APP, SYSTEM, IMPORTED }
  * landscape fullscreen and in vertical fullscreen.
  */
 data class SubtitleStyle(
-    val fontSize: Float = 14f,
+    val fontSize: Float = 18f,
     val textColor: Color = Color.White,
     val backgroundColor: Color = Color.Black.copy(alpha = 0.6f),
     val windowColor: Color = Color.Transparent,
