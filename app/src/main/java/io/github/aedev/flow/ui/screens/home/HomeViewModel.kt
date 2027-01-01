@@ -11,6 +11,7 @@ import io.github.aedev.flow.data.community.PostCommentsLoader
 import io.github.aedev.flow.data.engagement.FeedInvalidationBus
 import io.github.aedev.flow.data.engagement.HiddenPositions
 import io.github.aedev.flow.data.feed.FeedPrefetchQueue
+import io.github.aedev.flow.data.liuguang.HomeRssSupply
 import io.github.aedev.flow.data.local.HomeFeedCacheRepository
 import io.github.aedev.flow.data.local.SubscriptionRepository
 import io.github.aedev.flow.data.local.ViewHistory
@@ -62,6 +63,7 @@ class HomeViewModel
         private val shortsQueueHandoff: io.github.aedev.flow.data.shorts.queue.ShortsQueueHandoff,
         private val feedSources: HomeFeedSources,
         private val homeSubscriptionUploads: HomeSubscriptionUploads,
+        private val homeRssSupply: HomeRssSupply,
         private val persistentHomeFeedCache: HomeFeedCacheRepository,
         private val viewHistory: ViewHistory,
         private val watchProgress: WatchProgressStore,
@@ -136,6 +138,7 @@ class HomeViewModel
                 neighbourChannels = neighbourChannels,
                 feedSources = feedSources,
                 persistentHomeFeedCache = persistentHomeFeedCache,
+                homeRssSupply = homeRssSupply,
             )
 
         private val feedLoader =

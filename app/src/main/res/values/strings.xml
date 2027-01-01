@@ -5913,6 +5913,7 @@
     <string name="home_origin_channel_memory">From a channel you often watch</string>
     <string name="home_origin_neighbour">A channel like %1$s</string>
     <string name="home_origin_neighbour_unnamed">A channel like the ones you follow</string>
+    <string name="home_origin_liuguang_seed">From the Liuguang seed pool</string>
     <string name="home_origin_neighbour_pair">%1$s and %2$s</string>
     <string name="home_origin_entry_first_page">On the first page</string>
     <string name="home_origin_entry_later">Added after the first page</string>

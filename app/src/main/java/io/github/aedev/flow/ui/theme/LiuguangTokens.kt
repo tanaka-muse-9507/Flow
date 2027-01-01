@@ -23,10 +23,18 @@ object LiuguangTokens {
 
     val HomeOuterPadding = 12.dp
     val HomeColumnGap = 8.dp
+    val HomeRowGap = 12.dp
+    val CardPadding = 12.dp
+    val CardContentGap = 6.dp
+    val ChipGap = 8.dp
+    val ChipHeight = 32.dp
+    val TopBarHeight = 56.dp
     val CardCorner = 16.dp
     val ChipCorner = 999.dp
     val CardTitleSize = 14.sp
+    val CardTitleLineHeight = 20.sp
     val CardMetaSize = 12.sp
+    val CardMetaLineHeight = 17.sp
     val HeadlineSize = 22.sp
 
     const val SLOGAN = "像听音乐一样刷视频"

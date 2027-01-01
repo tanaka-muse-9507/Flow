@@ -14,6 +14,8 @@ class LiuguangPoolTest {
         assertEquals(3, SeedPool.channels.count { it.tier == PoolTier.OBSERVE })
         assertEquals(SeedPool.channels.size, SeedPool.channels.map { it.id }.distinct().size)
         assertTrue(SeedPool.supplyReady.all { it.identityVerified && it.tier == PoolTier.FORMAL })
+        assertEquals(30, SeedPool.supplyReady.size)
+        assertEquals(14, SeedPool.supplyReady.count { it.language == PoolLanguage.ZH })
     }
 
     @Test
@@ -45,6 +47,63 @@ class LiuguangPoolTest {
                 MixCandidate("v$i", "c$i", PoolLanguage.ZH, PoolCategory.TECH, 1000L - i)
             }
         assertEquals(5, FeedMixer.mix(zhOnly, 20, 1000L).size)
+    }
+
+    @Test
+    fun mixerTrimsExcessLanguageInsteadOfBreakingBalance() {
+        val now = 1_000_000_000_000L
+        val zh =
+            (0 until 3).map { i ->
+                MixCandidate("zh$i", "zc$i", PoolLanguage.ZH, PoolCategory.entries[i % 3], now - i * 1000L)
+            }
+        val en =
+            (0 until 40).map { i ->
+                MixCandidate("en$i", "ec$i", PoolLanguage.EN, PoolCategory.entries[i % 3], now - i * 500L)
+            }
+        val mixed = FeedMixer.mix(zh + en, limit = 20, nowMs = now)
+        assertEquals(3, mixed.count { it.language == PoolLanguage.ZH })
+        assertEquals(3, mixed.count { it.language == PoolLanguage.EN })
+    }
+
+    @Test
+    fun mixerFillsFullWindowOnRealPoolShape() {
+        val now = 1_000_000_000_000L
+        val zhCategories =
+            List(6) { PoolCategory.TECH } + List(3) { PoolCategory.FINANCE } +
+                List(5) { PoolCategory.HUMANITIES }
+        val enCategories =
+            List(9) { PoolCategory.TECH } + List(4) { PoolCategory.FINANCE } +
+                List(3) { PoolCategory.HUMANITIES }
+        val candidates =
+            zhCategories.flatMapIndexed { channel, category ->
+                (0 until 5).map { entry ->
+                    MixCandidate(
+                        "zh$channel-$entry",
+                        "zc$channel",
+                        PoolLanguage.ZH,
+                        category,
+                        now - (channel * 7 + entry * 131) * 1000L,
+                    )
+                }
+            } +
+                enCategories.flatMapIndexed { channel, category ->
+                    (0 until 5).map { entry ->
+                        MixCandidate(
+                            "en$channel-$entry",
+                            "ec$channel",
+                            PoolLanguage.EN,
+                            category,
+                            now - (channel * 11 + entry * 149 + 3) * 1000L,
+                        )
+                    }
+                }
+        val mixed = FeedMixer.mix(candidates, limit = 20, nowMs = now)
+        assertEquals(20, mixed.size)
+        assertEquals(10, mixed.count { it.language == PoolLanguage.ZH })
+        assertEquals(10, mixed.count { it.language == PoolLanguage.EN })
+        assertEquals(10, mixed.count { it.category == PoolCategory.TECH })
+        assertEquals(4, mixed.count { it.category == PoolCategory.FINANCE })
+        assertEquals(6, mixed.count { it.category == PoolCategory.HUMANITIES })
     }
 
     @Test

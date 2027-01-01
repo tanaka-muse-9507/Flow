@@ -480,6 +480,7 @@ internal class HomeFeedLoader(
 
                     wave2.startWave2Discovery(finalMix, userSubs, taste)
                     lateMerges.startSubscriptionTopUp(userSubs, storedFeed)
+                    lateMerges.startLiuguangRssSupply()
                     lateMerges.startChannelMemoryRefresh(userSubs)
                     val offTopicNeighbours = rawNeighbours.map { it.channelId }.toSet() - lanes.relevantNeighbourChannels
                     lateMerges.startNeighbourRefresh(neighbours, offTopicNeighbours, storedFeed, userSubs)

@@ -17,13 +17,14 @@ data class HomeCardOrigin(
     val detail: String? = null,
     val entry: Entry? = null,
 ) {
-    enum class Kind { SUBSCRIPTION, RELATED, SEARCH, CHANNEL_MEMORY, NEIGHBOUR }
+    enum class Kind { SUBSCRIPTION, RELATED, SEARCH, CHANNEL_MEMORY, NEIGHBOUR, LIUGUANG_SEED }
 
     enum class Entry { FIRST_PAGE, LATER, KEPT }
 
     companion object {
         val subscription = HomeCardOrigin(Kind.SUBSCRIPTION)
         val channelMemory = HomeCardOrigin(Kind.CHANNEL_MEMORY)
+        val liuguangSeed = HomeCardOrigin(Kind.LIUGUANG_SEED)
 
         fun related(seedTitle: String?) = HomeCardOrigin(Kind.RELATED, seedTitle)
 
@@ -57,6 +58,10 @@ internal fun HomeCardOrigin.label(): String =
         HomeCardOrigin.Kind.NEIGHBOUR -> {
             detail?.let { stringResource(R.string.home_origin_neighbour, it) }
                 ?: stringResource(R.string.home_origin_neighbour_unnamed)
+        }
+
+        HomeCardOrigin.Kind.LIUGUANG_SEED -> {
+            stringResource(R.string.home_origin_liuguang_seed)
         }
     }
 
@@ -132,6 +137,7 @@ private fun originsOfKinds(sources: Map<String, String>): Map<String, HomeCardOr
             when (source) {
                 HomeCardOrigin.Kind.CHANNEL_MEMORY.name -> HomeCardOrigin.channelMemory
                 HomeCardOrigin.Kind.NEIGHBOUR.name -> HomeCardOrigin.neighbour(null)
+                HomeCardOrigin.Kind.LIUGUANG_SEED.name -> HomeCardOrigin.liuguangSeed
                 else -> null
             }?.let { id to it }
         }.toMap()

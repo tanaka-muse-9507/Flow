@@ -19,23 +19,23 @@ data class SeedChannel(
     val identityVerified: Boolean get() = handle != null || channelId != null
 }
 
-/** 流光预制池 v0.2：中文14/英文16正式，观察3。待核 handle 留空，核不到不进供给。 */
+/** 流光预制池 v0.2：中文14/英文16正式，观察3。中文8个待核身份已于 2027-01-01 核实补齐，正式池全进供给。 */
 object SeedPool {
     val channels: List<SeedChannel> =
         listOf(
             SeedChannel("zh-hungyi-lee", "李宏毅 Hung-yi Lee", "@HungyiLeeNTU", language = PoolLanguage.ZH, category = PoolCategory.TECH),
-            SeedChannel("zh-laoshi-tanxin", "老石谈芯", null, language = PoolLanguage.ZH, category = PoolCategory.TECH),
+            SeedChannel("zh-laoshi-tanxin", "老石谈芯", null, channelId = "UC5mVFJf71Ax6TJZcbmTnilw", language = PoolLanguage.ZH, category = PoolCategory.TECH),
             SeedChannel("zh-linyi", "林亦LYi", "@lyi", language = PoolLanguage.ZH, category = PoolCategory.TECH),
-            SeedChannel("zh-geekerwan", "极客湾 Geekerwan", null, language = PoolLanguage.ZH, category = PoolCategory.TECH),
-            SeedChannel("zh-tech-shrimp", "技术爬爬虾", null, language = PoolLanguage.ZH, category = PoolCategory.TECH),
-            SeedChannel("zh-chaiknows", "柴知道", null, language = PoolLanguage.ZH, category = PoolCategory.TECH),
-            SeedChannel("zh-xiaolin", "小Lin说", null, language = PoolLanguage.ZH, category = PoolCategory.FINANCE),
+            SeedChannel("zh-geekerwan", "极客湾 Geekerwan", "@geekerwan1024", channelId = "UCeUJO1H3TEXu2syfAAPjYKQ", language = PoolLanguage.ZH, category = PoolCategory.TECH),
+            SeedChannel("zh-tech-shrimp", "技术爬爬虾", "@tech-shrimp", channelId = "UCa6D2k5qhpOI9I-WT8fpd6g", language = PoolLanguage.ZH, category = PoolCategory.TECH),
+            SeedChannel("zh-chaiknows", "柴知道", "@chaiknowsofficialchannel982", channelId = "UCQtwvRQWnT5Buh9hpvNNryQ", language = PoolLanguage.ZH, category = PoolCategory.TECH),
+            SeedChannel("zh-xiaolin", "小Lin说", "@xiao_lin_shuo", channelId = "UCilwQlk62k1z7aUEZPOB6yw", language = PoolLanguage.ZH, category = PoolCategory.FINANCE),
             SeedChannel("zh-dannydata", "小丹尼 DannyData", "@dannydata", language = PoolLanguage.ZH, category = PoolCategory.FINANCE),
             SeedChannel("zh-iclab", "IC实验室", "@iclab", language = PoolLanguage.ZH, category = PoolCategory.FINANCE),
-            SeedChannel("zh-mindi", "敏迪選讀", null, language = PoolLanguage.ZH, category = PoolCategory.HUMANITIES),
-            SeedChannel("zh-xiaoyuehan", "小约翰可汗", null, language = PoolLanguage.ZH, category = PoolCategory.HUMANITIES),
+            SeedChannel("zh-mindi", "敏迪選讀", null, channelId = "UCH6GnFl2Lk2sxDGdV7GuJzA", language = PoolLanguage.ZH, category = PoolCategory.HUMANITIES),
+            SeedChannel("zh-xiaoyuehan", "小约翰可汗", null, channelId = "UCAeIZxbLS06qOpBTAGT1qxA", language = PoolLanguage.ZH, category = PoolCategory.HUMANITIES),
             SeedChannel("zh-shipindao", "食贫道", "@shipindao", language = PoolLanguage.ZH, category = PoolCategory.HUMANITIES),
-            SeedChannel("zh-li-tianhao", "李天豪", null, language = PoolLanguage.ZH, category = PoolCategory.HUMANITIES),
+            SeedChannel("zh-li-tianhao", "李天豪", "@leecehao", channelId = "UCOrcp--cu4Egwdc07X44btA", language = PoolLanguage.ZH, category = PoolCategory.HUMANITIES),
             SeedChannel("zh-fan-qi-fei", "范琪斐的美國時間", "@fanamericantime", language = PoolLanguage.ZH, category = PoolCategory.HUMANITIES),
             SeedChannel("en-asianometry", "Asianometry", "@Asianometry", language = PoolLanguage.EN, category = PoolCategory.TECH),
             SeedChannel("en-sebastian-lague", "Sebastian Lague", "@SebastianLague", language = PoolLanguage.EN, category = PoolCategory.TECH, lowFrequencyExempt = true),

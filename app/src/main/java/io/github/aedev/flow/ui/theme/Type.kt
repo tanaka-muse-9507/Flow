@@ -13,12 +13,14 @@ val FlowFontFamily: FontFamily = FontFamily.Default
 /** Material's own scale, for the roles Flow keeps at their Material size. */
 private val MaterialScale = Typography()
 
-private fun baseTypography(family: FontFamily) =
-    Typography(
+private fun baseTypography(family: FontFamily): Typography {
+    // 流光 Claude 风格：系统字体时标题层级用衬线，正文保持无衬线；用户自选字体不覆盖。
+    val headlineFamily = if (family == FontFamily.Default) FontFamily.Serif else family
+    return Typography(
         // Display - Large titles
         displayLarge =
             TextStyle(
-                fontFamily = family,
+                fontFamily = headlineFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 34.sp,
                 lineHeight = 40.sp,
@@ -26,7 +28,7 @@ private fun baseTypography(family: FontFamily) =
             ),
         displayMedium =
             TextStyle(
-                fontFamily = family,
+                fontFamily = headlineFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 28.sp,
                 lineHeight = 36.sp,
@@ -36,7 +38,7 @@ private fun baseTypography(family: FontFamily) =
         // Headline - Screen titles
         headlineLarge =
             TextStyle(
-                fontFamily = family,
+                fontFamily = headlineFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 24.sp,
                 lineHeight = 32.sp,
@@ -44,7 +46,7 @@ private fun baseTypography(family: FontFamily) =
             ),
         headlineMedium =
             TextStyle(
-                fontFamily = family,
+                fontFamily = headlineFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 20.sp,
                 lineHeight = 28.sp,
@@ -54,7 +56,7 @@ private fun baseTypography(family: FontFamily) =
         // Title - Card titles, section headers
         titleLarge =
             TextStyle(
-                fontFamily = family,
+                fontFamily = headlineFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 18.sp,
                 lineHeight = 24.sp,
@@ -62,7 +64,7 @@ private fun baseTypography(family: FontFamily) =
             ),
         titleMedium =
             TextStyle(
-                fontFamily = family,
+                fontFamily = headlineFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 16.sp,
                 lineHeight = 22.sp,
@@ -127,6 +129,7 @@ private fun baseTypography(family: FontFamily) =
                 letterSpacing = 0.5.sp,
             ),
     )
+}
 
 private fun TextStyle.emphasized(weight: FontWeight = FontWeight.Bold): TextStyle = copy(fontWeight = weight)
 
