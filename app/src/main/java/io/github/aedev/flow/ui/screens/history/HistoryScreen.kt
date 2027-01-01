@@ -40,6 +40,9 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.account.AccountList
 import io.github.aedev.flow.data.local.VideoHistoryEntry
+import io.github.aedev.flow.data.model.toMusicTrack
+import io.github.aedev.flow.ui.components.shared.card.MediaVideoCard
+import io.github.aedev.flow.data.model.toVideo
 import io.github.aedev.flow.data.music.model.MusicTrack
 import io.github.aedev.flow.data.shorts.queue.ShortsQueueSource
 import io.github.aedev.flow.ui.components.layout.LocalFlowBottomInsets
@@ -194,6 +197,20 @@ fun HistoryScreen(
                 onYearSelected = viewModel::setYearFilter,
             )
 
+            // 继续播放大卡:最近一次看的,放在历史顶部。
+            val recent = history.itemSnapshotList.items.firstOrNull()?.entry
+            if (recent != null && searchQuery.isBlank()) {
+                Text(
+                    text = "继续播放 · 最近一次",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                )
+                MediaVideoCard(
+                    video = recent.toVideo(),
+                    onClick = { onVideoClick(recent.toMusicTrack()) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+            }
             val refresh = history.loadState.refresh
             when {
                 history.itemCount > 0 -> {

@@ -116,7 +116,11 @@ fun HomeScreen(
                         nowMs = System.currentTimeMillis(),
                     ).map { it.video }
                 }
-            rawUiState.copy(videos = kept, shorts = emptyList())
+            rawUiState.copy(
+                // 缓存先行不空白:来源过滤后为空时先上缓存卡,新供给到后再收敛。
+                videos = kept.ifEmpty { rawUiState.videos.filter { !it.isShort } },
+                shorts = emptyList(),
+            )
         }
     val preferences = remember(context) { PlayerPreferences(context) }
     val topBarHideOnScroll by preferences.topBarHideOnScroll.collectAsStateWithLifecycle(initialValue = true)
@@ -136,6 +140,10 @@ fun HomeScreen(
     val refreshFailed = stringResource(R.string.home_refresh_failed)
     val retryLabel = stringResource(R.string.retry)
 
+    // 首页空白时新视频直接上屏,不扣在按钮后面。
+    LaunchedEffect(rawUiState.pendingFeed, uiState.videos.isEmpty()) {
+        if (rawUiState.pendingFeed != null && uiState.videos.isEmpty()) viewModel.showNewVideos()
+    }
     LaunchedEffect(viewModel) {
         viewModel.refreshFailures.collectLatest {
             val result = snackbarHostState.showSnackbar(refreshFailed, actionLabel = retryLabel, duration = SnackbarDuration.Short)

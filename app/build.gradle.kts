@@ -69,8 +69,8 @@ android {
         applicationId = "io.github.aedev.flow"
         minSdk = 26
         targetSdk = 36
-        versionCode = 29
-        versionName = "3.1.0-liuguang.step7"
+        versionCode = 30
+        versionName = "3.1.0-liuguang.step8"
 
         buildConfigField("int", "NIGHTLY_RUN", "0")
         buildConfigField("String", "APP_LANGUAGE_TAGS", "\"${(listOf("en") + translatedLocaleTags()).joinToString(",")}\"")
@@ -293,7 +293,7 @@ androidComponents {
                 tasks.register<DecodeLiuguangIconTask>(
                     "decode" + variant.name.replaceFirstChar { it.uppercaseChar() } + "LiuguangIcon",
                 ) {
-                    fullB64.set(layout.projectDirectory.file("src/main/assets/liuguang/icon-full.b64"))
+                    fullB64.set(layout.projectDirectory.file("src/main/assets/liuguang/icon-splash-dark.b64"))
                     foregroundB64.set(layout.projectDirectory.file("src/main/assets/liuguang/icon-foreground.b64"))
                 }
             variant.sources.res?.addGeneratedSourceDirectory(decodeTask, DecodeLiuguangIconTask::outputDir)

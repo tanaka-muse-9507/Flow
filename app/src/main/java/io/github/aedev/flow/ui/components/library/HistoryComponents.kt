@@ -85,10 +85,9 @@ internal fun HistoryFilterRow(
 ) {
     var sortExpanded by remember { mutableStateOf(false) }
     var yearExpanded by remember { mutableStateOf(false) }
+    // 流光:筛选最多所有/视频/音乐,删重复视频/继续播放/本地与排序年份 chip。
     val visibleFilters =
-        remember(shortsEnabled) {
-            HistoryContentFilter.entries.filter { shortsEnabled || it != HistoryContentFilter.Shorts }
-        }
+        listOf(HistoryContentFilter.All, HistoryContentFilter.Videos, HistoryContentFilter.Music)
 
     LazyRow(
         modifier = Modifier.fillMaxWidth(),
@@ -103,60 +102,7 @@ internal fun HistoryFilterRow(
             )
         }
 
-        item(key = "sort") {
-            Box {
-                FlowFilterChip(
-                    label = selectedSort.label(),
-                    selected = selectedSort != HistorySort.Newest,
-                    onClick = { sortExpanded = true },
-                )
-                DropdownMenu(
-                    expanded = sortExpanded,
-                    onDismissRequest = { sortExpanded = false },
-                ) {
-                    HistorySort.entries.forEach { sort ->
-                        DropdownMenuItem(
-                            text = { Text(sort.label()) },
-                            onClick = {
-                                sortExpanded = false
-                                onSortSelected(sort)
-                            },
-                        )
-                    }
-                }
-            }
-        }
 
-        item(key = "year") {
-            Box {
-                FlowFilterChip(
-                    label = selectedYear?.toString() ?: stringResource(R.string.history_filter_all_years),
-                    selected = selectedYear != null,
-                    onClick = { yearExpanded = true },
-                )
-                DropdownMenu(
-                    expanded = yearExpanded,
-                    onDismissRequest = { yearExpanded = false },
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.history_filter_all_years)) },
-                        onClick = {
-                            yearExpanded = false
-                            onYearSelected(null)
-                        },
-                    )
-                    availableYears.forEach { year ->
-                        DropdownMenuItem(
-                            text = { Text(year.toString()) },
-                            onClick = {
-                                yearExpanded = false
-                                onYearSelected(year)
-                            },
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 

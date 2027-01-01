@@ -34,6 +34,11 @@ import io.github.aedev.flow.R
 import io.github.aedev.flow.data.liuguang.GrowthSupply
 import io.github.aedev.flow.data.local.SubscriptionRepository
 import io.github.aedev.flow.data.model.Channel
+import io.github.aedev.flow.data.model.Video
+import io.github.aedev.flow.data.repository.YouTubeRepository
+import io.github.aedev.flow.ui.components.shared.ChannelAvatarImage
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import io.github.aedev.flow.data.recommendation.NeighbourChannelsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -56,6 +61,8 @@ data class GrowthCandidateUi(
     val channel: Channel?,
     val pointerNames: List<String> = emptyList(),
     val observeSeed: Boolean = false,
+    val avatarUrl: String = "",
+    val keyword: String = "",
 )
 
 /**
@@ -69,7 +76,60 @@ class GrowthCandidatesViewModel
     constructor(
         private val subscriptions: SubscriptionRepository,
         private val neighbourChannels: NeighbourChannelsRepository,
+        private val youTubeRepository: YouTubeRepository,
     ) : ViewModel() {
+        /** 关键词供货视频(推荐页下方),与候选同批拉取。 */
+        val keywordVideos: StateFlow<List<Video>> =
+            flow { emit(keywordSupply().second) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+        // Astra 严格评估采纳:受控长尾词+硬过滤+配额,不是宽词直出。
+        // 词表垂类+体裁中英1:1按日轮换;时长8-90分、禁Shorts/直播/首映、
+        // 排除已关注、同频道1条、标题噪音词过滤;候选补至8、视频20;失败降级空。
+        private var cachedSupply: Pair<List<GrowthCandidateUi>, List<Video>>? = null
+        private var cachedAt = 0L
+
+        private suspend fun keywordSupply(): Pair<List<GrowthCandidateUi>, List<Video>> {
+            cachedSupply?.takeIf { System.currentTimeMillis() - cachedAt < 24 * 3600_000L }?.let { return it }
+            val followedIds =
+                subscriptions.getAllSubscriptions().first().map { it.channelId }.toSet()
+            val zh = listOf("科技 纪录片", "财经 深度分析", "历史 纪录片", "科学 讲解 长视频", "建筑 纪录片", "人物 专访 深度")
+            val en = listOf("technology documentary", "economics deep dive", "history documentary", "science explained long form", "architecture documentary", "long form interview")
+            val day = (System.currentTimeMillis() / 86_400_000L).toInt()
+            val queries = listOf(zh[day % zh.size], zh[(day + 3) % zh.size], en[day % en.size], en[(day + 3) % en.size])
+            val noise = listOf("#shorts", "reaction", "合集", "搬运", "纯音乐", "直播回放")
+            val found = coroutineScope {
+                queries.map { q -> async { q to runCatching { youTubeRepository.searchVideos(q).first }.getOrDefault(emptyList()) } }
+                    .map { it.await() }
+            }
+            val seenChannels = mutableSetOf<String>()
+            val videos = mutableListOf<Pair<String, Video>>()
+            for ((q, list) in found) {
+                for (v in list) {
+                    if (v.isShort || v.isLive || v.isUpcoming) continue
+                    if (v.duration !in 480..5400) continue
+                    if (v.channelId.isBlank() || v.channelId in followedIds) continue
+                    if (noise.any { v.title.lowercase().contains(it) }) continue
+                    if (!seenChannels.add(v.channelId)) continue
+                    videos += q to v
+                }
+            }
+            val picked = videos.take(20)
+            val candidates = picked.take(8).map { (q, v) ->
+                GrowthCandidateUi(
+                    key = "kw:${v.channelId}",
+                    name = v.channelName,
+                    channel = Channel(id = v.channelId, name = v.channelName, thumbnailUrl = v.channelThumbnailUrl, subscriberCount = 0L),
+                    avatarUrl = v.channelThumbnailUrl,
+                    keyword = q,
+                )
+            }
+            return (candidates to picked.map { it.second }).also {
+                cachedSupply = it
+                cachedAt = System.currentTimeMillis()
+            }
+        }
+
         val candidates: StateFlow<List<GrowthCandidateUi>?> =
             flow {
                 val followed =
@@ -135,7 +195,9 @@ class GrowthCandidatesViewModel
                                 observeSeed = true,
                             )
                         }
-                emit((referenced + observe).take(MAX_CANDIDATES))
+                val kw = runCatching { keywordSupply().first }.getOrDefault(emptyList())
+                val known = (referenced + observe).mapNotNull { it.channel?.id }.toSet()
+                emit((referenced + observe + kw.filter { it.channel?.id !in known }).take(MAX_CANDIDATES))
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }
 
@@ -192,11 +254,19 @@ private fun GrowthCandidateCard(
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.primaryContainer),
                 ) {
-                    Text(
-                        text = candidate.name.take(1),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
+                    if (candidate.avatarUrl.isNotBlank()) {
+                        ChannelAvatarImage(
+                            url = candidate.avatarUrl,
+                            contentDescription = candidate.name,
+                            modifier = Modifier.size(CandidateAvatarSize),
+                        )
+                    } else {
+                        Text(
+                            text = candidate.name.take(1),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
                 }
                 Spacer(Modifier.width(10.dp))
                 Text(
@@ -213,6 +283,8 @@ private fun GrowthCandidateCard(
                         stringResource(R.string.growth_referenced_by, candidate.pointerNames.joinToString("、"))
 
                     candidate.channel == null -> stringResource(R.string.growth_observe_pending)
+
+                    candidate.keyword.isNotBlank() -> "关键词 · ${candidate.keyword}"
 
                     candidate.observeSeed -> stringResource(R.string.growth_observe_seed)
 
