@@ -69,7 +69,7 @@ android {
         applicationId = "io.github.aedev.flow"
         minSdk = 26
         targetSdk = 36
-        versionCode = 28
+        versionCode = 29
         versionName = "3.1.0-liuguang.step7"
 
         buildConfigField("int", "NIGHTLY_RUN", "0")

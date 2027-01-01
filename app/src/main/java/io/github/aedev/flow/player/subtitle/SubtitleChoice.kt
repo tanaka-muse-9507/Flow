@@ -30,7 +30,14 @@ internal object SubtitleChoice {
         languageTag: String?,
         recommended: SubtitleOption? = null,
     ): SubtitleOption? {
-        val candidates = options.filterNot { it.isForced }
+        val all = options.filterNot { it.isForced }
+        // 中文偏好时不让 YouTube 机翻轨(tlang=zh)抢占:原文轨进自有双语翻译,机翻轨只留手动选。
+        val candidates =
+            if (languageTag?.startsWith("zh") == true && all.any { !it.isTranslated }) {
+                all.filterNot { it.isTranslated }
+            } else {
+                all
+            }
         return CaptionTrackResolver.bestMatch(
             candidates = candidates,
             languageTag = languageTag,
