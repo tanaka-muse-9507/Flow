@@ -11,7 +11,8 @@ internal object SettingsIndex {
      * 按 destination 封堵而非 key 子串,避免 dest.interests 等子页漏网,
      * 也避免 profile/notification 子串误伤缓冲配置、通知按钮等保留项。
      */
-    private val removedDestinations =
+    // Nullable element type: DestinationIndex.destinationOf returns SettingsDestination?.
+    private val removedDestinations: Set<SettingsDestination?> =
         setOf(
             SettingsDestination.TASTE,
             SettingsDestination.INTERESTS,

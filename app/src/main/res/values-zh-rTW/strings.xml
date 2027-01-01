@@ -44,6 +44,12 @@
     <string name="history_tab_shorts">影片</string>
     <string name="app_name">流光</string>
     <string name="liuguang_slogan">像聽音樂一樣刷影片</string>
+    <string name="growth_candidates_title">新面孔</string>
+    <string name="growth_referenced_by">%1$s 引用的新頻道</string>
+    <string name="growth_observe_seed">新發現</string>
+    <string name="growth_observe_pending">還沒有頻道主頁</string>
+    <string name="library_shelves_title">下載與播放清單</string>
+    <string name="history_tab_continue">繼續播放</string>
     <string name="liked">已喜歡</string>
     <string name="liked_music">喜歡音樂</string>
     <string name="liked_videos">喜歡</string>

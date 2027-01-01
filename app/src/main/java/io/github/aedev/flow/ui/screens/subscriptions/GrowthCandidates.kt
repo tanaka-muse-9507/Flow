@@ -31,9 +31,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.aedev.flow.R
+import io.github.aedev.flow.data.liuguang.GrowthSupply
 import io.github.aedev.flow.data.local.SubscriptionRepository
 import io.github.aedev.flow.data.model.Channel
-import io.github.aedev.flow.data.liuguang.GrowthSupply
 import io.github.aedev.flow.data.recommendation.NeighbourChannelsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -50,7 +50,7 @@ private val CandidateAvatarSize = 40.dp
  * 流光生长候选卡的 UI 模型:[channel] 为空表示观察种子尚无可达频道身份,卡片只展示不可点。
  * [pointerNames] 是真实引用者(谁指向它);[observeSeed] 是观察池补位,两者不混标。
  */
-internal data class GrowthCandidateUi(
+data class GrowthCandidateUi(
     val key: String,
     val name: String,
     val channel: Channel?,
@@ -105,15 +105,16 @@ class GrowthCandidatesViewModel
                         .filter { it.displayName!!.trim().lowercase() !in followedNames }
                         .map { seed ->
                             val handle = seed.handle?.takeIf(String::isNotBlank)
+                            val displayName = seed.displayName!!
                             GrowthCandidateUi(
                                 key = "seed:${seed.targetChannelKey}",
-                                name = seed.displayName!!,
+                                name = displayName,
                                 channel =
                                     when {
                                         seed.channelId != null ->
                                             Channel(
                                                 id = seed.channelId,
-                                                name = seed.displayName,
+                                                name = displayName,
                                                 thumbnailUrl = "",
                                                 subscriberCount = 0L,
                                                 handle = handle.orEmpty(),
@@ -122,7 +123,7 @@ class GrowthCandidatesViewModel
                                         handle != null ->
                                             Channel(
                                                 id = handle,
-                                                name = seed.displayName,
+                                                name = displayName,
                                                 thumbnailUrl = "",
                                                 subscriberCount = 0L,
                                                 handle = handle,

@@ -144,6 +144,5 @@ internal fun VideoCardThumbnail(
 }
 
 private val MoreButtonTouchSize = 48.dp
-private val SourceLabelHeight = 28.dp
 private val MoreButtonDiscSize = 28.dp
 private const val SourceLabelScrimAlpha = 0.55f

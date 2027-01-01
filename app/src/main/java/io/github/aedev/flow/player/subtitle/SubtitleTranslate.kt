@@ -9,8 +9,8 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
 import io.github.aedev.flow.data.local.AiTranslateConfig
 import io.github.aedev.flow.data.local.PlayerPreferences
-import io.github.aedev.flow.player.renderer.subtitle.parseSrv3Document
 import io.github.aedev.flow.network.AppProxyManager
+import io.github.aedev.flow.player.renderer.subtitle.parseSrv3Document
 import io.github.aedev.flow.player.stream.CaptionFormat
 import io.github.aedev.flow.player.stream.CaptionSource
 import io.github.aedev.flow.player.stream.ResolvedCaption

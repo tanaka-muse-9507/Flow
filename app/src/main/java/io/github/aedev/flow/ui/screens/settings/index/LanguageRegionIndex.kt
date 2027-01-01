@@ -40,7 +40,6 @@ internal object LanguageRegionIndex {
             destination = page,
         )
 
-
     val audioLanguage =
         SettingEntry(
             key = "language_region.audio_language",
