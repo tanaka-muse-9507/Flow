@@ -278,7 +278,9 @@ fun SubscriptionsScreen(
                                     candidates = growthCandidates.orEmpty(),
                                     onChannelClick = onChannelClick,
                                 )
-                                SubscriptionsEmptyState(modifier = Modifier.fillMaxSize())
+                                if (growthCandidates.isNullOrEmpty()) {
+                                    SubscriptionsEmptyState(modifier = Modifier.fillMaxSize())
+                                }
                             }
                         } else if (showPosts && uiState.showPostsChip) {
                             SubscriptionPostsContent(

@@ -84,7 +84,7 @@ object HotFeedFilter {
                 floor(limit * EXTERNAL_MAX_RATIO).toInt(),
                 floor(curated.size * EXTERNAL_MAX_RATIO / (1.0 - EXTERNAL_MAX_RATIO)).toInt(),
             ).coerceAtLeast(0)
-        val external = pickExternal(externalEligible, externalSlots, limit)
+        val external = pickExternal(externalEligible.sortedByDescending { hotScore(it.video, nowMs) }, externalSlots, limit)
 
         return interleave(curated, external)
     }
@@ -106,11 +106,12 @@ object HotFeedFilter {
                 val age = ageMs(item.video, nowMs)
                 age == null || age <= WINDOW_DAYS * DAY_MS
             }
-        val older = playable.filterNot { it in fresh }
+        val older = playable.filterNot { it in fresh }.sortedByDescending { hotScore(it.video, nowMs) }
         val picked = mutableListOf<HotItem>()
         val perChannel = mutableMapOf<String, Int>()
         // 14 天内优先；不够再以更早精选补位（仍守同作者前 20 ≤2）。
-        for (item in fresh + older) {
+        // 热门按热度排行(播放增速),与首页时间序关注流拉开;首页同序是两页一样的根因。
+        for (item in fresh.sortedByDescending { hotScore(it.video, nowMs) } + older) {
             if (picked.size >= cap) break
             val count = perChannel[item.video.channelId] ?: 0
             val channelCap = if (picked.size < 20) 2 else 4
@@ -119,6 +120,13 @@ object HotFeedFilter {
             perChannel[item.video.channelId] = count + 1
         }
         return picked
+    }
+
+    /** 热度分:播放量对数 + 新鲜加成,同供给下热门顺序与首页时间序不同。 */
+    private fun hotScore(video: Video, nowMs: Long): Double {
+        val ageDays = ((ageMs(video, nowMs) ?: (7 * DAY_MS)).coerceAtLeast(0) / DAY_MS.toDouble())
+        val views = kotlin.math.ln(1.0 + video.viewCount.coerceAtLeast(0).toDouble())
+        return views * 2.0 - ageDays * 0.35
     }
 
     private fun isExternalEligible(

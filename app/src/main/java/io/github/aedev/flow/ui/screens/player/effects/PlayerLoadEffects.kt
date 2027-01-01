@@ -199,16 +199,14 @@ internal fun SubtitleLoadErrorEffect(
                     failedLanguage = failure.language,
                     wasTranslated = failure.isTranslated,
                 )
-            val message =
-                if (fallback != null && SubtitleSelection.applyAt(options, fallback, rememberLanguage)) {
-                    context.getString(R.string.subtitle_translation_unavailable, options[fallback].label)
-                } else {
-                    SubtitleSelection.disable()
-                    val unavailable = CaptionUrlFallback.isUnavailable(failure.httpStatus)
-                    val messageRes = if (unavailable) R.string.subtitle_unavailable_for_video else R.string.subtitle_load_failed
-                    context.getString(messageRes, failure.label)
-                }
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            // 无中文字幕不弹提示卡:静默切英文轨直接双语翻译;真失败才提示。
+            if (fallback != null && SubtitleSelection.applyAt(options, fallback, rememberLanguage)) {
+                return@collect
+            }
+            SubtitleSelection.disable()
+            val unavailable = CaptionUrlFallback.isUnavailable(failure.httpStatus)
+            val messageRes = if (unavailable) R.string.subtitle_unavailable_for_video else R.string.subtitle_load_failed
+            Toast.makeText(context, context.getString(messageRes, failure.label), Toast.LENGTH_SHORT).show()
         }
     }
 }

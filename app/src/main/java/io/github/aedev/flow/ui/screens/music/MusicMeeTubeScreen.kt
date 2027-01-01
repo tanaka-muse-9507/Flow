@@ -67,7 +67,6 @@ import io.github.aedev.flow.ui.components.layout.topbar.FlowTopBar
 import io.github.aedev.flow.ui.components.musicplayer.controls.PlayerProgressSlider
 import io.github.aedev.flow.ui.components.shared.FlowLoadingIndicator
 import io.github.aedev.flow.ui.theme.LiuguangTokens
-import io.github.aedev.flow.ui.utils.reachUnderStatusBar
 import io.github.aedev.flow.utils.formatDuration
 import kotlinx.coroutines.launch
 
@@ -95,12 +94,22 @@ fun MusicMeeTubeScreen(
     val queue = playerState.queue
     // 流光:队列只来自为你推荐/再听一遍,榜单(trending)不进音乐页。
     val recommendations =
-        remember(musicState.forYouTracks, musicState.listenAgain) {
-            musicState.forYouTracks
-                .ifEmpty { musicState.listenAgain }
-                .audioMusicOnly()
-                .distinctBy { it.videoId }
-                .take(QUEUE_LIMIT)
+        remember(musicState) {
+            // 冷启动个性化货架恒空:扩 fallback 链,榜单只垫底保证有曲(旧版可用供给)。
+            listOf(
+                musicState.forYouTracks,
+                musicState.listenAgain,
+                musicState.history,
+                musicState.onRepeatTracks,
+                musicState.rotationTracks,
+                musicState.speedDialTracks,
+                musicState.recommendedTracks,
+                musicState.dynamicSections.flatMap { it.tracks },
+                musicState.newReleases,
+                musicState.trendingSongs,
+            ).firstNotNullOfOrNull { tracks ->
+                tracks.audioMusicOnly().distinctBy { it.videoId }.take(QUEUE_LIMIT).takeIf { it.isNotEmpty() }
+            } ?: emptyList()
         }
     val queueTitleRes =
         when {
@@ -112,7 +121,7 @@ fun MusicMeeTubeScreen(
     val currentIndex = if (queue.isNotEmpty()) playerState.currentQueueIndex else -1
 
     Scaffold(
-        modifier = Modifier.reachUnderStatusBar(),
+        modifier = Modifier,
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
