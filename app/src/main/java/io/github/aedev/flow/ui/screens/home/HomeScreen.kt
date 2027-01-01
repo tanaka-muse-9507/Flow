@@ -45,6 +45,16 @@ import io.github.aedev.flow.data.local.HomeViewMode
 import io.github.aedev.flow.data.local.PlayerPreferences
 import io.github.aedev.flow.data.liuguang.HotFeedFilter
 import io.github.aedev.flow.data.liuguang.HotSource
+import io.github.aedev.flow.data.repository.YouTubeRepository
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 import io.github.aedev.flow.data.local.VideoHistoryEntry
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.data.shorts.queue.ShortsQueueSource
@@ -88,9 +98,11 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
+    val regionalViewModel: RegionalHotViewModel = hiltViewModel()
+    val regionalVideos by regionalViewModel.videos.collectAsStateWithLifecycle()
     val rawUiState by viewModel.uiState.collectAsStateWithLifecycle()
     val uiState =
-        remember(rawUiState, feedMode) {
+        remember(rawUiState, feedMode, regionalVideos) {
             val kept =
                 if (feedMode == LiuguangFeedMode.HOME) {
                     rawUiState.videos.filter { video ->
@@ -103,9 +115,10 @@ fun HomeScreen(
                         }
                     }
                 } else {
-                    // 热门强过滤：精选（预制+订阅）为主，外部推荐 ≤30% 且过时长/14天/语言/同作者线。
+                    // 全球/区域热门:港澳台/美国/英国新闻媒体等关键词供给+外部推荐,
+                    // 与首页(预制/订阅)去重,HotFeedFilter 只出外部。
                     HotFeedFilter.select(
-                        videos = rawUiState.videos,
+                        videos = rawUiState.videos + regionalVideos,
                         sourceOf = { video ->
                             when (rawUiState.origins[video.id]?.kind) {
                                 HomeCardOrigin.Kind.LIUGUANG_SEED -> HotSource.CURATED_SEED
@@ -310,3 +323,50 @@ private fun ResettableHomePullToRefreshBox(
         )
     }
 }
+
+
+/**
+ * 全球/区域热门供给:港澳台、美国、英国新闻/科技/财经长尾词搜索(借鉴旧分类的
+ * 来源标签与筛选组织,不恢复整套分类/订阅/Shorts)。硬过滤:8-90分钟、禁
+ * Shorts/直播/首映、同频道1条、噪音词;失败降级空,不放宽凑数。
+ */
+@HiltViewModel
+class RegionalHotViewModel
+    @Inject
+    constructor(
+        private val youTubeRepository: YouTubeRepository,
+    ) : ViewModel() {
+        private val _videos = MutableStateFlow<List<Video>>(emptyList())
+        val videos: StateFlow<List<Video>> = _videos
+
+        init {
+            viewModelScope.launch {
+                val queries =
+                    listOf(
+                        "香港 新闻 分析",
+                        "台灣 新聞 深度",
+                        "澳門 新聞",
+                        "US news analysis today",
+                        "UK news analysis today",
+                        "global technology news documentary",
+                        "财经 新闻 分析 长视频",
+                    )
+                val noise = listOf("#shorts", "reaction", "合集", "搬运", "直播回放")
+                val found =
+                    coroutineScope {
+                        queries.map { q ->
+                            async { runCatching { youTubeRepository.searchVideos(q).first }.getOrDefault(emptyList()) }
+                        }.map { it.await() }
+                    }
+                val seen = mutableSetOf<String>()
+                val seenChannels = mutableSetOf<String>()
+                _videos.value =
+                    found.flatten().filter { v ->
+                        !v.isShort && !v.isLive && !v.isUpcoming &&
+                            v.duration in 480..5400 &&
+                            noise.none { v.title.lowercase().contains(it) } &&
+                            seen.add(v.id) && seenChannels.add(v.channelId)
+                    }.take(40)
+            }
+        }
+    }
