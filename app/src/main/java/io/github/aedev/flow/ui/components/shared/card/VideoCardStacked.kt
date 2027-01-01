@@ -142,7 +142,7 @@ private fun StackedCardText(
             text = state.title,
             style = if (dense) MaterialTheme.typography.cardTitleSmall else MaterialTheme.typography.cardTitle,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
+            maxLines = if (dense) 3 else 2,
             overflow = TextOverflow.Ellipsis,
         )
 
@@ -161,7 +161,7 @@ private fun StackedCardText(
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
-            maxLines = if (dense) 1 else 2,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
 

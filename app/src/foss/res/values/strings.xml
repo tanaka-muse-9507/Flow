@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">流光</string>
     <string name="app_launcher_name">流光</string>
+    <string name="app_name_uppercase">流光</string>
 </resources>

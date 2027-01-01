@@ -60,6 +60,7 @@ import io.github.aedev.flow.ui.components.shared.LocalTextTranslator
 import io.github.aedev.flow.ui.components.videoplayer.sheet.LiveChatAccount
 import io.github.aedev.flow.ui.components.videoplayer.sheet.LocalLiveChatAccount
 import io.github.aedev.flow.ui.startup.FlowRoot
+import io.github.aedev.flow.ui.startup.LiuguangSplashOverlay
 import io.github.aedev.flow.ui.startup.SplashController
 import io.github.aedev.flow.ui.startup.ThemeSettings
 import io.github.aedev.flow.ui.startup.themeSettings
@@ -274,6 +275,7 @@ class MainActivity : ComponentActivity() {
                     onUiRoot = { cachedAppUiRoot = it },
                     accountPrompts = accountPrompts.orElse(null),
                 )
+                LiuguangSplashOverlay()
             }
         }
     }
