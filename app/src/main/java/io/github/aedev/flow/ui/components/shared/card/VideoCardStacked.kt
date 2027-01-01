@@ -23,7 +23,6 @@ import io.github.aedev.flow.ui.components.shared.ChannelAvatarStack
 import io.github.aedev.flow.ui.components.shared.LocalDpadNavigation
 import io.github.aedev.flow.ui.components.shared.videoMetadataLine
 import io.github.aedev.flow.ui.theme.cardTitle
-import io.github.aedev.flow.ui.theme.cardTitleSmall
 
 /**
  * The thumbnail across the full width with the details beneath: feeds and grids. A dense card has no
@@ -58,6 +57,8 @@ internal fun VideoCardStacked(
             isUpcoming = video.isUpcoming,
             shape = stackedThumbnailShape(dense, fullBleed),
             modifier = Modifier.fillMaxWidth(),
+            onMoreClick = if (dense) ({ state.sheets.showQuickActions = true }) else null,
+            sourceLabel = if (dense) rememberAiListLabel(video) ?: reason else null,
         )
 
         if (dense) {
@@ -143,45 +144,56 @@ private fun StackedCardText(
             text = state.title,
             style =
                 if (dense) {
-                    MaterialTheme.typography.cardTitleSmall.copy(fontSize = 14.sp, lineHeight = 18.sp, letterSpacing = 0.sp)
+                    // 流光双列: serif title only, 14sp/1.25, full card width, two lines exactly so
+                    // neighbouring cards stay the same height whatever the title length.
+                    MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp, lineHeight = 17.5.sp, letterSpacing = 0.sp)
                 } else {
                     MaterialTheme.typography.cardTitle
                 },
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = if (dense) 4 else 3,
+            minLines = if (dense) 2 else 1,
+            maxLines = if (dense) 2 else 3,
             overflow = TextOverflow.Ellipsis,
         )
 
-        if (dense && showChannel && state.channelName.isNotBlank()) {
-            Text(
-                text = state.channelName,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+        val metadata =
+            videoMetadataLine(
+                video = video,
+                isUpcoming = video.isUpcoming,
+                channelName = state.channelName,
+                includeChannel = showChannel,
+                compactViews = dense,
             )
-        }
         Text(
             text =
-                videoMetadataLine(
-                    video = video,
-                    isUpcoming = video.isUpcoming,
-                    channelName = state.channelName,
-                    includeChannel = showChannel && !dense,
-                ),
-            style = MaterialTheme.typography.bodySmall,
+                if (dense) {
+                    listOf(metadata, video.membersOnlyText)
+                        .filter { !it.isNullOrBlank() }
+                        .joinToString(" \u00b7 ")
+                } else {
+                    metadata
+                },
+            style =
+                if (dense) {
+                    MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.sp)
+                } else {
+                    MaterialTheme.typography.bodySmall
+                },
             color =
                 if (video.isUpcoming) {
                     MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
+            minLines = 1,
             maxLines = if (dense) 1 else 2,
             overflow = TextOverflow.Ellipsis,
         )
 
-        MembersOnlyLabel(video)
-        (rememberAiListLabel(video) ?: reason)?.let { CardReasonLabel(it) }
+        if (!dense) {
+            MembersOnlyLabel(video)
+            (rememberAiListLabel(video) ?: reason)?.let { CardReasonLabel(it) }
+        }
     }
 }
 

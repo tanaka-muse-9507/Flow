@@ -3,7 +3,6 @@ package io.github.aedev.flow.ui.screens.settings.appearance
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.outlined.Animation
-import androidx.compose.material.icons.outlined.AppShortcut
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.EdgesensorHigh
@@ -22,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
@@ -56,7 +54,6 @@ import io.github.aedev.flow.ui.theme.GridItemSize
 import io.github.aedev.flow.ui.theme.ThemeCatalog
 import io.github.aedev.flow.ui.theme.ThemeMode
 import io.github.aedev.flow.ui.utils.backdropBlurSupported
-import kotlinx.coroutines.launch
 
 /** Everything about how Flow looks: theme, icon, layout, and the sub-pages for finer control. */
 @Composable
@@ -72,7 +69,6 @@ internal fun AppearanceScreen(
     val customThemeName by viewModel.customThemeName.collectAsStateWithLifecycle()
     val interfaceMode by viewModel.interfaceMode.collectAsStateWithLifecycle()
     val font by viewModel.font.collectAsStateWithLifecycle()
-    val appIcon by viewModel.appIcon.collectAsStateWithLifecycle()
     val homeViewMode by viewModel.homeViewMode.collectAsStateWithLifecycle()
     val homeColumns by viewModel.homeColumns.collectAsStateWithLifecycle()
     val gridItemSize by viewModel.gridItemSize.collectAsStateWithLifecycle()
@@ -80,7 +76,6 @@ internal fun AppearanceScreen(
     val separatePlaylists by viewModel.separatePlaylists.collectAsStateWithLifecycle()
     val playlistCards by viewModel.playlistCards.collectAsStateWithLifecycle()
     val appLogo by viewModel.appLogo.collectAsStateWithLifecycle()
-    val topBarProfile by viewModel.topBarProfile.collectAsStateWithLifecycle()
     val topBarHideOnScroll by viewModel.topBarHideOnScroll.collectAsStateWithLifecycle()
     val videoCardStyle by viewModel.videoCardStyle.collectAsStateWithLifecycle()
     val thumbnailSize by viewModel.thumbnailSize.collectAsStateWithLifecycle()
@@ -88,10 +83,7 @@ internal fun AppearanceScreen(
     val cardLikeButtons by viewModel.cardLikeButtons.collectAsStateWithLifecycle()
     val cardMarkWatched by viewModel.cardMarkWatched.collectAsStateWithLifecycle()
 
-    val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    val iconAppliedMessage = stringResource(R.string.app_icon_apply_toast)
-    var showIconDialog by rememberSaveable { mutableStateOf(false) }
     var showInterfaceDialog by rememberSaveable { mutableStateOf(false) }
     var showNewSettingsDialog by rememberSaveable { mutableStateOf(false) }
     var showLoadingAnimationDialog by rememberSaveable { mutableStateOf(false) }
@@ -107,7 +99,6 @@ internal fun AppearanceScreen(
                 stringResource(themeVariantLabel(themeVariant)),
             )
         }
-    val iconSummary = stringResource(appIconOption(appIcon).nameRes)
     val fontSummary = fontLabel(font)
     val interfaceSummary = stringResource(interfaceModeLabel(interfaceMode))
     val viewModeOptions =
@@ -162,13 +153,6 @@ internal fun AppearanceScreen(
                 value = fontSummary,
                 icon = Icons.Outlined.TextFields,
                 onClick = { onNavigate(SettingsTarget(SettingsDestination.FONT)) },
-            )
-            nav(
-                AppearanceIndex.appIcon,
-                value = iconSummary,
-                icon = Icons.Outlined.AppShortcut,
-                showChevron = false,
-                onClick = { showIconDialog = true },
             )
             nav(
                 AppearanceIndex.interfaceMode,
@@ -247,13 +231,6 @@ internal fun AppearanceScreen(
                 )
             }
             switch(AppearanceIndex.appLogo, appLogo, viewModel::setAppLogo)
-            switch(AppearanceIndex.topBarProfile, topBarProfile, viewModel::setTopBarProfile)
-            switch(
-                AppearanceIndex.settingsInProfileMenu,
-                viewModel.settingsInProfileMenu,
-                viewModel::setSettingsInProfileMenu,
-                enabled = topBarProfile,
-            )
             switch(AppearanceIndex.topBarNotifications, viewModel.topBarNotifications, viewModel::setTopBarNotifications)
             switch(AppearanceIndex.topBarHideOnScroll, topBarHideOnScroll, viewModel::setTopBarHideOnScroll)
             toggleGroup(AppearanceIndex.videoCardStyle, cardStyleOptions, videoCardStyle, viewModel::setVideoCardStyle)
@@ -274,17 +251,6 @@ internal fun AppearanceScreen(
                 nav(DestinationIndex.entry(destination), onClick = { onNavigate(SettingsTarget(destination)) })
             }
         }
-    }
-
-    if (showIconDialog) {
-        AppIconDialog(
-            selected = appIcon,
-            onApply = { suffix ->
-                viewModel.setAppIcon(suffix)
-                scope.launch { snackbarHostState.showSnackbar(iconAppliedMessage) }
-            },
-            onDismiss = { showIconDialog = false },
-        )
     }
 
     if (showNewSettingsDialog) {

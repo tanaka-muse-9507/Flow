@@ -43,6 +43,8 @@ import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.HomeFeedColumns
 import io.github.aedev.flow.data.local.HomeViewMode
 import io.github.aedev.flow.data.local.PlayerPreferences
+import io.github.aedev.flow.data.liuguang.HotFeedFilter
+import io.github.aedev.flow.data.liuguang.HotSource
 import io.github.aedev.flow.data.local.VideoHistoryEntry
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.data.shorts.queue.ShortsQueueSource
@@ -93,16 +95,29 @@ fun HomeScreen(
     val uiState =
         remember(rawUiState, feedMode) {
             val kept =
-                rawUiState.videos.filter { video ->
-                    if (video.isShort) {
-                        false
-                    } else {
-                        val kind = rawUiState.origins[video.id]?.kind
-                        val followed =
+                if (feedMode == LiuguangFeedMode.HOME) {
+                    rawUiState.videos.filter { video ->
+                        if (video.isShort) {
+                            false
+                        } else {
+                            val kind = rawUiState.origins[video.id]?.kind
                             kind == HomeCardOrigin.Kind.LIUGUANG_SEED ||
                                 kind == HomeCardOrigin.Kind.SUBSCRIPTION
-                        if (feedMode == LiuguangFeedMode.HOME) followed else !followed
+                        }
                     }
+                } else {
+                    // 热门强过滤：精选（预制+订阅）为主，外部推荐 ≤30% 且过时长/14天/语言/同作者线。
+                    HotFeedFilter.select(
+                        videos = rawUiState.videos,
+                        sourceOf = { video ->
+                            when (rawUiState.origins[video.id]?.kind) {
+                                HomeCardOrigin.Kind.LIUGUANG_SEED -> HotSource.CURATED_SEED
+                                HomeCardOrigin.Kind.SUBSCRIPTION -> HotSource.CURATED_SUBSCRIPTION
+                                else -> HotSource.EXTERNAL_RECOMMENDATION
+                            }
+                        },
+                        nowMs = System.currentTimeMillis(),
+                    ).map { it.video }
                 }
             rawUiState.copy(videos = kept, shorts = emptyList())
         }

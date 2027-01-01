@@ -13,7 +13,6 @@ import androidx.compose.material.icons.outlined.PermMedia
 import androidx.compose.material.icons.outlined.PictureInPictureAlt
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.outlined.SportsBasketball
 import androidx.compose.material.icons.outlined.Swipe
 import androidx.compose.material.icons.outlined.TouchApp
@@ -68,7 +67,6 @@ internal fun NavigationBarScreen(
     val effectiveVisibility = visibility.copy(shorts = visibility.shorts && shortsContent)
     val visibleTabs = visibleFlowTabs(order, effectiveVisibility)
     val defaultTab = resolveDefaultFlowTab(defaultIndex, order, effectiveVisibility)
-    val shortsHiddenSummary = stringResource(R.string.settings_shorts_tab_disabled_summary)
     val styleOptions =
         listOf(
             FlowToggleOption(NavBarStyle.STANDARD, stringResource(R.string.settings_nav_style_standard)),
@@ -124,14 +122,6 @@ internal fun NavigationBarScreen(
         }
         group(key = "navigation_bar.tabs", header = R.string.settings_section_tabs) {
             switch(NavigationBarIndex.home, visibility.home, viewModel::setHomeTab, icon = Icons.Outlined.Home)
-            switch(
-                NavigationBarIndex.shorts,
-                checked = visibility.shorts && shortsContent,
-                onCheckedChange = viewModel::setShortsTab,
-                enabled = shortsContent,
-                summary = if (shortsContent) null else shortsHiddenSummary,
-                icon = Icons.Outlined.Slideshow,
-            )
             switch(NavigationBarIndex.music, visibility.music, viewModel::setMusicTab, icon = Icons.Outlined.MusicNote)
             switch(NavigationBarIndex.search, visibility.search, viewModel::setSearchTab, icon = Icons.Outlined.Search)
             if (visibility.search) {

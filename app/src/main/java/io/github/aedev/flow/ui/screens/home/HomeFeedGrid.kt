@@ -61,7 +61,6 @@ internal fun HomeFeedGrid(
 ) {
     val videos = uiState.videos
     val channelMemoryReason = stringResource(R.string.home_reason_channel_memory)
-    val liuguangSeedReason = stringResource(R.string.home_reason_liuguang_seed)
     val recommendationReason = stringResource(R.string.home_reason_recommendation)
     val rows =
         remember(
@@ -128,8 +127,9 @@ internal fun HomeFeedGrid(
                         spec = plan.videoCard(index),
                         onClick = { onVideoClick(row.video) },
                         reason =
+                            // 精选是首页常态不标注; only non-seed sources earn the cover-corner label.
                             when (uiState.origins[row.video.id]?.kind) {
-                                HomeCardOrigin.Kind.LIUGUANG_SEED -> liuguangSeedReason
+                                HomeCardOrigin.Kind.LIUGUANG_SEED -> null
                                 HomeCardOrigin.Kind.CHANNEL_MEMORY -> channelMemoryReason
                                 else -> recommendationReason
                             },

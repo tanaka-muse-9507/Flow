@@ -45,9 +45,9 @@ internal object SettingsIndex {
         .filterNot { entry ->
             val key = entry.key.lowercase()
             listOf(
-                "shorts", ".subs", "subscription", "profile", "sync", "integration",
+                "shorts", ".subs", "subscription", "profile", "app_icon", "home.support", "about.website", "about.github", "about.reddit", "about.creator", "sync", "integration",
                 "scrobbl", "discord", "notification", "wellbeing", "security",
-                "widget", "topic", "taste", "persona", "deep_flow", "deepflow",
+                "widget", "topic", "channel_auto_download", "taste", "persona", "deep_flow", "deepflow",
             ).any(key::contains)
         }
     }

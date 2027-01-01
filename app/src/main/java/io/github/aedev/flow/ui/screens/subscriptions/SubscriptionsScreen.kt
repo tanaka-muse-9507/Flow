@@ -77,9 +77,11 @@ fun SubscriptionsScreen(
     onMusicSubscriptionsOpened: () -> Unit = {},
     viewModel: SubscriptionsViewModel = sharedSubscriptionsViewModel(),
     accountRefresh: AccountRefreshViewModel = hiltViewModel(),
+    growthViewModel: GrowthCandidatesViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val growthCandidates by growthViewModel.candidates.collectAsStateWithLifecycle()
     val preferences = remember(context) { PlayerPreferences(context) }
     val columnPreference by preferences.homeFeedColumns.collectAsStateWithLifecycle(HomeFeedColumns.AUTO)
     val topBarHideOnScroll by preferences.topBarHideOnScroll.collectAsStateWithLifecycle(initialValue = true)
@@ -245,7 +247,7 @@ fun SubscriptionsScreen(
                         hideOnScroll = topBarHideOnScroll,
                         header = {
                             FlowTopBar(
-                                title = stringResource(R.string.top_bar_subscriptions_title),
+                                title = stringResource(R.string.nav_subs),
                                 crowded = true,
                                 actions = {
                                     IconButton(onClick = { viewModel.toggleViewMode() }) {
@@ -271,7 +273,13 @@ fun SubscriptionsScreen(
                         },
                     ) { topPadding ->
                         if (uiState.subscribedChannels.isEmpty()) {
-                            SubscriptionsEmptyState(modifier = Modifier.padding(top = topPadding).fillMaxSize())
+                            Column(modifier = Modifier.padding(top = topPadding).fillMaxSize()) {
+                                GrowthCandidateSection(
+                                    candidates = growthCandidates.orEmpty(),
+                                    onChannelClick = onChannelClick,
+                                )
+                                SubscriptionsEmptyState(modifier = Modifier.fillMaxSize())
+                            }
                         } else if (showPosts && uiState.showPostsChip) {
                             SubscriptionPostsContent(
                                 channelIds = uiState.selectedGroupScope(),
@@ -322,6 +330,7 @@ fun SubscriptionsScreen(
                                 onShowNewVideos = viewModel::showNewVideos,
                                 olderVideos = olderVideos.takeIf { servesOlderVideos },
                                 onReachedEnd = viewModel.groupBacklog::reachedEnd.takeIf { servesOlderVideos },
+                                growthCandidates = growthCandidates.orEmpty(),
                             )
                         }
                     }

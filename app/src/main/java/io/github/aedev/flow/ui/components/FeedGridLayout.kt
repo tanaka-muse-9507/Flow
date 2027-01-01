@@ -32,7 +32,7 @@ private val WideWindowSpacing = FeedGridSpacing(margin = 16.dp, rowSpacing = Dim
 private val LargeWindowSpacing = FeedGridSpacing(margin = 24.dp, rowSpacing = 16.dp)
 private val DenseWindowSpacing = FeedGridSpacing(margin = 8.dp, rowSpacing = 8.dp)
 
-private const val DENSE_MIN_COLUMNS = 3
+private const val DENSE_MIN_COLUMNS = 2
 
 /**
  * The single layout decision behind every vertical video grid, so every screen sizes the same cards
@@ -46,7 +46,7 @@ private const val DENSE_MIN_COLUMNS = 3
  * the window margin minus that inset: thumbnails land on the 16/24 dp margin, two cards' insets make
  * the gap between them, and a thumbnail-left row lines up with the column above it.
  *
- * Three or more cards across a compact window are [dense]: each card insets itself by only
+ * Two or more cards across a compact window are [dense] (流光 BiliPai 双列): each card insets itself by only
  * [VideoCardDefaults.DenseInset] and draws its compact form, so the gaps stop eating the thumbnails.
  */
 data class FeedGridLayout(

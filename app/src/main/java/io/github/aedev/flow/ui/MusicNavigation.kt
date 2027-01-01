@@ -5,15 +5,8 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-import io.github.aedev.flow.data.localmedia.toMusicTrack
-import io.github.aedev.flow.data.localmedia.toVideo
-import io.github.aedev.flow.data.music.model.MusicArtist
-import io.github.aedev.flow.data.music.model.MusicTrack
-import io.github.aedev.flow.data.music.model.toMusicTrack
-import io.github.aedev.flow.data.music.model.toVideo
-import io.github.aedev.flow.ui.components.layout.navigation.FlowTab
 import io.github.aedev.flow.ui.components.layout.navigation.MediaNavigator
-import io.github.aedev.flow.ui.screens.music.EnhancedMusicScreen
+import io.github.aedev.flow.ui.screens.music.MusicMeeTubeScreen
 import io.github.aedev.flow.ui.screens.music.MusicViewModel
 import io.github.aedev.flow.ui.screens.music.convertSongToMusicTrack
 import io.github.aedev.flow.ui.screens.music.sharedMusicPlayerViewModel
@@ -31,44 +24,14 @@ internal fun NavGraphBuilder.musicRoutes(
     page("music") {
         val musicPlayerViewModel = sharedMusicPlayerViewModel()
 
-        EnhancedMusicScreen(
-            onSongClick = { track, queue, source ->
-                musicPlayerViewModel.loadAndPlayTrack(track, queue, source)
-
-                // Navigate to player
-                onMusicStarted()
-            },
-            onVideoClick = { track ->
-                playerViewModel.playVideo(track.toVideo())
-            },
-            onArtistClick = { channelId ->
-                mediaNavigator.openArtist(channelId)
-            },
+        // 流光:音乐 tab 是 MeeTube 沉浸页本身,起播不再弹全屏播放器 sheet。
+        MusicMeeTubeScreen(
             onSearchClick = {
                 navController.navigate("musicSearch")
             },
-            onRecognizeClick = {
-                navController.navigate("musicRecognize")
-            },
-            onAlbumClick = { albumId ->
-                mediaNavigator.openAlbum(albumId)
-            },
-            onPlaylistClick = mediaNavigator::openMusicPlaylist,
-            onAllPlaylistsClick = {
-                navController.navigate("playlists?kind=${io.github.aedev.flow.ui.components.shared.MediaKind.Music.name}")
-            },
-            onAllSubscriptionsClick = {
-                currentRoute.value = FlowTab.Subscriptions.route
-                navController.navigateToTab(FlowTab.Subscriptions, defaultStartRoute)
-                navController.currentBackStackEntry?.savedStateHandle?.set(OPEN_MUSIC_SUBSCRIPTIONS, true)
-            },
-            onMoodsClick = { item ->
-                if (item != null) {
-                    // Navigate to browse screen with browseId and params for proper content fetching
-                    val encodedParams = android.net.Uri.encode(item.endpoint.params ?: "")
-                    navController.navigate("youtube_browse/${item.endpoint.browseId}?params=$encodedParams")
-                } else {
-                    navController.navigate("moodsAndGenres")
+            onPlayQueue = { tracks, index ->
+                tracks.getOrNull(index)?.let { track ->
+                    musicPlayerViewModel.loadAndPlayTrack(track, tracks, null)
                 }
             },
         )

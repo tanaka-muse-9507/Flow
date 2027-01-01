@@ -173,8 +173,8 @@ class PlaylistRepository
             playlistDao.insertPlaylist(
                 PlaylistEntity(
                     id = playlistId,
-                    name = if (watchLater) "Watch Later" else "Saved Shorts",
-                    description = if (watchLater) "Your watch later list" else "Your saved shorts",
+                    name = if (watchLater) "Watch Later" else "已保存视频",
+                    description = if (watchLater) "Your watch later list" else "Your saved videos",
                     thumbnailUrl = "",
                     isPrivate = true,
                     createdAt = System.currentTimeMillis(),

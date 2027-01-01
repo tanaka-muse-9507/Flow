@@ -1,9 +1,18 @@
 package io.github.aedev.flow.ui.components.shared.card
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,7 +22,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.R
 import io.github.aedev.flow.ui.components.shared.MediaIconBadge
 import io.github.aedev.flow.ui.components.shared.MediaThumbnail
@@ -35,6 +49,8 @@ internal fun VideoCardThumbnail(
     width: Dp = Dp.Unspecified,
     durationSeconds: Int = state.video.duration,
     showWatchProgress: Boolean = LocalVideoCardPreferences.current.showWatchProgress,
+    onMoreClick: (() -> Unit)? = null,
+    sourceLabel: String? = null,
 ) {
     val video = state.video
     // DeArrow answers 204 for a frame it has not rendered yet, and the image falls back to YouTube's
@@ -70,9 +86,60 @@ internal fun VideoCardThumbnail(
             MediaIconBadge(
                 icon = Icons.Outlined.AutoFixHigh,
                 contentDescription = stringResource(R.string.dearrow_badge),
-                modifier = badgeModifier.align(Alignment.TopEnd),
+                modifier =
+                    badgeModifier
+                        .align(Alignment.TopEnd)
+                        .then(if (onMoreClick != null) Modifier.padding(top = MoreButtonTouchSize) else Modifier),
             )
+        }
+        // 流光 dense card: source label rides the cover corner, never its own line under the title.
+        if (!sourceLabel.isNullOrBlank()) {
+            Text(
+                text = sourceLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier =
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(MediaThumbnailDefaults.BadgePadding)
+                        .clip(MaterialTheme.shapes.small)
+                        .background(Color.Black.copy(alpha = SourceLabelScrimAlpha))
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+        }
+        // The ⋮ menu on the cover corner: 48 dp touch target, 28 dp scrim disc, title keeps full width.
+        if (onMoreClick != null) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .size(MoreButtonTouchSize)
+                        .clickable(role = Role.Button, onClick = onMoreClick),
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier =
+                        Modifier
+                            .size(MoreButtonDiscSize)
+                            .clip(CircleShape)
+                            .background(Color.Black.copy(alpha = SourceLabelScrimAlpha)),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = stringResource(R.string.more_options),
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
         }
         feedOverlay?.invoke(this, video.id)
     }
 }
+
+private val MoreButtonTouchSize = 48.dp
+private val MoreButtonDiscSize = 28.dp
+private const val SourceLabelScrimAlpha = 0.55f

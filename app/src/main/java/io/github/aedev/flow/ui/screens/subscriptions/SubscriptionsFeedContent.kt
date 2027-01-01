@@ -33,6 +33,7 @@ import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.HomeFeedColumns
 import io.github.aedev.flow.data.model.Channel
 import io.github.aedev.flow.data.model.Video
+import io.github.aedev.flow.data.recommendation.NeighbourChannel
 import io.github.aedev.flow.data.shorts.queue.ShortsQueueSource
 import io.github.aedev.flow.ui.components.FEED_MAX_AUTO_COLUMNS
 import io.github.aedev.flow.ui.components.FeedCardMinWidth
@@ -88,6 +89,7 @@ internal fun SubscriptionsFeedContent(
     onShowNewVideos: (() -> Unit)? = null,
     olderVideos: LazyPagingItems<Video>? = null,
     onReachedEnd: (() -> Unit)? = null,
+    growthCandidates: List<NeighbourChannel> = emptyList(),
 ) {
     val pullRefreshState = rememberPullToRefreshState()
     val scope = rememberCoroutineScope()
@@ -172,6 +174,15 @@ internal fun SubscriptionsFeedContent(
                             lastRefreshText = state.lastRefreshText,
                             lastRefreshVideoCount = state.lastRefreshVideoCount,
                             showLastRefreshVideoCount = state.showLastRefreshVideoCount,
+                        )
+                    }
+                }
+
+                if (growthCandidates.isNotEmpty()) {
+                    item(key = "growth_candidates", contentType = "growth_candidates", span = { GridItemSpan(maxLineSpan) }) {
+                        GrowthCandidateSection(
+                            candidates = growthCandidates,
+                            onChannelClick = onChannelClick,
                         )
                     }
                 }

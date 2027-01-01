@@ -18,6 +18,7 @@ fun videoMetadataLine(
     isUpcoming: Boolean,
     channelName: String = video.channelName,
     includeChannel: Boolean = false,
+    compactViews: Boolean = false,
 ): String {
     val dateSettings = rememberDateDisplaySettings()
     if (isUpcoming) {
@@ -41,7 +42,8 @@ fun videoMetadataLine(
     }
 
     val labels = rememberDateLabels()
-    val viewsTemplate = stringResource(R.string.views_template)
+    // Dense cards show the bare count ("2.4万"), the suffix costs a third of the line.
+    val viewsTemplate = if (compactViews) "%1\$s" else stringResource(R.string.views_template)
     val byline =
         remember(video.uploadDate, video.timestamp, video.timestampIsExact, video.viewCount, dateSettings, labels, viewsTemplate) {
             CardTextFormatter.byline(

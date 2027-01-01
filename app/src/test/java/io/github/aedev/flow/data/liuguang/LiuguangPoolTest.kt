@@ -8,14 +8,21 @@ import org.junit.Test
 class LiuguangPoolTest {
     @Test
     fun poolCountsAndIdentity() {
-        assertEquals(30, SeedPool.formal.size)
-        assertEquals(14, SeedPool.formal.count { it.language == PoolLanguage.ZH })
-        assertEquals(16, SeedPool.formal.count { it.language == PoolLanguage.EN })
-        assertEquals(3, SeedPool.channels.count { it.tier == PoolTier.OBSERVE })
+        assertEquals(52, SeedPool.formal.size)
+        assertEquals(26, SeedPool.formal.count { it.language == PoolLanguage.ZH })
+        assertEquals(26, SeedPool.formal.count { it.language == PoolLanguage.EN })
+        assertEquals(4, SeedPool.channels.count { it.tier == PoolTier.OBSERVE })
         assertEquals(SeedPool.channels.size, SeedPool.channels.map { it.id }.distinct().size)
         assertTrue(SeedPool.supplyReady.all { it.identityVerified && it.tier == PoolTier.FORMAL })
-        assertEquals(30, SeedPool.supplyReady.size)
-        assertEquals(14, SeedPool.supplyReady.count { it.language == PoolLanguage.ZH })
+        // 王骁/差评君/漫士沉思录/汤质看本质 handle 待核：占正式名额、不进供给。
+        assertEquals(
+            setOf("zh-wangxiao", "zh-chaiping", "zh-manshi", "zh-tangzhi"),
+            SeedPool.pendingIdentity.map { it.id }.toSet(),
+        )
+        assertEquals(48, SeedPool.supplyReady.size)
+        assertEquals(22, SeedPool.supplyReady.count { it.language == PoolLanguage.ZH })
+        assertEquals(26, SeedPool.supplyReady.count { it.language == PoolLanguage.EN })
+        assertTrue(SeedPool.observe.any { it.id == "obs-bulianglin" })
     }
 
     @Test

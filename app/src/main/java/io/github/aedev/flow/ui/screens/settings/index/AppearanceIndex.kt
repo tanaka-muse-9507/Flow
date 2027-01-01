@@ -280,7 +280,6 @@ internal object AppearanceIndex {
 
     val all =
         listOf(
-            appIcon,
             interfaceMode,
             skeletonGradient,
             loadingAnimation,
@@ -300,8 +299,6 @@ internal object AppearanceIndex {
             playlistCards,
             playlistCardColour,
             appLogo,
-            topBarProfile,
-            settingsInProfileMenu,
             topBarNotifications,
             topBarHideOnScroll,
             videoCardStyle,

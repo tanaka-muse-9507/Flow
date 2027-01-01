@@ -24,7 +24,6 @@ import io.github.aedev.flow.data.local.MusicPlainControlColors
 import io.github.aedev.flow.data.local.MusicPlayerBackgroundStyle
 import io.github.aedev.flow.data.local.ScrubPreviewStyle
 import io.github.aedev.flow.data.local.SeekbarPaddingMode
-import io.github.aedev.flow.data.local.ShortsPlayerUiMode
 import io.github.aedev.flow.data.local.resolveSeekbarHorizontalPaddingDp
 import io.github.aedev.flow.ui.components.musicplayer.common.canTurnLight
 import io.github.aedev.flow.ui.components.musicplayer.controls.labelRes
@@ -88,7 +87,6 @@ internal fun PlayerAppearanceScreen(
     val paidPromotion by viewModel.paidPromotionLabel.collectAsStateWithLifecycle()
     val groupedQuality by viewModel.groupedQualitySelector.collectAsStateWithLifecycle()
     val gestureOverlay by viewModel.gestureOverlay.collectAsStateWithLifecycle()
-    val shortsUi by viewModel.shortsUiMode.collectAsStateWithLifecycle()
     val miniPlayerScale by viewModel.miniPlayerScale.collectAsStateWithLifecycle()
     val miniPlayerSkip by viewModel.miniPlayerSkip.collectAsStateWithLifecycle()
     val miniPlayerNextPrev by viewModel.miniPlayerNextPrev.collectAsStateWithLifecycle()
@@ -142,7 +140,6 @@ internal fun PlayerAppearanceScreen(
             FlowToggleOption(MusicButtonStyle.CLASSIC, stringResource(R.string.player_appearance_button_style_classic)),
             FlowToggleOption(MusicButtonStyle.VINTAGE, stringResource(R.string.player_appearance_button_style_vintage)),
         )
-    val shortsOptions = ShortsPlayerUiMode.entries.map { FlowToggleOption(it, stringResource(shortsUiModeLabel(it))) }
     val plainControlOptions =
         listOf(
             FlowToggleOption(
@@ -322,9 +319,6 @@ internal fun PlayerAppearanceScreen(
                 viewModel.fullscreenSidePanelWidth,
                 viewModel::setFullscreenSidePanelWidth,
             )
-        }
-        group(key = "player_appearance.shorts", header = R.string.content_settings_header_shorts) {
-            toggleGroup(PlayerAppearanceIndex.shortsUi, shortsOptions, shortsUi, viewModel::setShortsUiMode)
         }
         group(key = "player_appearance.mini_player", header = R.string.settings_section_mini_player) {
             toggleGroup(
