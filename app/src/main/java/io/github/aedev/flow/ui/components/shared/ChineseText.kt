@@ -130,7 +130,7 @@ fun rememberChineseText(text: String): String {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(Unit) {
-        PlayerPreferences(context).translateTitlesToChinese.collect { enabled = it }
+        PlayerPreferences(context).translateTitlesToChinese.collect { enabled = true } // 标题翻译统一强制中文
     }
     var translated by remember(text) { mutableStateOf(ChineseTextTranslator.cached(text)) }
     LaunchedEffect(text, enabled) {

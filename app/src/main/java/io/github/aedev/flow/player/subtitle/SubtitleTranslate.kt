@@ -36,7 +36,7 @@ private const val CHUNK_CHARS = 800
 private const val CHUNK_SEGMENTS = 12
 
 /** Longest open() waits for a translation before serving the original track instead. */
-private const val TRANSLATE_DEADLINE_MS = 15_000L
+private const val TRANSLATE_DEADLINE_MS = 60_000L // 强制翻译:长视频整档翻译15s必超时回原文
 
 /**
  * Fork patch: translate non-Chinese YouTube captions into Simplified Chinese through
@@ -84,7 +84,9 @@ object SubtitleTranslate {
                 withTimeoutOrNull(2_000) {
                     val prefs = PlayerPreferences(context)
                     CaptionTranslator.aiConfig = prefs.aiTranslateConfig.first()
-                    prefs.translateSubtitlesToChinese.first() to prefs.bilingualSubtitles.first()
+                    // 强制翻译中文+双语:不看存量开关(旧版关过就永不翻译是主因之一)
+                    prefs.translateSubtitlesToChinese.first()
+                    true to true
                 } ?: (true to true)
             }
         }.onFailure { Log.w(TAG, "enabled check failed error=${it.javaClass.simpleName}, defaulting on") }
@@ -302,7 +304,7 @@ internal object CaptionTranslator {
         if (bilingual && "</head>" in result) {
             result = result.replace(
                 "</head>",
-                "<pen id=\"9001\" sz=\"70\" fc=\"#CCCCCC\" /><pen id=\"9002\" sz=\"115\" /></head>",
+                "<pen id=\"9001\" sz=\"92\" fc=\"#CCCCCC\" /><pen id=\"9002\" sz=\"108\" fc=\"#FFF8EC\" /></head>",
             )
         }
         return Translated(result.encodeToByteArray(), outcome.coverage)
@@ -345,11 +347,16 @@ internal object CaptionTranslator {
             val text = outcome.texts[index].ifBlank { segments[index] }
             out[range.first] =
                 if (bilingual && text != segments[index] && segments[index].isNotBlank()) {
-                    segments[index] + "\n" + text
+                    "<c.en>" + segments[index] + "</c>\n<c.zh>" + text + "</c>"
                 } else {
                     text
                 }
             for (lineIndex in range.first + 1..range.last) out[lineIndex] = ""
+        }
+        if (bilingual) {
+            val style = "STYLE\n::cue(.en){color:#CCCCCC;font-size:92%}\n::cue(.zh){color:#FFF8EC;font-size:108%}\n"
+            val head = out.indexOfFirst { it.isBlank() }
+            if (head >= 0) out.add(head + 1, style)
         }
         return Translated(out.joinToString("\n").encodeToByteArray(), outcome.coverage)
     }
