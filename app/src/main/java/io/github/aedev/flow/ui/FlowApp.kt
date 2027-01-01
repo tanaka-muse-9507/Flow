@@ -176,19 +176,14 @@ fun FlowApp(
         PendingSlice.await()
         LinkedCatchUp.await()
         DeepFlowManager.initialize(context)
-        val bypass = activity?.intent?.getBooleanExtra(MainActivity.EXTRA_BENCHMARK_BYPASS_ONBOARDING, false) == true
-        // A viewer who is past onboarding never waits for the engine here; everyone else asks it (#1301).
-        needsOnboarding =
-            when {
-                bypass || preferences.onboardingDone.first() -> {
-                    false
-                }
-
-                else -> {
-                    FlowNeuroEngine.initialize(context)
-                    FlowNeuroEngine.needsOnboarding().also { preferences.setOnboardingDone(!it) }
-                }
-            }
+        // 流光无首次引导:启动屏后直达首页预制池,默认值(地区TW/Claude主题/字幕翻译开/无登录)已落好。
+        // 引擎的 onboarding 完成标记默认置完成,推荐引擎不依赖引导选兴趣;已装用户数据不受影响。
+        if (!preferences.onboardingDone.first()) {
+            FlowNeuroEngine.initialize(context)
+            FlowNeuroEngine.completeOnboarding(context, emptySet())
+            preferences.setOnboardingDone(true)
+        }
+        needsOnboarding = false
         onStartDestinationKnown()
     }
 

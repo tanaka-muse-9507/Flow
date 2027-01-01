@@ -275,7 +275,7 @@ class TasteViewModel
         fun resetVideoProfile() =
             act {
                 FlowNeuroEngine.resetBrain(context)
-                preferences.setOnboardingDone(false)
+                preferences.setOnboardingDone(true) // 流光无引导,重置画像不重走 onboarding
                 homeSnapshots.clear()
                 shortsLog.clear()
                 neighbours.clear()
