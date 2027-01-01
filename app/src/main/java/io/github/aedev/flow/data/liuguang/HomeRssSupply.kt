@@ -301,11 +301,11 @@ class HomeRssSupply internal constructor(
 
     private companion object {
         const val TAG = "HomeRssSupply"
-        const val DEFAULT_LIMIT = 20
+        const val DEFAULT_LIMIT = 60 // 首页供货扩
         const val MIX_WINDOW_SIZE = 20
         const val MAX_CONCURRENT_CHANNELS = 4
-        const val MAX_CANDIDATES_PER_CHANNEL = 5
-        const val DEFAULT_MAX_AGE_DAYS = 45
+        const val MAX_CANDIDATES_PER_CHANNEL = 8
+        const val DEFAULT_MAX_AGE_DAYS = 90
         const val LOW_FREQUENCY_MAX_AGE_DAYS = 180
         const val DAY_MS = 24L * 60 * 60 * 1000
         const val RESOLVE_TIMEOUT_MS = 6_000L

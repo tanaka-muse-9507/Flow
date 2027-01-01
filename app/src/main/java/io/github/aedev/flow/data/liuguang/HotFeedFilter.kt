@@ -68,25 +68,12 @@ object HotFeedFilter {
                     }
                 }
 
-        // 有外部候选时给精选留 70% 席位；没有外部候选则精选填满，不留空位。
-        val curatedCap =
-            if (externalEligible.isEmpty()) {
-                limit
-            } else {
-                ceil(limit * (1.0 - EXTERNAL_MAX_RATIO)).toInt()
-            }
-        val curated = pickCurated(curatedAll, curatedCap, nowMs)
-
-        // 外部席位双上限：占总量 ≤30%，且不超过精选数的 3/7（精选稀疏时不靠外部凑量）。
-        val externalSlots =
-            minOf(
-                limit - curated.size,
-                floor(limit * EXTERNAL_MAX_RATIO).toInt(),
-                floor(curated.size * EXTERNAL_MAX_RATIO / (1.0 - EXTERNAL_MAX_RATIO)).toInt(),
-            ).coerceAtLeast(0)
-        val external = pickExternal(externalEligible.sortedByDescending { hotScore(it.video, nowMs) }, externalSlots, limit)
-
-        return interleave(curated, external)
+        // 全球热门与首页去重:热门只出外部全球供给,预制/订阅(首页同源)不进热门;
+        // 外部不足10条才以精选补位防空白。
+        val external = pickExternal(externalEligible.sortedByDescending { hotScore(it.video, nowMs) }, limit, limit)
+        if (external.size >= 10) return external
+        val curated = pickCurated(curatedAll, limit - external.size, nowMs)
+        return external + curated
     }
 
     private fun isPlayableLongForm(video: Video): Boolean =
