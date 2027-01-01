@@ -41,5 +41,14 @@ internal object SettingsIndex {
             WidgetsIndex.all +
             DiagnosticsIndex.all +
             AboutIndex.all
+        // 流光精简:搜索也不露出 Shorts/订阅/登录相关项。
+        .filterNot { entry ->
+            val key = entry.key.lowercase()
+            listOf(
+                "shorts", ".subs", "subscription", "profile", "sync", "integration",
+                "scrobbl", "discord", "notification", "wellbeing", "security",
+                "widget", "topic", "taste", "persona", "deep_flow", "deepflow",
+            ).any(key::contains)
+        }
     }
 }

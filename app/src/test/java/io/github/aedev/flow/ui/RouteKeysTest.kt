@@ -15,7 +15,7 @@ import org.junit.Test
 class RouteKeysTest {
     @Test
     fun everyTabRootIsItsOwnKey() {
-        FlowTab.entries.filter { it != FlowTab.Shorts && it != FlowTab.Search }.forEach { tab ->
+        FlowTab.entries.filter { it != FlowTab.Hot && it != FlowTab.Search }.forEach { tab ->
             assertEquals(tab.route, routeKeyFor(tab.route))
         }
     }

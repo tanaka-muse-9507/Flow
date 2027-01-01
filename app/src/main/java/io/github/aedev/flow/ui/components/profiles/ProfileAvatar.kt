@@ -14,13 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
-import io.github.aedev.flow.R
 import io.github.aedev.flow.data.profile.Profile
 import io.github.aedev.flow.data.profile.ProfileAvatar
 import io.github.aedev.flow.data.profile.ProfileAvatarPhotos
@@ -67,11 +65,7 @@ fun ProfileAvatar(
 
                 else -> {
                     if (label.isNullOrBlank() && profile.name.isBlank()) {
-                        Text(
-                            stringResource(R.string.profile_default_name),
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
-                        )
+                        MomoAvatarImage()
                     } else {
                         Text(initial, style = textStyleFor(size))
                     }

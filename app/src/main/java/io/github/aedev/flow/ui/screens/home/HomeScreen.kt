@@ -65,6 +65,9 @@ import kotlinx.coroutines.launch
 
 private const val MILLIS_PER_SECOND = 1000L
 
+/** 流光供给分流:首页=预选博主(种子+订阅),热门=YouTube 推荐/热榜。 */
+enum class LiuguangFeedMode { HOME, HOT }
+
 // Below this a preview has shown too little to be worth resuming from; the video opens as any other.
 private const val MIN_HANDOFF_POSITION_MS = 1_000L
 
@@ -82,10 +85,27 @@ fun HomeScreen(
     onPlayMix: (videos: List<Video>, title: String) -> Unit = { _, _ -> },
     onOpenDownloads: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    feedMode: LiuguangFeedMode = LiuguangFeedMode.HOME,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val rawUiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState =
+        remember(rawUiState, feedMode) {
+            val kept =
+                rawUiState.videos.filter { video ->
+                    if (video.isShort) {
+                        false
+                    } else {
+                        val kind = rawUiState.origins[video.id]?.kind
+                        val followed =
+                            kind == HomeCardOrigin.Kind.LIUGUANG_SEED ||
+                                kind == HomeCardOrigin.Kind.SUBSCRIPTION
+                        if (feedMode == LiuguangFeedMode.HOME) followed else !followed
+                    }
+                }
+            rawUiState.copy(videos = kept, shorts = emptyList())
+        }
     val preferences = remember(context) { PlayerPreferences(context) }
     val topBarHideOnScroll by preferences.topBarHideOnScroll.collectAsStateWithLifecycle(initialValue = true)
     val homeViewMode by preferences.homeViewMode.collectAsStateWithLifecycle(initialValue = HomeViewMode.GRID)
@@ -169,7 +189,7 @@ fun HomeScreen(
                 FlowTopBar(
                     title = {
                         Text(
-                            stringResource(R.string.app_name_uppercase),
+                            if (feedMode == LiuguangFeedMode.HOT) stringResource(R.string.nav_hot) else stringResource(R.string.app_name_uppercase),
                             modifier = logoClicks,
                             style =
                                 MaterialTheme.typography.titleLarge.copy(

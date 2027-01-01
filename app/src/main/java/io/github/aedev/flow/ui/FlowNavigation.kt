@@ -34,6 +34,7 @@ import io.github.aedev.flow.ui.screens.history.HistoryScreen
 import io.github.aedev.flow.ui.screens.history.UNFINISHED_HISTORY_ROUTE
 import io.github.aedev.flow.ui.screens.home.HomeScreen
 import io.github.aedev.flow.ui.screens.home.HomeViewModel
+import io.github.aedev.flow.ui.screens.home.LiuguangFeedMode
 import io.github.aedev.flow.ui.screens.library.LibraryScreen
 import io.github.aedev.flow.ui.screens.music.sharedMusicPlayerViewModel
 import io.github.aedev.flow.ui.screens.notifications.NotificationScreen
@@ -124,6 +125,30 @@ fun NavGraphBuilder.flowAppGraph(
             },
             onPlayMix = { videos, title -> playerViewModel.playPlaylist(videos, 0, title, false) },
             onOpenDownloads = openDownloads,
+            viewModel = homeViewModel,
+        )
+    }
+
+    page("hot") {
+        HomeScreen(
+            onVideoClick = { video ->
+                navController.openVideoOrShorts(video, disableShortsPlayer) {
+                    playerViewModel.playVideo(it)
+                }
+            },
+            onContinueWatchingClick = playerViewModel::playFromHistory,
+            onOpenPreview = { video, positionMs -> playerViewModel.playVideo(video, startPositionMs = positionMs) },
+            onShortClick = { source ->
+                navController.openShortsOrPlayer(source, disableShortsPlayer)
+            },
+            onSearchClick = openSearch,
+            showSearchAction = showTopBarSearch(),
+            onNavigateToHistory = {
+                navController.navigate(UNFINISHED_HISTORY_ROUTE)
+            },
+            onPlayMix = { videos, title -> playerViewModel.playPlaylist(videos, 0, title, false) },
+            onOpenDownloads = openDownloads,
+            feedMode = LiuguangFeedMode.HOT,
             viewModel = homeViewModel,
         )
     }

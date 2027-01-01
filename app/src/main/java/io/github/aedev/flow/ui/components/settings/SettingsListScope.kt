@@ -14,10 +14,10 @@ import io.github.aedev.flow.ui.components.shared.FlowSegmentedGap
 import io.github.aedev.flow.ui.components.shared.flowRowGroupShape
 
 internal val SettingsRowGap = FlowSegmentedGap
-private val GroupHeaderTopPadding = 8.dp
+private val GroupHeaderTopPadding = 20.dp
 
 /** Lines the header text up with the row titles below it, whose own padding is 16 dp. */
-private val GroupHeaderInset = 12.dp
+private val GroupHeaderInset = 20.dp
 
 @DslMarker
 annotation class SettingsDsl

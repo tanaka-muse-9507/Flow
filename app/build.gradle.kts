@@ -1,5 +1,6 @@
 import com.android.build.api.variant.BuildConfigField
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -216,6 +217,10 @@ android {
             kotlin.directories.add("$projectDir/src/github/java")
         }
         getByName("testAuth").kotlin.directories.add("$projectDir/src/testGithub/java")
+        // 流光定版图标原图以 base64 文本存 assets(避免二进制推送污染),构建时解码成高清 drawable。
+        getByName("foss") {
+            res.directories.add(layout.buildDirectory.dir("generated/liuguang/res").get().asFile.absolutePath)
+        }
     }
 
     compileOptions {
@@ -249,6 +254,29 @@ android {
             isIncludeAndroidResources = true
         }
     }
+}
+
+// 流光图标:assets/liuguang/*.b64 -> generated drawable-nodpi 高清 WebP(原图渐变折痕高光)。
+val decodeLiuguangIcon =
+    tasks.register("decodeLiuguangIcon") {
+        val fullB64 = layout.projectDirectory.file("src/main/assets/liuguang/icon-full.b64")
+        val foregroundB64 = layout.projectDirectory.file("src/main/assets/liuguang/icon-foreground.b64")
+        val outDir = layout.buildDirectory.dir("generated/liuguang/res/drawable-nodpi")
+        inputs.files(fullB64, foregroundB64)
+        outputs.dir(outDir)
+        doLast {
+            val dir = outDir.get().asFile
+            dir.mkdirs()
+            fun decode(source: org.gradle.api.file.RegularFile, targetName: String) {
+                val text = source.asFile.readText().filterNot { it.isWhitespace() }
+                dir.resolve(targetName).writeBytes(Base64.getDecoder().decode(text))
+            }
+            decode(foregroundB64, "ic_launcher_foreground_liuguang_hd.webp")
+            decode(fullB64, "ic_splash_liuguang_hd.webp")
+        }
+    }
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Resources") }.configureEach {
+    dependsOn(decodeLiuguangIcon)
 }
 
 // Robolectric fetches its Android image from Maven Central inside each test JVM, and CI runs kept

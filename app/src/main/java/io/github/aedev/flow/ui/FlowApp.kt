@@ -204,7 +204,7 @@ fun FlowApp(
         isShared = isSharedLink,
         navController = navController,
         preferences = preferences,
-        shortsExitRoute = { exitTab(currentNavigationTabs, FlowTab.Shorts).route },
+        shortsExitRoute = { exitTab(currentNavigationTabs, FlowTab.Hot).route },
         onConsumed = onDeeplinkConsumed,
     )
     HandleIncomingDownload(downloadVideoId, onDownloadConsumed)
@@ -266,7 +266,7 @@ fun FlowApp(
                     if (musicPlayerSheetState.isExpanded) musicPlayerSheetState.collapse()
                 }
             }
-        val currentShortsExitRoute by rememberUpdatedState(exitTab(navigationTabs, FlowTab.Shorts).route)
+        val currentShortsExitRoute by rememberUpdatedState(exitTab(navigationTabs, FlowTab.Hot).route)
         val currentDisableShortsPlayer by rememberUpdatedState(disableShortsPlayer)
         val mediaNavigator =
             remember(navController, collapseExpandedPlayers) {

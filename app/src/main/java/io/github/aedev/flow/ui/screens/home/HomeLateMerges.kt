@@ -190,16 +190,19 @@ internal class HomeLateMerges(
                     // the viewport; deeper in the feed keep the no-shift below-viewport merge.
                     val updated =
                         if (session.lastVisibleVideoIndex <= LATE_SUBS_MIN_INDEX) {
+                            // Step4: seed pool leads the first screen; recommendations only fill
+                            // in after the seeds, never interleaved ahead of them.
                             val existing = state.videos.mapTo(HashSet()) { it.id }
                             val seeds = late.filterNot { it.id in existing }.distinctBy { it.id }
-                            buildList {
-                                var seedIndex = 0
-                                state.videos.forEachIndexed { index, video ->
-                                    add(video)
-                                    if (index >= 1 && seedIndex < seeds.size) add(seeds[seedIndex++])
+                            val seedIds = seeds.mapTo(HashSet()) { it.id }
+                            val cachedSeeds =
+                                state.videos.filter {
+                                    !it.isShort && it.id !in seedIds &&
+                                        state.origins[it.id]?.kind == HomeCardOrigin.Kind.LIUGUANG_SEED
                                 }
-                                while (seedIndex < seeds.size) add(seeds[seedIndex++])
-                            }
+                            val cachedSeedIds = cachedSeeds.mapTo(HashSet()) { it.id }
+                            seeds + cachedSeeds +
+                                state.videos.filterNot { it.isShort || it.id in seedIds || it.id in cachedSeedIds }
                         } else {
                             val below = session.lastVisibleVideoIndex.coerceAtLeast(LATE_SUBS_MIN_INDEX)
                             insertBelowViewport(state.videos, late, below, spacing = 1)

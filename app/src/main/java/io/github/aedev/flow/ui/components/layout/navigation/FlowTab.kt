@@ -2,25 +2,26 @@ package io.github.aedev.flow.ui.components.layout.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PermMedia
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Subscriptions
 import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.filled.Whatshot
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.PermMedia
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.material.icons.outlined.VideoLibrary
+import androidx.compose.material.icons.outlined.Whatshot
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.DEFAULT_NAV_TAB_ORDER
 
@@ -47,9 +48,9 @@ enum class FlowTab(
     @StringRes val labelRes: Int,
 ) {
     Home(0, "home", R.string.nav_home),
-    Shorts(1, "shorts", R.string.nav_shorts),
+    Hot(1, "hot", R.string.nav_hot),
     Music(2, "music", R.string.nav_music),
-    Subscriptions(3, "subscriptions", R.string.nav_subs),
+    Subscriptions(3, "subscriptions", R.string.nav_subs), // 流光:生长池,标签「推荐」
     Library(4, "library", R.string.nav_library),
     Search(5, "search", R.string.nav_search),
     Explore(6, "categories", R.string.nav_explore),
@@ -66,9 +67,9 @@ enum class FlowTab(
 fun FlowTab.icon(selected: Boolean): ImageVector =
     when (this) {
         FlowTab.Home -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
-        FlowTab.Shorts -> ImageVector.vectorResource(if (selected) R.drawable.ic_shorts_filled else R.drawable.ic_shorts)
+        FlowTab.Hot -> if (selected) Icons.Filled.Whatshot else Icons.Outlined.Whatshot
         FlowTab.Music -> if (selected) Icons.Filled.MusicNote else Icons.Outlined.MusicNote
-        FlowTab.Subscriptions -> if (selected) Icons.Filled.Subscriptions else Icons.Outlined.Subscriptions
+        FlowTab.Subscriptions -> if (selected) Icons.Filled.AutoAwesome else Icons.Outlined.AutoAwesome
         FlowTab.Library -> if (selected) Icons.Filled.VideoLibrary else Icons.Outlined.VideoLibrary
         FlowTab.Search -> if (selected) Icons.Filled.Search else Icons.Outlined.Search
         FlowTab.Explore -> if (selected) Icons.Filled.Explore else Icons.Outlined.Explore
@@ -78,7 +79,7 @@ fun FlowTab.icon(selected: Boolean): ImageVector =
 
 data class NavigationVisibility(
     val home: Boolean = true,
-    val shorts: Boolean = true,
+    val shorts: Boolean = false,
     val music: Boolean = true,
     val search: Boolean = false,
     val categories: Boolean = false,
@@ -97,7 +98,8 @@ fun visibleFlowTabs(
     val enabled =
         buildSet {
             if (visibility.home) add(FlowTab.Home)
-            if (visibility.shorts) add(FlowTab.Shorts)
+            // 流光:Shorts 槽位换「热门」(id1 兼容旧排序),Shorts 本身全封禁。
+            add(FlowTab.Hot)
             if (visibility.music) add(FlowTab.Music)
             add(FlowTab.Subscriptions)
             add(FlowTab.Library)

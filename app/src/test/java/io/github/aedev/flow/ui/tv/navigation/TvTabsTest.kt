@@ -10,12 +10,12 @@ class TvTabsTest {
 
     @Test
     fun `follows the user's order and leaves Shorts and Explore off`() {
-        val order = listOf(FlowTab.Library, FlowTab.Shorts, FlowTab.Music, FlowTab.Explore, FlowTab.Home).map(FlowTab::id)
+        val order = listOf(FlowTab.Library, FlowTab.Hot, FlowTab.Music, FlowTab.Explore, FlowTab.Home).map(FlowTab::id)
 
         val tabs = tvNavigation(order, defaultTabId = FlowTab.Home.id, visibility = allOn).tabs
 
         assertThat(tabs.take(3)).containsExactly(FlowTab.Library, FlowTab.Music, FlowTab.Home).inOrder()
-        assertThat(tabs).containsNoneOf(FlowTab.Shorts, FlowTab.Explore)
+        assertThat(tabs).containsNoneOf(FlowTab.Hot, FlowTab.Explore)
     }
 
     @Test
@@ -36,7 +36,7 @@ class TvTabsTest {
     fun `opens on the user's default tab, or the first tab when TV leaves it off`() {
         assertThat(tvNavigation(emptyList(), FlowTab.Library.id, allOn).startTab).isEqualTo(FlowTab.Library)
 
-        val fromShorts = tvNavigation(emptyList(), FlowTab.Shorts.id, allOn)
+        val fromShorts = tvNavigation(emptyList(), FlowTab.Hot.id, allOn)
         assertThat(fromShorts.startTab).isEqualTo(fromShorts.tabs.first())
     }
 

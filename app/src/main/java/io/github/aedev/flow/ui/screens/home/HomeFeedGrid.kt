@@ -55,12 +55,14 @@ internal fun HomeFeedGrid(
     modifier: Modifier = Modifier,
     onRetryLoadMore: () -> Unit = {},
     footerMinVideos: Int = FEED_FOOTER_MIN_VIDEOS,
-    showShorts: Boolean = true,
+    showShorts: Boolean = false,
     topPadding: Dp = 0.dp,
     onPostComments: (CommunityPost) -> Unit = {},
 ) {
     val videos = uiState.videos
     val channelMemoryReason = stringResource(R.string.home_reason_channel_memory)
+    val liuguangSeedReason = stringResource(R.string.home_reason_liuguang_seed)
+    val recommendationReason = stringResource(R.string.home_reason_recommendation)
     val rows =
         remember(
             videos,
@@ -125,7 +127,12 @@ internal fun HomeFeedGrid(
                         video = row.video,
                         spec = plan.videoCard(index),
                         onClick = { onVideoClick(row.video) },
-                        reason = channelMemoryReason.takeIf { uiState.origins[row.video.id]?.kind == HomeCardOrigin.Kind.CHANNEL_MEMORY },
+                        reason =
+                            when (uiState.origins[row.video.id]?.kind) {
+                                HomeCardOrigin.Kind.LIUGUANG_SEED -> liuguangSeedReason
+                                HomeCardOrigin.Kind.CHANNEL_MEMORY -> channelMemoryReason
+                                else -> recommendationReason
+                            },
                         whyShown = uiState.origins[row.video.id]?.explanation(uiState.readsTitles),
                         modifier = Modifier.testTag("home_video_card"),
                     )

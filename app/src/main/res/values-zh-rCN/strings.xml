@@ -247,8 +247,9 @@
     <string name="maybe_later">也许稍后</string>
     <string name="nav_home">首页</string>
     <string name="nav_shorts">Shorts</string>
+    <string name="nav_hot">热门</string>
     <string name="nav_music">音乐</string>
-    <string name="nav_subs">订阅</string>
+    <string name="nav_subs">推荐</string>
     <string name="nav_library">媒体库</string>
     <string name="notifications">通知</string>
     <string name="search">搜索</string>
