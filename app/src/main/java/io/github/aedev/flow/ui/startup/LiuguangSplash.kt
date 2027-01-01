@@ -30,7 +30,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
@@ -45,7 +44,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 // 启动覆盖层总时长:含淡出 1.5s 封顶,内容在底层并行加载,不等动画。
-private const val TOTAL_MS = 1500f
+private const val TOTAL_MS = 950f
 private const val BG_MS = 240f
 private const val ICON_MS = 420f
 private const val HALO_START_MS = 140f
@@ -55,8 +54,8 @@ private const val TITLE_MS = 360f
 private const val SLOGAN_START_MS = 340f
 private const val SLOGAN_STAGGER_MS = 42f
 private const val SLOGAN_CHAR_MS = 280f
-private const val EXIT_START_MS = 1180f
-private const val EXIT_MS = 320f
+private const val EXIT_START_MS = 700f
+private const val EXIT_MS = 250f
 
 private fun fraction(
     elapsedMs: Float,
@@ -94,8 +93,7 @@ fun LiuguangSplashOverlay() {
             .graphicsLayer {
                 alpha = 1f - fraction(clock.value, EXIT_START_MS, EXIT_MS, FastOutSlowInEasing)
             }.drawBehind {
-                val bg = fraction(clock.value, 0f, BG_MS, FastOutSlowInEasing)
-                drawRect(lerp(LiuguangTokens.SplashCream, LiuguangTokens.DarkBackground, bg))
+                drawRect(LiuguangTokens.DarkBackground) // 去白底:系统窗与 slogan 页同深色,logo 融入
             },
     ) {
         // 图标后光晕:淡入到峰值再缓落,伴随缓慢扩张,一周期呼吸后随整层淡出。

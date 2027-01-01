@@ -60,7 +60,6 @@ import io.github.aedev.flow.ui.components.layout.topbar.rememberFlowScrollAwaySt
 import io.github.aedev.flow.ui.components.rememberFeedGridLayout
 import io.github.aedev.flow.ui.components.shared.FlowPullToRefreshBox
 import io.github.aedev.flow.ui.components.shared.card.LocalVideoCardThumbnailOverlay
-import io.github.aedev.flow.ui.screens.home.chips.HomeChipRow
 import io.github.aedev.flow.ui.utils.reachUnderStatusBar
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -233,15 +232,7 @@ fun HomeScreen(
                         }
                     },
                 )
-                if (homeFeedEnabled && chips.chips.size > 1) {
-                    HomeChipRow(
-                        state = chips,
-                        onSelect = { key ->
-                            coroutineScope.launch { headerState.show(headerSpec) }
-                            viewModel.selectChip(key)
-                        },
-                    )
-                }
+                // chips 整排已删(全部/新发现/最近上传/直播,直播先不做)
             },
         ) { topPadding ->
             ResettableHomePullToRefreshBox(
