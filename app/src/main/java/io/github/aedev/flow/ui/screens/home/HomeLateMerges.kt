@@ -186,8 +186,24 @@ internal class HomeLateMerges(
                 uiState.update { state ->
                     added = 0
                     if (state.isLoading || state.videos.isEmpty()) return@update state
-                    val below = session.lastVisibleVideoIndex.coerceAtLeast(LATE_SUBS_MIN_INDEX)
-                    val updated = insertBelowViewport(state.videos, late, below, spacing = 1)
+                    // At the top the seed pool must reach the first screen (5:5), not hide below
+                    // the viewport; deeper in the feed keep the no-shift below-viewport merge.
+                    val updated =
+                        if (session.lastVisibleVideoIndex <= LATE_SUBS_MIN_INDEX) {
+                            val existing = state.videos.mapTo(HashSet()) { it.id }
+                            val seeds = late.filterNot { it.id in existing }.distinctBy { it.id }
+                            buildList {
+                                var seedIndex = 0
+                                state.videos.forEachIndexed { index, video ->
+                                    add(video)
+                                    if (index >= 1 && seedIndex < seeds.size) add(seeds[seedIndex++])
+                                }
+                                while (seedIndex < seeds.size) add(seeds[seedIndex++])
+                            }
+                        } else {
+                            val below = session.lastVisibleVideoIndex.coerceAtLeast(LATE_SUBS_MIN_INDEX)
+                            insertBelowViewport(state.videos, late, below, spacing = 1)
+                        }
                     val existingIds = state.videos.mapTo(HashSet()) { it.id }
                     val addedIds = updated.map { it.id }.filterNot { it in existingIds }.toSet()
                     if (addedIds.isEmpty()) return@update state

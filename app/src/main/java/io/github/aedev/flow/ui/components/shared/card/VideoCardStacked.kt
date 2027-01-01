@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.ui.components.shared.ChannelAvatarStack
 import io.github.aedev.flow.ui.components.shared.LocalDpadNavigation
@@ -140,19 +141,33 @@ private fun StackedCardText(
     ) {
         Text(
             text = state.title,
-            style = if (dense) MaterialTheme.typography.cardTitleSmall else MaterialTheme.typography.cardTitle,
+            style =
+                if (dense) {
+                    MaterialTheme.typography.cardTitleSmall.copy(fontSize = 14.sp, lineHeight = 18.sp, letterSpacing = 0.sp)
+                } else {
+                    MaterialTheme.typography.cardTitle
+                },
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 3,
+            maxLines = if (dense) 4 else 3,
             overflow = TextOverflow.Ellipsis,
         )
 
+        if (dense && showChannel && state.channelName.isNotBlank()) {
+            Text(
+                text = state.channelName,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Text(
             text =
                 videoMetadataLine(
                     video = video,
                     isUpcoming = video.isUpcoming,
                     channelName = state.channelName,
-                    includeChannel = showChannel,
+                    includeChannel = showChannel && !dense,
                 ),
             style = MaterialTheme.typography.bodySmall,
             color =
@@ -161,7 +176,7 @@ private fun StackedCardText(
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
-            maxLines = 2,
+            maxLines = if (dense) 1 else 2,
             overflow = TextOverflow.Ellipsis,
         )
 
