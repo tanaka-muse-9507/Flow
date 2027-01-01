@@ -48,6 +48,16 @@ internal fun SettingsListScope.homeContent(
     state: SettingsHomeState,
     actions: SettingsHomeActions,
 ) {
+    fun SettingsGroupScope.page(destination: SettingsDestination) =
+        nav(
+            entry = DestinationIndex.entry(destination),
+            onClick = { actions.onOpen(SettingsTarget(destination)) },
+            icon = destinationIcon(destination),
+            selected = state.selected == destination,
+            showChevron = state.selected == null,
+            modifier = state.selectedFocusModifier(destination),
+        )
+
     // 流光设置精简(BiliPai 式分组质感 + Claude 配色):只留外观/播放字幕翻译/供给/数据/关于,
     // 去掉 Shorts、订阅、登录/档案、同步、集成、通知等入口。
     group(key = "home.look", header = R.string.settings_group_look) {
