@@ -80,7 +80,7 @@ private const val QUEUE_LIMIT = 30
 /**
  * 流光音乐 tab: MeeTube 式沉浸呈现——大封面、玻璃感控制条、接下来队列。
  * 只换呈现层:播放/队列/喜欢/进度全部复用 [MusicPlayerViewModel] 现有状态,
- * 无当前曲时以音乐 VM 已加载的 forYou/trending 作接下来队列,点选起播不弹全屏 sheet。
+ * 无当前曲时以音乐 VM 已加载的 forYou(空则再听一遍)作队列,不用榜单回退;点选起播不弹全屏 sheet。
  */
 @Composable
 fun MusicMeeTubeScreen(
@@ -93,12 +93,20 @@ fun MusicMeeTubeScreen(
     val playerState by playerViewModel.uiState.collectAsStateWithLifecycle()
     val current = playerState.currentTrack
     val queue = playerState.queue
+    // 流光:队列只来自为你推荐/再听一遍,榜单(trending)不进音乐页。
     val recommendations =
-        remember(musicState.forYouTracks, musicState.trendingSongs, musicState.listenAgain) {
-            (musicState.forYouTracks.ifEmpty { musicState.trendingSongs }.ifEmpty { musicState.listenAgain })
+        remember(musicState.forYouTracks, musicState.listenAgain) {
+            musicState.forYouTracks
+                .ifEmpty { musicState.listenAgain }
                 .audioMusicOnly()
                 .distinctBy { it.videoId }
                 .take(QUEUE_LIMIT)
+        }
+    val queueTitleRes =
+        when {
+            queue.isNotEmpty() -> R.string.up_next
+            musicState.forYouTracks.isNotEmpty() -> R.string.auto_tab_for_you
+            else -> R.string.section_listen_again
         }
     val upNext = if (queue.isNotEmpty()) queue else recommendations
     val currentIndex = if (queue.isNotEmpty()) playerState.currentQueueIndex else -1
@@ -217,7 +225,7 @@ fun MusicMeeTubeScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = stringResource(R.string.up_next),
+                            text = stringResource(queueTitleRes),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onBackground,
                         )

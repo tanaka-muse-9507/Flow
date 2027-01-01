@@ -15,12 +15,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.R
-import io.github.aedev.flow.data.local.VideoHistoryEntry
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.innertube.pages.renderer.CommunityPost
 import io.github.aedev.flow.ui.components.FeedGridLayout
-import io.github.aedev.flow.ui.components.home.ContinueWatchingShelf
-import io.github.aedev.flow.ui.components.home.ContinueWatchingShelfDefaults
 import io.github.aedev.flow.ui.components.layout.flowBottomContentPadding
 import io.github.aedev.flow.ui.components.layout.navigation.LocalMediaNavigator
 import io.github.aedev.flow.ui.components.shared.FlowFeedProgress
@@ -30,7 +27,6 @@ import io.github.aedev.flow.ui.components.shared.MediaShortsShelf
 import io.github.aedev.flow.ui.components.shared.PostsShelf
 import io.github.aedev.flow.ui.components.shared.card.MediaVideoCard
 import io.github.aedev.flow.ui.components.shared.dpadFocusGroup
-import io.github.aedev.flow.ui.components.shared.feedStripCardWidth
 import io.github.aedev.flow.ui.components.shared.rememberFeedGridPlan
 import io.github.aedev.flow.ui.components.shared.rememberPostShareAction
 
@@ -45,10 +41,7 @@ internal fun HomeFeedGrid(
     gridState: LazyGridState,
     onVideoClick: (Video) -> Unit,
     onEnrichChannelMetadata: ((Video) -> Unit)?,
-    onContinueWatchingClick: (VideoHistoryEntry) -> Unit,
-    onContinueWatchingRemove: (String) -> Unit,
     onShortClick: (List<Video>, Video) -> Unit,
-    onSeeAllHistory: () -> Unit,
     onOpenShortsFeed: () -> Unit,
     onShortsShown: (ids: List<String>) -> Unit,
     onRefresh: () -> Unit,
@@ -66,14 +59,14 @@ internal fun HomeFeedGrid(
         remember(
             videos,
             feedLayout.columns,
-            uiState.continueWatchingVideos.isNotEmpty(),
             showShorts && uiState.shorts.isNotEmpty(),
             uiState.posts.isNotEmpty(),
         ) {
             homeFeedRows(
                 videos = videos,
                 columns = feedLayout.columns,
-                showContinueWatching = uiState.continueWatchingVideos.isNotEmpty(),
+                // 流光:首页/热门不放继续观看,统一去历史页的继续播放。
+                showContinueWatching = false,
                 showShorts = showShorts && uiState.shorts.isNotEmpty(),
                 showPosts = uiState.posts.isNotEmpty(),
             )
@@ -89,7 +82,6 @@ internal fun HomeFeedGrid(
             includeLastRun = !uiState.hasMorePages,
             itemsKey = rows,
         )
-    val stripCardWidth = feedStripCardWidth(feedLayout.rowWidth, ContinueWatchingShelfDefaults.CardWidth)
 
     LazyVerticalGrid(
         columns = plan.cells,
@@ -108,7 +100,7 @@ internal fun HomeFeedGrid(
             contentType = { index, row ->
                 when (row) {
                     is HomeFeedRow.VideoCard -> if (plan.isListCard(index)) HomeContentType.VideoRow else HomeContentType.VideoStacked
-                    HomeFeedRow.ContinueWatching -> HomeContentType.ContinueWatching
+                    HomeFeedRow.ContinueWatching -> HomeContentType.VideoStacked
                     HomeFeedRow.Shorts -> HomeContentType.Shorts
                     HomeFeedRow.Posts -> HomeContentType.Posts
                 }
@@ -138,20 +130,7 @@ internal fun HomeFeedGrid(
                     )
                 }
 
-                HomeFeedRow.ContinueWatching -> {
-                    ContinueWatchingShelf(
-                        entries = uiState.continueWatchingVideos,
-                        onVideoClick = { videoId ->
-                            uiState.continueWatchingVideos
-                                .find { it.videoId == videoId }
-                                ?.let(onContinueWatchingClick)
-                        },
-                        onRemove = onContinueWatchingRemove,
-                        onSeeAllClick = onSeeAllHistory,
-                        cardWidth = stripCardWidth,
-                        modifier = Modifier.testTag("home_continue_watching_shelf"),
-                    )
-                }
+                HomeFeedRow.ContinueWatching -> Unit
 
                 HomeFeedRow.Shorts -> {
                     MediaShortsShelf(
@@ -215,4 +194,4 @@ internal fun HomeFeedGrid(
 }
 
 // A row-layout card and a stacked one have different trees, so each gets its own reuse pool.
-private enum class HomeContentType { VideoRow, VideoStacked, ContinueWatching, Shorts, Posts, LoadingMore, LoadMoreFailed, EndFooter }
+private enum class HomeContentType { VideoRow, VideoStacked, Shorts, Posts, LoadingMore, LoadMoreFailed, EndFooter }

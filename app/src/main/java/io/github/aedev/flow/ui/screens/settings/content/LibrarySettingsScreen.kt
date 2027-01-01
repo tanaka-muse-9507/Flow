@@ -45,7 +45,8 @@ internal fun LibrarySettingsScreen(
 
     SettingsPage(title = stringResource(R.string.library), onBack = onBack, highlight = highlight) {
         group(key = "library.content", header = R.string.library_section_header) {
-            LibrarySection.content(separatePlaylists).forEach { section ->
+            // 流光精简:已保存 Shorts 行整组移除,不再露出。
+            LibrarySection.content(separatePlaylists).filter { it != LibrarySection.SAVED_SHORTS }.forEach { section ->
                 switch(
                     LibrarySectionsIndex.entry(section),
                     checked = section !in hidden,

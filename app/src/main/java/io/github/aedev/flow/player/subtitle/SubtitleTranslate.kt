@@ -7,7 +7,9 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
+import io.github.aedev.flow.data.local.AiTranslateConfig
 import io.github.aedev.flow.data.local.PlayerPreferences
+import io.github.aedev.flow.player.renderer.subtitle.parseSrv3Document
 import io.github.aedev.flow.network.AppProxyManager
 import io.github.aedev.flow.player.stream.CaptionFormat
 import io.github.aedev.flow.player.stream.CaptionSource
@@ -32,6 +34,9 @@ private const val TAG = "SubtitleTranslate"
 private const val SEPARATOR = "@@@"
 private const val CHUNK_CHARS = 800
 private const val CHUNK_SEGMENTS = 12
+
+/** Longest open() waits for a translation before serving the original track instead. */
+private const val TRANSLATE_DEADLINE_MS = 15_000L
 
 /**
  * Fork patch: translate non-Chinese YouTube captions into Simplified Chinese through
@@ -78,6 +83,7 @@ object SubtitleTranslate {
             runBlocking {
                 withTimeoutOrNull(2_000) {
                     val prefs = PlayerPreferences(context)
+                    CaptionTranslator.aiConfig = prefs.aiTranslateConfig.first()
                     prefs.translateSubtitlesToChinese.first() to prefs.bilingualSubtitles.first()
                 } ?: (true to true)
             }
@@ -120,10 +126,25 @@ private class TranslatingDataSource(
         uri = dataSpec.uri
         val enabled = SubtitleTranslate.enabled(context)
         Log.i(TAG, "open lang=${caption.languageTag} format=${caption.format} bytes=${bytes.size} enabled=$enabled")
+        if (bytes.isEmpty()) Log.w(TAG, "caption document is empty lang=${caption.languageTag}; serving it as-is")
+        // Time-boxed: the original track must never wait on a slow or blocked translation
+        // route. On timeout the original is served now and the background pass still fills
+        // the cache, so the next load of this document is translated.
         val translated =
-            if (enabled) {
-                runCatching { CaptionTranslator.translateDocument(context, caption.format, bytes, SubtitleTranslate.bilingual(context)) }
-                    .onFailure { Log.w(TAG, "translate failed error=${it.javaClass.simpleName}", it) }
+            if (enabled && bytes.isNotEmpty()) {
+                val bilingual = SubtitleTranslate.bilingual(context)
+                val executor = Executors.newSingleThreadExecutor()
+                val task =
+                    executor.submit(
+                        Callable {
+                            runCatching { CaptionTranslator.translateDocument(context, caption.format, bytes, bilingual) }
+                                .onFailure { Log.w(TAG, "translate failed error=${it.javaClass.simpleName}", it) }
+                                .getOrNull()
+                        },
+                    )
+                executor.shutdown()
+                runCatching { task.get(TRANSLATE_DEADLINE_MS, TimeUnit.MILLISECONDS) }
+                    .onFailure { Log.w(TAG, "translate deadline exceeded, serving original error=${it.javaClass.simpleName}") }
                     .getOrNull()
             } else {
                 null
@@ -137,8 +158,8 @@ private class TranslatingDataSource(
             },
         )
         data = translated ?: bytes
-        position = 0
-        return data!!.size.toLong()
+        position = dataSpec.position.coerceIn(0L, data!!.size.toLong()).toInt()
+        return (data!!.size - position).toLong()
     }
 
     override fun read(
@@ -165,11 +186,16 @@ private class TranslatingDataSource(
 }
 
 internal object CaptionTranslator {
+    /** Own-AI third fallback, refreshed from preferences before each document/title batch. */
+    @Volatile
+    var aiConfig: AiTranslateConfig = AiTranslateConfig()
+
     private val directClient =
         OkHttpClient
             .Builder()
             .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(35, TimeUnit.SECONDS)
             .build()
 
     /** The in-app proxy route, built per call so a proxy change applies; null when no proxy is set. */
@@ -180,7 +206,8 @@ internal object CaptionTranslator {
                 OkHttpClient
                     .Builder()
                     .connectTimeout(10, TimeUnit.SECONDS)
-                    .readTimeout(60, TimeUnit.SECONDS),
+                    .readTimeout(30, TimeUnit.SECONDS)
+                    .callTimeout(35, TimeUnit.SECONDS),
             ).build()
     }
 
@@ -214,6 +241,13 @@ internal object CaptionTranslator {
                 Log.w(TAG, "parse produced no translation format=$format")
                 return null
             }
+        // A translated srv3 that no longer parses would blank the track; serve the original.
+        if (format == CaptionFormat.SRV3 &&
+            runCatching { parseSrv3Document(result.bytes.decodeToString()).isEmpty() }.getOrDefault(true)
+        ) {
+            Log.w(TAG, "translated srv3 does not parse, serving original")
+            return null
+        }
         // Only a near-complete translation is cached; a partial one retries next load
         // instead of pinning mostly-original captions for this document.
         if (result.coverage >= 0.9) {
@@ -396,6 +430,19 @@ internal object CaptionTranslator {
             if (parts.size == chunk.size && parts.any { it.isNotBlank() }) return parts
             Log.w(TAG, "chunk split mismatch model=$model expected=${chunk.size} got=${parts.size}")
         }
+        // Third fallback: the viewer's own AI, only when they enabled it and filled a key.
+        // Direct route only, so the key never travels through the in-app proxy.
+        if (aiConfig.usable) {
+            val output =
+                runCatching { execute(directClient, aiConfig.model, joined, aiEndpoint(aiConfig.baseUrl), aiConfig.apiKey) }
+                    .onFailure { Log.w(TAG, "ai fallback failed error=${it.javaClass.simpleName} ${it.message}") }
+                    .getOrNull()
+            if (output != null) {
+                val parts = output.split(SEPARATOR).map { it.trim() }
+                if (parts.size == chunk.size && parts.any { it.isNotBlank() }) return parts
+                Log.w(TAG, "ai chunk split mismatch expected=${chunk.size} got=${parts.size}")
+            }
+        }
         if (chunk.size == 1) return null
         val singles = chunk.map { segment -> runCatching { request("Index-Translate-2B", segment) }.getOrNull() }
         return if (singles.any { !it.isNullOrBlank() }) singles.map { it.orEmpty() } else null
@@ -424,10 +471,21 @@ internal object CaptionTranslator {
         throw lastError ?: IOException("No route")
     }
 
+    /** Normalizes an OpenAI-compatible base URL to its chat-completions endpoint; https only off-device. */
+    private fun aiEndpoint(baseUrl: String): String {
+        val base = baseUrl.trim().trimEnd('/')
+        require(base.startsWith("https://") || base.startsWith("http://localhost") || base.startsWith("http://127.0.0.1")) {
+            "AI base URL must be https"
+        }
+        return if (base.endsWith("/chat/completions")) base else "$base/chat/completions"
+    }
+
     private fun execute(
         client: OkHttpClient,
         model: String,
         text: String,
+        url: String = "https://index-translate.bilibili.com/v1/chat/completions",
+        apiKey: String = "dummy",
     ): String {
         val body =
             JSONObject().apply {
@@ -453,8 +511,8 @@ internal object CaptionTranslator {
         val request =
             Request
                 .Builder()
-                .url("https://index-translate.bilibili.com/v1/chat/completions")
-                .header("Authorization", "Bearer dummy")
+                .url(url)
+                .header("Authorization", "Bearer $apiKey")
                 .header("Content-Type", "application/json")
                 .header(
                     "User-Agent",

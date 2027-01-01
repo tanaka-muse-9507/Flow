@@ -121,6 +121,18 @@ private val ReminderJson = Json { ignoreUnknownKeys = true }
 private fun String?.decodeUnplayableIds(): Set<String> =
     if (isNullOrBlank()) emptySet() else splitToSequence('\n').filter { it.isNotBlank() }.toCollection(LinkedHashSet())
 
+/** The viewer's own OpenAI-compatible AI, used only as the last translation fallback. Off by default. */
+data class AiTranslateConfig(
+    val enabled: Boolean = false,
+    val baseUrl: String = DEFAULT_AI_TRANSLATE_BASE_URL,
+    val model: String = "",
+    val apiKey: String = "",
+) {
+    val usable: Boolean get() = enabled && baseUrl.isNotBlank() && model.isNotBlank() && apiKey.isNotBlank()
+}
+
+const val DEFAULT_AI_TRANSLATE_BASE_URL = "https://api.openai.com/v1"
+
 class PlayerPreferences(
     context: Context,
 ) {
@@ -179,6 +191,10 @@ class PlayerPreferences(
         val TRANSLATE_SUBTITLES_TO_CHINESE = booleanPreferencesKey("translate_subtitles_to_chinese")
         val BILINGUAL_SUBTITLES = booleanPreferencesKey("bilingual_subtitles")
         val TRANSLATE_TITLES_TO_CHINESE = booleanPreferencesKey("translate_titles_to_chinese")
+        val AI_TRANSLATE_ENABLED = booleanPreferencesKey("ai_translate_enabled")
+        val AI_TRANSLATE_BASE_URL = stringPreferencesKey("ai_translate_base_url")
+        val AI_TRANSLATE_MODEL = stringPreferencesKey("ai_translate_model")
+        val AI_TRANSLATE_API_KEY = stringPreferencesKey("ai_translate_api_key")
 
         // UI preferences
         val GRID_ITEM_SIZE = stringPreferencesKey("grid_item_size")
@@ -3948,11 +3964,14 @@ class PlayerPreferences(
         }
     }
 
-    /** Turn captions on by themselves whenever the preferred language is available. */
+    /**
+     * Turn captions on by themselves. On unless the viewer switched it off: with translation on by
+     * default, captions that never select a track show neither the original nor the translation.
+     */
     val autoEnableSubtitles: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
-                preferences[Keys.AUTO_ENABLE_SUBTITLES] ?: false
+                preferences[Keys.AUTO_ENABLE_SUBTITLES] ?: true
             }.distinctUntilChanged()
 
     /** True only once the viewer switched automatic captions off; unset is not a choice. */
@@ -4001,6 +4020,37 @@ class PlayerPreferences(
     suspend fun setTranslateTitlesToChinese(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.TRANSLATE_TITLES_TO_CHINESE] = enabled
+        }
+    }
+
+    /** Own-AI translation fallback (third, after Bilibili 2B/35B). The key is sealed at rest. */
+    val aiTranslateConfig: Flow<AiTranslateConfig> =
+        context.playerPreferencesDataStore.data
+            .map { preferences ->
+                AiTranslateConfig(
+                    enabled = preferences[Keys.AI_TRANSLATE_ENABLED] ?: false,
+                    baseUrl = preferences[Keys.AI_TRANSLATE_BASE_URL] ?: DEFAULT_AI_TRANSLATE_BASE_URL,
+                    model = preferences[Keys.AI_TRANSLATE_MODEL].orEmpty(),
+                    apiKey = KeystoreSecretBox.open(preferences[Keys.AI_TRANSLATE_API_KEY]),
+                )
+            }.distinctUntilChanged()
+
+    suspend fun setAiTranslateEnabled(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.AI_TRANSLATE_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setAiTranslateConfig(
+        baseUrl: String,
+        model: String,
+        apiKey: String,
+    ) {
+        val sealed = if (apiKey.isBlank()) null else withContext(Dispatchers.IO) { KeystoreSecretBox.seal(apiKey.trim()) }
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.AI_TRANSLATE_BASE_URL] = baseUrl.trim().ifBlank { DEFAULT_AI_TRANSLATE_BASE_URL }
+            preferences[Keys.AI_TRANSLATE_MODEL] = model.trim()
+            if (sealed == null) preferences.remove(Keys.AI_TRANSLATE_API_KEY) else preferences[Keys.AI_TRANSLATE_API_KEY] = sealed
         }
     }
 

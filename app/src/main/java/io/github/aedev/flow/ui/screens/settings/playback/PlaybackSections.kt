@@ -230,20 +230,6 @@ internal fun SettingsListScope.playbackSections(
         switch(PlaybackIndex.restoreMusicMiniPlayer, viewModel.restoreMusicMiniPlayer, viewModel::setRestoreMusicMiniPlayer)
         switch(PlaybackIndex.openMusicPlayerOnPlay, viewModel.openMusicPlayerOnPlay, viewModel::setOpenMusicPlayerOnPlay)
     }
-    group(key = "playback.languages", header = R.string.settings_section_language_captions) {
-        choice(PlaybackIndex.audioLanguage, onClick = { openDialog(PlaybackDialog.AUDIO_LANGUAGE) }) {
-            val code by viewModel.audioLanguage.collectAsStateWithLifecycle()
-            audioLanguageLabel(code)
-        }
-        choice(PlaybackIndex.subtitleLanguage, onClick = { openDialog(PlaybackDialog.SUBTITLE_LANGUAGE) }) {
-            val code by viewModel.subtitleLanguage.collectAsStateWithLifecycle()
-            subtitleLanguageLabel(code)
-        }
-        switch(PlaybackIndex.autoCaptions, viewModel.autoCaptions, viewModel::setAutoCaptions)
-        switch(PlaybackIndex.translateSubtitles, viewModel.translateSubtitles, viewModel::setTranslateSubtitles)
-        switch(PlaybackIndex.bilingualSubtitles, viewModel.bilingualSubtitles, viewModel::setBilingualSubtitles)
-        switch(PlaybackIndex.translateTitles, viewModel.translateTitles, viewModel::setTranslateTitles)
-    }
     watchPageSection(viewModel, state, openDialog)
     group(key = "playback.music", header = R.string.settings_section_music) {
         switch(PlaybackIndex.endlessRadio, viewModel.endlessRadio, viewModel::setEndlessRadio)

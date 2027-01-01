@@ -40,28 +40,90 @@ internal object LanguageRegionIndex {
             destination = page,
         )
 
-    val translateWith =
+
+    val audioLanguage =
         SettingEntry(
-            key = "language_region.translate_with",
-            title = R.string.settings_translate_with,
-            keywords = R.string.settings_keywords_translation,
+            key = "language_region.audio_language",
+            title = R.string.player_settings_audio_language,
+            section = R.string.settings_section_language_captions,
             destination = page,
         )
-    val translationServer =
+    val subtitleLanguage =
         SettingEntry(
-            key = "language_region.translation_server",
-            title = R.string.translation_server_title,
-            summary = R.string.settings_translation_server_summary,
-            keywords = R.string.settings_keywords_translation,
+            key = "language_region.subtitle_language",
+            title = R.string.player_settings_subtitle_language,
+            keywords = R.string.settings_keywords_captions,
+            section = R.string.settings_section_language_captions,
             destination = page,
         )
-    val translateTo =
+    val autoCaptions =
         SettingEntry(
-            key = "language_region.translate_to",
-            title = R.string.settings_translate_to,
+            key = "language_region.auto_captions",
+            title = R.string.player_settings_auto_enable_subtitles,
+            summary = R.string.player_settings_auto_enable_subtitles_subtitle,
+            keywords = R.string.settings_keywords_captions,
+            section = R.string.settings_section_language_captions,
+            destination = page,
+        )
+    val translateSubtitles =
+        SettingEntry(
+            key = "language_region.translate_subtitles",
+            title = R.string.player_settings_translate_subtitles,
+            summary = R.string.player_settings_translate_subtitles_subtitle,
+            keywords = R.string.settings_keywords_captions,
+            section = R.string.settings_section_language_captions,
+            destination = page,
+        )
+    val bilingualSubtitles =
+        SettingEntry(
+            key = "language_region.bilingual_subtitles",
+            title = R.string.player_settings_bilingual_subtitles,
+            summary = R.string.player_settings_bilingual_subtitles_subtitle,
+            keywords = R.string.settings_keywords_captions,
+            section = R.string.settings_section_language_captions,
+            destination = page,
+        )
+    val translateTitles =
+        SettingEntry(
+            key = "language_region.translate_titles",
+            title = R.string.player_settings_translate_titles,
+            summary = R.string.player_settings_translate_titles_subtitle,
+            keywords = R.string.settings_keywords_captions,
+            section = R.string.settings_section_language_captions,
+            destination = page,
+        )
+    val aiTranslate =
+        SettingEntry(
+            key = "language_region.ai_translate",
+            title = R.string.settings_ai_translate_title,
+            summary = R.string.settings_ai_translate_subtitle,
             keywords = R.string.settings_keywords_translation,
+            section = R.string.settings_section_language_captions,
+            destination = page,
+        )
+    val aiTranslateConfig =
+        SettingEntry(
+            key = "language_region.ai_translate_config",
+            title = R.string.settings_ai_translate_config_title,
+            summary = R.string.settings_ai_translate_config_subtitle,
+            keywords = R.string.settings_keywords_translation,
+            section = R.string.settings_section_language_captions,
             destination = page,
         )
 
-    val all = listOf(appLanguage, contentLanguage, contentCountry, originalTitles, translateWith, translationServer, translateTo)
+    val all =
+        listOf(
+            appLanguage,
+            contentLanguage,
+            contentCountry,
+            originalTitles,
+            audioLanguage,
+            subtitleLanguage,
+            autoCaptions,
+            translateSubtitles,
+            bilingualSubtitles,
+            translateTitles,
+            aiTranslate,
+            aiTranslateConfig,
+        )
 }

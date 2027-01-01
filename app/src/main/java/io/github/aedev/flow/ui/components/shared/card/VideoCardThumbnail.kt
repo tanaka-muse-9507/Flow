@@ -103,8 +103,11 @@ internal fun VideoCardThumbnail(
                 modifier =
                     Modifier
                         .align(Alignment.TopStart)
-                        .padding(MediaThumbnailDefaults.BadgePadding)
-                        .clip(MaterialTheme.shapes.small)
+                        .padding(
+                            start = MediaThumbnailDefaults.BadgePadding,
+                            top = MediaThumbnailDefaults.BadgePadding,
+                            end = if (onMoreClick != null) MoreButtonTouchSize else MediaThumbnailDefaults.BadgePadding,
+                        ).clip(MaterialTheme.shapes.small)
                         .background(Color.Black.copy(alpha = SourceLabelScrimAlpha))
                         .padding(horizontal = 6.dp, vertical = 2.dp),
             )
@@ -141,5 +144,6 @@ internal fun VideoCardThumbnail(
 }
 
 private val MoreButtonTouchSize = 48.dp
+private val SourceLabelHeight = 28.dp
 private val MoreButtonDiscSize = 28.dp
 private const val SourceLabelScrimAlpha = 0.55f

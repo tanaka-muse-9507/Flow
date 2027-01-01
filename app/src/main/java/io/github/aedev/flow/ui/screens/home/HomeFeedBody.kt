@@ -171,10 +171,11 @@ internal fun HomeFeedBody(
     isListView: Boolean,
     homeFeedEnabled: Boolean,
     onVideoClick: (Video) -> Unit,
-    onContinueWatchingClick: (Video) -> Unit,
+    // Kept for the TV caller; phone Home/Hot no longer show Continue watching (History owns it).
+    onContinueWatchingClick: (Video) -> Unit = {},
     onPlayMix: (videos: List<Video>, title: String) -> Unit,
     onShortClick: (ShortsQueueSource) -> Unit,
-    onNavigateToHistory: () -> Unit,
+    onNavigateToHistory: () -> Unit = {},
     onOpenShortsFeed: () -> Unit,
     onOpenDownloads: (() -> Unit)? = null,
     showShorts: Boolean = true,
@@ -230,9 +231,7 @@ internal fun HomeFeedBody(
 
         else -> {
             ReportDrawnWhen {
-                uiState.videos.isNotEmpty() ||
-                    uiState.shorts.isNotEmpty() ||
-                    uiState.continueWatchingVideos.isNotEmpty()
+                uiState.videos.isNotEmpty() || uiState.shorts.isNotEmpty()
             }
 
             // Cards already on screen stay put when the connection returns; the pill offers the fresh feed.
@@ -249,12 +248,9 @@ internal fun HomeFeedBody(
                     gridState = gridStates.feed,
                     onVideoClick = onVideoClick,
                     onEnrichChannelMetadata = null,
-                    onContinueWatchingClick = { entry -> onContinueWatchingClick(entry.toResumeVideo()) },
-                    onContinueWatchingRemove = viewModel::removeContinueWatchingEntry,
                     onShortClick = { shelf, tapped ->
                         onShortClick(viewModel.shortsShelfSource(shelf, tapped))
                     },
-                    onSeeAllHistory = onNavigateToHistory,
                     onOpenShortsFeed = onOpenShortsFeed,
                     onShortsShown = viewModel::recordShelfImpressions,
                     onRefresh = { viewModel.refreshFeed() },

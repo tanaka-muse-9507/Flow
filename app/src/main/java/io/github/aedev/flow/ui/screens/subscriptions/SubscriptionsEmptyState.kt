@@ -23,8 +23,8 @@ private val IconBottomPadding = 16.dp
 private val TitleBodySpacing = 8.dp
 
 // 流光文案,待 strings 大表清扫时迁入资源表(step5 子任务 B 不动大表)。
-private const val GROWTH_POOL_TITLE = "生长池积累中"
-private const val GROWTH_POOL_BODY = "被你关注的创作者引用得够多时,新面孔会出现在这里。"
+private const val GROWTH_POOL_TITLE = "暂时没有新面孔"
+private const val GROWTH_POOL_BODY = "你关注的创作者引用的新频道会出现在这里。"
 
 /** 推荐页空态:生长池还在积累,没有候选时不催关注、不提订阅。 */
 @Composable

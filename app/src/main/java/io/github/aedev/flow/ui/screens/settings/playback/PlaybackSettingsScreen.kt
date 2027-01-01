@@ -27,8 +27,6 @@ internal enum class PlaybackDialog {
     SPEED_SWIPE_SIDE,
     SPEED_SWIPE_STEP,
     PINCH_ZOOM,
-    AUDIO_LANGUAGE,
-    SUBTITLE_LANGUAGE,
     SHORTS_MODE,
     LYRICS,
     WATCH_ACTIONS,

@@ -4,21 +4,21 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PermMedia
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.PermMedia
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.outlined.Whatshot
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -51,7 +51,7 @@ enum class FlowTab(
     Hot(1, "hot", R.string.nav_hot),
     Music(2, "music", R.string.nav_music),
     Subscriptions(3, "subscriptions", R.string.nav_subs), // 流光:生长池,标签「推荐」
-    Library(4, "library", R.string.nav_library),
+    Library(4, "library", R.string.library_history_label), // 流光:媒体库改历史,id/route 不变保排序兼容
     Search(5, "search", R.string.nav_search),
     Explore(6, "categories", R.string.nav_explore),
     Downloads(7, DOWNLOADS_TAB_ROUTE, R.string.nav_downloads),
@@ -70,7 +70,7 @@ fun FlowTab.icon(selected: Boolean): ImageVector =
         FlowTab.Hot -> if (selected) Icons.Filled.Whatshot else Icons.Outlined.Whatshot
         FlowTab.Music -> if (selected) Icons.Filled.MusicNote else Icons.Outlined.MusicNote
         FlowTab.Subscriptions -> if (selected) Icons.Filled.AutoAwesome else Icons.Outlined.AutoAwesome
-        FlowTab.Library -> if (selected) Icons.Filled.VideoLibrary else Icons.Outlined.VideoLibrary
+        FlowTab.Library -> if (selected) Icons.Filled.History else Icons.Outlined.History
         FlowTab.Search -> if (selected) Icons.Filled.Search else Icons.Outlined.Search
         FlowTab.Explore -> if (selected) Icons.Filled.Explore else Icons.Outlined.Explore
         FlowTab.Downloads -> if (selected) Icons.Filled.Download else Icons.Outlined.Download

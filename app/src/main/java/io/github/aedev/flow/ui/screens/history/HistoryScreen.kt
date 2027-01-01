@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -59,7 +61,9 @@ private val SearchFieldPadding = PaddingValues(horizontal = 16.dp, vertical = 8.
 @Composable
 fun HistoryScreen(
     onVideoClick: (MusicTrack) -> Unit,
-    onBackClick: () -> Unit,
+    // Null as the bottom-bar root (流光历史 tab); a lambda when pushed as a secondary page.
+    onBackClick: (() -> Unit)? = null,
+    onOpenLibraryShelves: (() -> Unit)? = null,
     onShortsQueue: (ShortsQueueSource) -> Unit = {},
     onMusicClick: (MusicTrack, List<MusicTrack>) -> Unit = { track, _ -> onVideoClick(track) },
     modifier: Modifier = Modifier,
@@ -118,6 +122,14 @@ fun HistoryScreen(
                 title = stringResource(R.string.library_history_label),
                 onBack = onBackClick,
                 actions = {
+                    if (onOpenLibraryShelves != null) {
+                        IconButton(onClick = onOpenLibraryShelves) {
+                            Icon(
+                                imageVector = Icons.Outlined.VideoLibrary,
+                                contentDescription = stringResource(R.string.library_shelves_title),
+                            )
+                        }
+                    }
                     FlowTopBarOverflow(
                         items =
                             buildList {

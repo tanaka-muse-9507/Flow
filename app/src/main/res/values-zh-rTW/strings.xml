@@ -43,6 +43,7 @@
     <string name="history_tab_videos">影片</string>
     <string name="history_tab_shorts">影片</string>
     <string name="app_name">流光</string>
+    <string name="liuguang_slogan">像聽音樂一樣刷影片</string>
     <string name="liked">已喜歡</string>
     <string name="liked_music">喜歡音樂</string>
     <string name="liked_videos">喜歡</string>
@@ -111,7 +112,7 @@
     <string name="unsubscribed_from">已移除關注 %s</string>
     <string name="unsubscribe">移除關注</string>
     <string name="share_video">分享影片</string>
-    <string name="share_short_template">看一下這短片：https://youtu.be/%1$s</string>
+    <string name="share_short_template">看一下這部影片：https://youtu.be/%1$s</string>
     <string name="speed_2x">2 倍速</string>
     <string name="cd_liked">已喜歡</string>
     <string name="cd_pause">暫停</string>
@@ -929,7 +930,7 @@
     <string name="content_dna_subtitle">你的內容 DNA</string>
     <string name="persona_binger_description">一旦啟程，便隨內容的浪潮載浮載沉，欲罷不能。</string>
     <string name="persona_scholar_description">探入深奧知識的長河，為求成長而來，不止於娛樂。</string>
-    <string name="persona_skimmer_description">短片疾馳，快意即來。</string>
+    <string name="persona_skimmer_description">影片疾馳，快意即來。</string>
     <string name="search_content_description">搜尋</string>
     <string name="empty_browse_content">目前沒有可用的內容</string>
     <string name="music_content_language_title">內容語言</string>
@@ -2454,7 +2455,7 @@
     <string name="resize_fill">填滿</string>
     <string name="resize_zoom">放大</string>
     <string name="shorts_audio_track">音軌</string>
-    <string name="shorts_settings_this_short">這部 Short</string>
+    <string name="shorts_settings_this_short">這部影片</string>
     <string name="shorts_auto_scroll_active_template">自動 %1$d 秒</string>
     <string name="shorts_quality">畫質</string>
     <string name="shorts_no_audio_tracks">沒有可用的音軌</string>
@@ -3053,7 +3054,7 @@
     <string name="widget_no_downloads">你的下載內容會顯示在這裡</string>
     <string name="widget_unlike">從喜歡的內容中移除</string>
     <string name="widget_open_player">開啟播放器</string>
-    <string name="widget_short_badge">Short</string>
+    <string name="widget_short_badge">影片</string>
     <plurals name="widget_minutes_left">
         <item quantity="other">剩餘 %d 分鐘</item>
     </plurals>
@@ -5804,7 +5805,7 @@
     <string name="settings_music_video_quality_summary">「自動」在 Wi-Fi 下最高播放 720p，使用行動數據時最高 480p</string>
     <string name="player_appearance_music_video_artwork_quality_title">音樂影片封面畫質</string>
     <string name="player_appearance_music_video_artwork_length_title">音樂影片封面</string>
-    <string name="player_appearance_music_video_artwork_short_clips">短片段</string>
+    <string name="player_appearance_music_video_artwork_short_clips">片段</string>
     <string name="player_appearance_music_video_artwork_full_video">完整影片</string>
     <string name="player_appearance_music_video_artwork_full_video_cost">會下載整部影片，每首歌約 25 至 35 MB</string>
     <string name="player_settings_notification_seek">通知中的倒轉與快轉按鈕</string>
@@ -6171,4 +6172,15 @@
     <string name="player_appearance_moving_reflection_real_time">即時</string>
     <string name="player_appearance_reflection_blur_title">模糊倒影</string>
     <string name="player_appearance_reflection_blur_subtitle">柔化控制項下方的鏡面倒影</string>
+    <string name="settings_ai_translate_title">自有 AI 第三備援</string>
+    <string name="settings_ai_translate_subtitle">預設關。僅當 B站 Index-Translate 2B 與 35B 都失敗時，字幕與標題才送往你的自有 AI；再失敗顯示原文</string>
+    <string name="settings_ai_translate_config_title">自有 AI 設定</string>
+    <string name="settings_ai_translate_config_subtitle">OpenAI 相容介面位址、模型與 Key</string>
+    <string name="settings_ai_translate_not_configured">未設定</string>
+    <string name="settings_ai_translate_dialog_body">僅作第三備援：B站 Index-Translate 2B、35B 都失敗後才呼叫。文本會送往該介面，可能由服務商計費。Key 加密保存在本機。</string>
+    <string name="settings_ai_translate_base_url">介面位址（Base URL）</string>
+    <string name="settings_ai_translate_model">模型</string>
+    <string name="settings_ai_translate_api_key">API Key</string>
+    <string name="settings_ai_translate_key_saved">已儲存 Key。留空儲存即清除，輸入新 Key 即取代</string>
+    <string name="settings_ai_translate_key_help">加密保存在本機，不再回顯</string>
 </resources>

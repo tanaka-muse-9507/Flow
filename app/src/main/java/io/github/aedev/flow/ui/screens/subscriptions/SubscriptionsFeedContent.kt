@@ -89,7 +89,7 @@ internal fun SubscriptionsFeedContent(
     onShowNewVideos: (() -> Unit)? = null,
     olderVideos: LazyPagingItems<Video>? = null,
     onReachedEnd: (() -> Unit)? = null,
-    growthCandidates: List<NeighbourChannel> = emptyList(),
+    growthCandidates: List<GrowthCandidateUi> = emptyList(),
 ) {
     val pullRefreshState = rememberPullToRefreshState()
     val scope = rememberCoroutineScope()

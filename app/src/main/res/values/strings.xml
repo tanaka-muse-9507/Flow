@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">流光</string>
+    <string name="liuguang_slogan">Videos, as easy as listening to music.</string>
     <string name="app_launcher_name" translatable="false">流光</string>
     <string name="subscriptions_search_placeholder">Search following ...</string>
     <string name="subscriptions_sort_label">Sort channels</string>
@@ -1347,8 +1348,8 @@
     <string name="stats_dropped_frames">Dropped frames</string>
     <string name="stats_speed">Speed</string>
     <string name="stats_skip_silence">Skip silence</string>
-    <string name="shorts_saved">Short saved</string>
-    <string name="shorts_unsaved">Short unsaved</string>
+    <string name="shorts_saved">Video saved</string>
+    <string name="shorts_unsaved">Video unsaved</string>
     <string name="remove_from_saved_shorts">Remove from Saved videos</string>
     <string name="shorts_showing_more_like_this">We\'ll show more like this</string>
     <string name="shorts_showing_less_like_this">Got it, showing less of this</string>
@@ -1750,7 +1751,7 @@
     <string name="content_settings_comments_enabled_subtitle">Show comments under videos</string>
     <string name="content_settings_comments_preview_title">Comments preview</string>
     <string name="content_settings_comments_preview_subtitle">Show the latest comment inside the comments card</string>
-    <string name="settings_comment_profile_tap_title">Open profiles from comments</string>
+    <string name="settings_comment_profile_tap_title">Open channels from comments</string>
     <string name="settings_comment_profile_tap_single">Tap the name</string>
     <string name="settings_comment_profile_tap_double">Double tap the name</string>
     <string name="settings_comment_profile_tap_off">Off</string>
@@ -1886,7 +1887,7 @@
     <string name="player_settings_shorts_background_play">Videos Background Play</string>
     <string name="player_settings_shorts_background_play_subtitle">Continue playing videos when app is in background</string>
     <string name="player_settings_shorts_pip">Videos Picture-in-Picture</string>
-    <string name="player_settings_shorts_pip_subtitle">Keep the Short in a floating window when you leave</string>
+    <string name="player_settings_shorts_pip_subtitle">Keep the video in a floating window when you leave</string>
     <string name="player_settings_shorts_continue_into_feed">Continue with recommendations</string>
     <string name="player_settings_shorts_continue_into_feed_subtitle">Keep playing recommended videos when a queue ends</string>
     <string name="player_settings_shorts_playback_mode_title">Videos Playback Mode</string>
@@ -1900,7 +1901,7 @@
         <item quantity="other">Auto-scroll every %1$d seconds</item>
     </plurals>
     <string name="player_settings_shorts_playback_mode_dialog_title">Videos Playback Mode</string>
-    <string name="player_settings_shorts_playback_mode_dialog_body">What happens when a Short ends:</string>
+    <string name="player_settings_shorts_playback_mode_dialog_body">What happens when a video ends:</string>
     <plurals name="player_settings_shorts_auto_scroll_seconds_template">
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d seconds</item>
@@ -2085,7 +2086,7 @@
     <string name="player_settings_auto_enable_subtitles">Turn Captions On Automatically</string>
     <string name="player_settings_auto_enable_subtitles_subtitle">Turn on captions in your preferred language</string>
     <string name="player_settings_translate_subtitles">Translate Captions to Chinese</string>
-    <string name="player_settings_translate_subtitles_subtitle">Translate non-Chinese captions into Simplified Chinese</string>
+    <string name="player_settings_translate_subtitles_subtitle">Via Bilibili Index-Translate (2B, then 35B); no key needed</string>
     <string name="player_settings_video_codec">Default Video Codec</string>
     <string name="quality_codec_av1_no_hardware">%1$s. No hardware AV1 here, so another codec plays</string>
     <string name="player_settings_video_codec_dialog_title">Default Video Codec</string>
@@ -2163,7 +2164,7 @@
     <!-- Buffer Settings -->
     <string name="buffer_settings_title">Buffer Settings</string>
     <string name="buffer_settings_desc">Tune video buffering for your connection.</string>
-    <string name="buffer_settings_header_profile">Performance Profile</string>
+    <string name="buffer_settings_header_profile">Performance preset</string>
     <string name="buffer_settings_header_custom">Manual Configuration</string>
     <string name="buffer_profile_stable">Stable (Default)</string>
     <string name="buffer_profile_aggressive">Fast Start / Aggressive</string>
@@ -2996,7 +2997,7 @@
     <string name="player_appearance_animated_artwork_source_music_video_desc">Clips of the song\'s official music video</string>
     <string name="player_appearance_music_video_artwork_quality_title">Music video artwork quality</string>
     <string name="player_appearance_music_video_artwork_length_title">Music video artwork</string>
-    <string name="player_appearance_music_video_artwork_short_clips">Short clips</string>
+    <string name="player_appearance_music_video_artwork_short_clips">Clips</string>
     <string name="player_appearance_music_video_artwork_full_video">Full video</string>
     <string name="player_appearance_music_video_artwork_full_video_cost">Downloads the whole video, about 25 to 35 MB a song</string>
     <string name="player_appearance_animated_artwork_quality_title">Animated artwork quality</string>
@@ -3266,7 +3267,7 @@
     <!-- Player Controls -->
     <string name="btn_minimize">Minimize</string>
     <string name="captions">Captions</string>
-    <string name="shorts_no_captions">This Short has no captions</string>
+    <string name="shorts_no_captions">This video has no captions</string>
     <string name="pip_mode">Picture-in-Picture</string>
     <string name="previous_frame">Previous frame</string>
     <string name="next_frame">Next frame</string>
@@ -3283,7 +3284,7 @@
     <string name="player_seek_release_to_cancel">Release to cancel</string>
     <!-- Shorts Player Features -->
     <string name="shorts_audio_track">Audio Track</string>
-    <string name="shorts_settings_this_short">This Short</string>
+    <string name="shorts_settings_this_short">This video</string>
     <string name="shorts_auto_scroll_active_template">Auto %1$ds</string>
     <string name="shorts_quality">Quality</string>
     <string name="shorts_no_audio_tracks">No audio tracks available</string>
@@ -4068,7 +4069,7 @@
     <string name="diagnostics_reset_session_confirm_title">Reset YouTube session?</string>
     <string name="diagnostics_reset_session_confirm_body">流光 will build a new playback identity. Try this if videos stop after a minute or won\'t play.\n\nPlayback may be rough for a minute or two. Your saved data is not affected.</string>
     <string name="diagnostics_reset_session_done">YouTube session reset. Reopen the video to try again.</string>
-    <string name="diagnostics_profiles_section">Profiles (debug)</string>
+    <string name="diagnostics_profiles_section">momo (debug)</string>
     <string name="diagnostics_profiles_footer">Debug builds only. Switching restarts the app.</string>
     <string name="diagnostics_profile_running">In use</string>
     <string name="diagnostics_profile_switch">Switch to this profile</string>
@@ -4514,7 +4515,7 @@
     <string name="widget_no_downloads">Your downloads will appear here</string>
     <string name="widget_unlike">Remove from liked</string>
     <string name="widget_open_player">Open player</string>
-    <string name="widget_short_badge">Short</string>
+    <string name="widget_short_badge">Video</string>
     <plurals name="widget_minutes_left">
         <item quantity="one">%d min left</item>
         <item quantity="other">%d min left</item>
@@ -5224,7 +5225,7 @@
     <string name="settings_buffer_max">Maximum buffer</string>
     <string name="settings_buffer_start">Buffer before playback starts</string>
     <string name="settings_buffer_rebuffer">Buffer after a stall</string>
-    <string name="settings_buffer_profiles">Profile</string>
+    <string name="settings_buffer_profiles">Preset</string>
     <string name="settings_buffer_range">%1$s s to %2$s s</string>
     <string name="settings_seconds_value">%1$s s</string>
     <string name="settings_crossfade_title">Crossfade</string>
@@ -5993,6 +5994,12 @@
     <string name="discover_channels_summary">Search channels and follow, as at setup</string>
     <string name="discover_channels_suggested_footer">Channels you have watched a few times without following.</string>
     <string name="discover_channels_like_yours">Channels like yours</string>
+    <string name="growth_candidates_title">New faces</string>
+    <string name="growth_referenced_by">New channel referenced by %1$s</string>
+    <string name="growth_observe_seed">New discovery</string>
+    <string name="growth_observe_pending">No channel page yet</string>
+    <string name="library_shelves_title">Downloads and playlists</string>
+    <string name="history_tab_continue">Continue watching</string>
     <string name="discover_channels_like_yours_footer">Channels YouTube lists next to several of the ones you follow or watch.</string>
     <string name="favourite_artists_search">Search artists</string>
     <string name="favourite_artists_picked">Your picks</string>
@@ -6355,4 +6362,15 @@
     <string name="player_settings_bilingual_subtitles_subtitle">Show the original line above the Chinese translation</string>
     <string name="player_settings_translate_titles">Translate Titles to Chinese</string>
     <string name="player_settings_translate_titles_subtitle">Titles, descriptions and comments in Chinese; off shows the original</string>
+    <string name="settings_ai_translate_title">Own AI as Last Translation Fallback</string>
+    <string name="settings_ai_translate_subtitle">Off by default. Only when Bilibili Index-Translate 2B and 35B both fail, captions and titles go to your own AI; otherwise the original is shown</string>
+    <string name="settings_ai_translate_config_title">Own AI Settings</string>
+    <string name="settings_ai_translate_config_subtitle">OpenAI-compatible endpoint, model and key</string>
+    <string name="settings_ai_translate_not_configured">Not configured</string>
+    <string name="settings_ai_translate_dialog_body">Used only as the third fallback after Bilibili Index-Translate 2B and 35B. Text is sent to this endpoint and may be billed by its provider. The key is stored encrypted on this device.</string>
+    <string name="settings_ai_translate_base_url">Base URL</string>
+    <string name="settings_ai_translate_model">Model</string>
+    <string name="settings_ai_translate_api_key">API key</string>
+    <string name="settings_ai_translate_key_saved">A key is saved. Leave blank and save to clear it, or type a new one to replace it</string>
+    <string name="settings_ai_translate_key_help">Stored encrypted on this device; never shown again</string>
 </resources>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 流光定版原图高清位图(渐变折痕高光),构建时由 assets/liuguang/*.b64 解码生成,勿改回平色矢量 -->
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:src="@drawable/ic_splash_liuguang_hd"
-    android:gravity="fill" />
+<!-- 流光定版原图高清位图(渐变折痕高光),构建时由 assets/liuguang/*.b64 解码生成,勿改回平色矢量。
+     inset 收小:全幅位图直接作系统启动图标会被放大成巨图标,收至约 96-115dp 与覆盖层衔接。 -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_splash_liuguang_hd"
+    android:inset="30%" />

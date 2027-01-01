@@ -68,6 +68,9 @@ private object ChineseTextTranslator {
                 if (missing.isEmpty()) {
                     emptyList()
                 } else {
+                    CaptionTranslator.aiConfig =
+                        runCatching { PlayerPreferences(context).aiTranslateConfig.first() }
+                            .getOrDefault(CaptionTranslator.aiConfig)
                     runCatching { CaptionTranslator.translateTexts(missing) }.getOrDefault(missing)
                 }
             val results = mutableMapOf<String, String>()

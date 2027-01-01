@@ -75,6 +75,7 @@ fun LibraryScreen(
     onDownloadedMusicClick: (List<DownloadedTrack>, Int) -> Unit,
     onSavedShortClick: (Video) -> Unit,
     modifier: Modifier = Modifier,
+    onBackClick: (() -> Unit)? = null,
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     val shortsEnabled by viewModel.shortsEnabled.collectAsStateWithLifecycle()
@@ -108,7 +109,7 @@ fun LibraryScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
-        topBar = { FlowTopBar(title = stringResource(R.string.library)) },
+        topBar = { FlowTopBar(title = stringResource(R.string.library_shelves_title), onBack = onBackClick) },
     ) { padding ->
         AccountRefreshBox(ShelfAccountLists, Modifier.padding(padding), playlists = true) {
             LazyColumn(

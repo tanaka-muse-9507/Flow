@@ -10,6 +10,8 @@ import androidx.compose.ui.unit.sp
  */
 object LiuguangTokens {
     val Cream = Color(0xFFF7F4EF)
+    /** 启动屏奶油底,与定版图标底色一致,系统启动屏与覆盖层同色不闪。 */
+    val SplashCream = Color(0xFFFDF0E0)
     val Surface = Color(0xFFECE7DF)
     val Terracotta = Color(0xFFC15F3C)
     val Amber = Color(0xFFF2B25C)

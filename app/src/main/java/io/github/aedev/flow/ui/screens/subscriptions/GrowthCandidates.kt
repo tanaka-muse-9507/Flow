@@ -33,7 +33,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.SubscriptionRepository
 import io.github.aedev.flow.data.model.Channel
-import io.github.aedev.flow.data.recommendation.NeighbourChannel
+import io.github.aedev.flow.data.liuguang.GrowthSupply
 import io.github.aedev.flow.data.recommendation.NeighbourChannelsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -47,8 +47,21 @@ private val CandidateCardWidth = 200.dp
 private val CandidateAvatarSize = 40.dp
 
 /**
- * 流光生长池候选:复用现有 NeighbourChannels 本地供数(被多个已关注/看过的频道引用指向的频道),
- * 只读本地、不联网;null 表示尚未读完,空表表示生长池还在积累。
+ * 流光生长候选卡的 UI 模型:[channel] 为空表示观察种子尚无可达频道身份,卡片只展示不可点。
+ * [pointerNames] 是真实引用者(谁指向它);[observeSeed] 是观察池补位,两者不混标。
+ */
+internal data class GrowthCandidateUi(
+    val key: String,
+    val name: String,
+    val channel: Channel?,
+    val pointerNames: List<String> = emptyList(),
+    val observeSeed: Boolean = false,
+)
+
+/**
+ * 流光生长池候选:先放真实引用卡(NeighbourChannels 本地供数,被已关注/看过的频道指向),
+ * 再以 GrowthSupply 观察池种子补位,无关注时也不空;只读本地、不联网。
+ * null 表示尚未读完。
  */
 @HiltViewModel
 class GrowthCandidatesViewModel
@@ -57,35 +70,85 @@ class GrowthCandidatesViewModel
         private val subscriptions: SubscriptionRepository,
         private val neighbourChannels: NeighbourChannelsRepository,
     ) : ViewModel() {
-        val candidates: StateFlow<List<NeighbourChannel>?> =
+        val candidates: StateFlow<List<GrowthCandidateUi>?> =
             flow {
                 val followed =
                     subscriptions
                         .getAllSubscriptions()
                         .first()
                         .associate { it.channelId to it.channelName }
-                emit(
-                    runCatching {
-                        neighbourChannels
-                            .neighbours(followed)
-                            .filter { it.name.isNotBlank() }
-                            .take(MAX_CANDIDATES)
-                    }.getOrDefault(emptyList()),
-                )
+                val referenced =
+                    runCatching { neighbourChannels.neighbours(followed) }
+                        .getOrDefault(emptyList())
+                        .filter { it.name.isNotBlank() && it.channelId !in followed }
+                        .map { neighbour ->
+                            GrowthCandidateUi(
+                                key = "ref:${neighbour.channelId}",
+                                name = neighbour.name,
+                                channel =
+                                    Channel(
+                                        id = neighbour.channelId,
+                                        name = neighbour.name,
+                                        thumbnailUrl = "",
+                                        subscriberCount = 0L,
+                                    ),
+                                pointerNames = neighbour.pointerNames.filter(String::isNotBlank),
+                            )
+                        }
+                val referencedIds = referenced.mapNotNull { it.channel?.id }.toSet()
+                val followedNames = followed.values.map { it.trim().lowercase() }.toSet()
+                val observe =
+                    GrowthSupply
+                        .cards(emptyList(), System.currentTimeMillis())
+                        .filter { it.observeSeed && !it.displayName.isNullOrBlank() }
+                        .filter { it.channelId == null || (it.channelId !in followed && it.channelId !in referencedIds) }
+                        .filter { it.displayName!!.trim().lowercase() !in followedNames }
+                        .map { seed ->
+                            val handle = seed.handle?.takeIf(String::isNotBlank)
+                            GrowthCandidateUi(
+                                key = "seed:${seed.targetChannelKey}",
+                                name = seed.displayName!!,
+                                channel =
+                                    when {
+                                        seed.channelId != null ->
+                                            Channel(
+                                                id = seed.channelId,
+                                                name = seed.displayName,
+                                                thumbnailUrl = "",
+                                                subscriberCount = 0L,
+                                                handle = handle.orEmpty(),
+                                            )
+
+                                        handle != null ->
+                                            Channel(
+                                                id = handle,
+                                                name = seed.displayName,
+                                                thumbnailUrl = "",
+                                                subscriberCount = 0L,
+                                                handle = handle,
+                                                url = handle,
+                                            )
+
+                                        else -> null
+                                    },
+                                observeSeed = true,
+                            )
+                        }
+                emit((referenced + observe).take(MAX_CANDIDATES))
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }
 
 /** 候选创作者横排卡:名称 + 引用理由(谁指向它),整卡进频道页。 */
 @Composable
 internal fun GrowthCandidateSection(
-    candidates: List<NeighbourChannel>,
+    candidates: List<GrowthCandidateUi>,
     onChannelClick: (Channel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (candidates.isEmpty()) return
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = stringResource(R.string.discover_channels_like_yours),
+            text = stringResource(R.string.growth_candidates_title),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
@@ -94,19 +157,10 @@ internal fun GrowthCandidateSection(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items(items = candidates, key = { it.channelId }) { candidate ->
+            items(items = candidates, key = { it.key }) { candidate ->
                 GrowthCandidateCard(
                     candidate = candidate,
-                    onClick = {
-                        onChannelClick(
-                            Channel(
-                                id = candidate.channelId,
-                                name = candidate.name,
-                                thumbnailUrl = "",
-                                subscriberCount = 0L,
-                            ),
-                        )
-                    },
+                    onClick = { candidate.channel?.let(onChannelClick) },
                 )
             }
         }
@@ -116,7 +170,7 @@ internal fun GrowthCandidateSection(
 
 @Composable
 private fun GrowthCandidateCard(
-    candidate: NeighbourChannel,
+    candidate: GrowthCandidateUi,
     onClick: () -> Unit,
 ) {
     Surface(
@@ -125,7 +179,7 @@ private fun GrowthCandidateCard(
         modifier =
             Modifier
                 .width(CandidateCardWidth)
-                .clickable(onClick = onClick),
+                .then(if (candidate.channel != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -152,11 +206,21 @@ private fun GrowthCandidateCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            val pointers = candidate.pointerNames.filter(String::isNotBlank)
-            if (pointers.isNotEmpty()) {
+            val reason =
+                when {
+                    candidate.pointerNames.isNotEmpty() ->
+                        stringResource(R.string.growth_referenced_by, candidate.pointerNames.joinToString("、"))
+
+                    candidate.channel == null -> stringResource(R.string.growth_observe_pending)
+
+                    candidate.observeSeed -> stringResource(R.string.growth_observe_seed)
+
+                    else -> null
+                }
+            if (reason != null) {
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = stringResource(R.string.home_origin_neighbour, pointers.joinToString("、")),
+                    text = reason,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,

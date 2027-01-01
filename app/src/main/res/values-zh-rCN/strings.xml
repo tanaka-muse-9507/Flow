@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">流光</string>
+    <string name="liuguang_slogan">像听音乐一样刷视频</string>
     <string name="subscriptions_search_placeholder">搜索关注...</string>
     <string name="subscriptions_sort_label">频道排序</string>
     <string name="subscriptions_sort_default">默认</string>
@@ -751,7 +752,7 @@
     <string name="content_settings_navbar_hide_on_scroll_title">隐藏滚动条上的导航栏</string>
     <string name="content_settings_navbar_hide_on_scroll_subtitle">向下滚动时隐藏底部导航栏。关闭以使其始终可见（如果动画滞后则有帮助）。</string>
     <string name="content_settings_disable_shorts_player_title">禁用 视频 播放器</string>
-    <string name="content_settings_disable_shorts_player_subtitle">在常规视频播放器中播放所有视频（包括短视频）</string>
+    <string name="content_settings_disable_shorts_player_subtitle">在常规视频播放器中播放所有视频（包括时长较短的视频）</string>
     <string name="content_settings_shorts_player_prompt_title">视频 播放器建议</string>
     <string name="content_settings_shorts_player_prompt_subtitle">将 2 分钟以下的视频切换到 视频 播放器之前先询问</string>
     <string name="content_settings_explore_region_picker_title">探索中的快速区域选择器</string>
@@ -2048,7 +2049,7 @@
     <string name="content_settings_home_new_videos_subtitle">有新内容可刷新时显示按钮</string>
     <string name="content_settings_home_subscriptions_subtitle">将已关注频道的视频加入首页推荐</string>
     <string name="pause_watch_history_subtitle">停止保存观看记录。开启「深度 流光」也会暂停学习你的偏好</string>
-    <string name="content_settings_hide_watched_shorts_subtitle">在短视频推荐栏和 视频 动态中隐藏已看完的视频</string>
+    <string name="content_settings_hide_watched_shorts_subtitle">在视频推荐栏和视频动态中隐藏已看完的视频</string>
     <string name="content_settings_shorts_content_subtitle">在各个页面隐藏 视频，保留已保存的 观看记录。</string>
     <string name="content_settings_count_imported_watched_subtitle">将从 YouTube 观看记录导入的视频显示为已观看</string>
     <string name="content_settings_navbar_show_on_search_subtitle">在搜索页面保留导航栏</string>
@@ -4725,6 +4726,12 @@
     <string name="discover_channels_summary">像初次设置时一样搜索并关注的频道</string>
     <string name="discover_channels_suggested_footer">你看过几次但尚未关注的频道。</string>
     <string name="discover_channels_like_yours">相似频道</string>
+    <string name="growth_candidates_title">新面孔</string>
+    <string name="growth_referenced_by">%1$s 引用的新频道</string>
+    <string name="growth_observe_seed">新发现</string>
+    <string name="growth_observe_pending">还没有频道主页</string>
+    <string name="library_shelves_title">下载与播放列表</string>
+    <string name="history_tab_continue">继续播放</string>
     <string name="discover_channels_like_yours_footer">YouTube 为多个你关注或观看的频道推荐的相似频道。</string>
     <string name="favourite_artists_search">搜索艺人</string>
     <string name="favourite_artists_picked">你的选择</string>
@@ -5265,8 +5272,8 @@
     <string name="settings_top_bar_notifications_title">通知按钮</string>
     <string name="settings_top_bar_notifications_summary">在顶栏显示铃铛</string>
     <string name="settings_top_bar_notifications_keywords">通知、铃铛、收件箱、顶栏、隐藏</string>
-    <string name="content_settings_search_shorts_title">搜索中的短视频</string>
-    <string name="content_settings_search_shorts_subtitle">隐藏短视频时，仍在搜索中保留短视频筛选标签</string>
+    <string name="content_settings_search_shorts_title">搜索中的视频</string>
+    <string name="content_settings_search_shorts_subtitle">隐藏视频时，仍在搜索中保留视频筛选标签</string>
     <string name="content_settings_channel_videos_tab_title">在视频页打开频道</string>
     <string name="content_settings_channel_videos_tab_subtitle">从视频页开始，而非首页</string>
     <string name="content_settings_subs_refresh_when_opened_title">打开时刷新</string>
@@ -5358,7 +5365,7 @@
     <string name="player_appearance_animated_artwork_quality_medium">中等</string>
     <string name="player_appearance_animated_artwork_quality_high">高</string>
     <string name="subtitle_video_prefix">视频 · %1$s</string>
-    <string name="shorts_no_captions">此短视频没有字幕</string>
+    <string name="shorts_no_captions">此视频没有字幕</string>
     <string name="player_zoom_original">原始</string>
     <string name="player_settings_zoom_to_fill">缩放填充</string>
     <string name="youtube_page_unavailable">YouTube 表示此页面不可用</string>
@@ -5377,7 +5384,7 @@
     <string name="content_settings_watched_threshold_75">当视频播放到 75% 时</string>
     <string name="content_settings_watched_threshold_70">当视频播放到 70% 时</string>
     <string name="player_settings_translate_subtitles">字幕翻译成中文</string>
-    <string name="player_settings_translate_subtitles_subtitle">把非中文字幕翻译成简体中文</string>
+    <string name="player_settings_translate_subtitles_subtitle">走 B站 Index-Translate（先 2B，失败再 35B），无需填 Key</string>
     <string name="player_settings_bilingual_subtitles">双语字幕对照</string>
     <string name="player_settings_bilingual_subtitles_subtitle">英文小字在上，中文大字在下</string>
     <string name="player_settings_translate_titles">标题翻译成中文</string>
@@ -5517,12 +5524,12 @@
     <string name="lyrics_provider_limusic_desc">逐字同步 · 按视频匹配的社区歌词</string>
     <string name="settings_thumbnail_size_title">缩略图尺寸</string>
     <string name="settings_thumbnail_size_summary">让列表行更紧凑</string>
-    <string name="settings_thumbnail_size_keywords">缩略图、尺寸、小、更小、紧凑、短视频、列表、行</string>
+    <string name="settings_thumbnail_size_keywords">缩略图、尺寸、小、更小、紧凑、视频、列表、行</string>
     <string name="settings_thumbnail_size_default">默认</string>
     <string name="settings_thumbnail_size_small">小</string>
     <string name="settings_nav_tap_goes_back_title">点击当前标签页返回</string>
     <string name="settings_nav_tap_goes_back_summary">从页面返回标签页的初始屏幕</string>
-    <string name="settings_comment_profile_tap_title">从评论中打开momo</string>
+    <string name="settings_comment_profile_tap_title">从评论中打开频道</string>
     <string name="settings_comment_profile_tap_single">点击名称</string>
     <string name="settings_comment_profile_tap_double">双击名称</string>
     <string name="settings_comment_profile_tap_off">关闭</string>
@@ -5593,7 +5600,7 @@
     <string name="player_appearance_animated_artwork_source_music_video_desc">歌曲官方音乐视频片段</string>
     <string name="player_appearance_music_video_artwork_quality_title">音乐视频封面画质</string>
     <string name="player_appearance_music_video_artwork_length_title">音乐视频封面</string>
-    <string name="player_appearance_music_video_artwork_short_clips">短片段</string>
+    <string name="player_appearance_music_video_artwork_short_clips">片段</string>
     <string name="player_appearance_music_video_artwork_full_video">完整视频</string>
     <string name="player_appearance_music_video_artwork_full_video_cost">下载完整视频，每首歌约 25 至 35 MB</string>
     <string name="go_to_podcast">前往播客</string>
@@ -6092,4 +6099,15 @@
         <item>挑战</item>
         <item>家庭 Vlog</item>
     </string-array>
+    <string name="settings_ai_translate_title">自有 AI 第三兜底</string>
+    <string name="settings_ai_translate_subtitle">默认关。仅当 B站 Index-Translate 2B 与 35B 都失败时，字幕与标题才发给你的自有 AI；再失败显示原文</string>
+    <string name="settings_ai_translate_config_title">自有 AI 设置</string>
+    <string name="settings_ai_translate_config_subtitle">OpenAI 兼容接口地址、模型与 Key</string>
+    <string name="settings_ai_translate_not_configured">未配置</string>
+    <string name="settings_ai_translate_dialog_body">仅作第三兜底：B站 Index-Translate 2B、35B 都失败后才调用。文本会发往该接口，可能由服务商计费。Key 加密保存在本机。</string>
+    <string name="settings_ai_translate_base_url">接口地址（Base URL）</string>
+    <string name="settings_ai_translate_model">模型</string>
+    <string name="settings_ai_translate_api_key">API Key</string>
+    <string name="settings_ai_translate_key_saved">已保存 Key。留空保存即清除，输入新 Key 即替换</string>
+    <string name="settings_ai_translate_key_help">加密保存在本机，不再回显</string>
 </resources>

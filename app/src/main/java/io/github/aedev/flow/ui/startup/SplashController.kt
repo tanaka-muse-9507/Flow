@@ -4,6 +4,7 @@ import android.app.Activity
 import android.os.Build
 import android.os.SystemClock
 import androidx.core.splashscreen.SplashScreen
+import io.github.aedev.flow.R
 
 private const val MAX_HOLD_MS = 2_500L
 
@@ -26,13 +27,17 @@ class SplashController(
         splash.setKeepOnScreenCondition { !contentReady && SystemClock.uptimeMillis() - startedAt < MAX_HOLD_MS }
     }
 
-    /** Opens the next launch on [tone] with the art of [iconSuffix]; Android 13 and later only. */
+    /**
+     * 流光启动屏恒定奶油底+定版图标,不随应用明暗主题/图标别名变:下次冷启动钉回基础
+     * Starting 主题(foss 覆盖为奶油底)。旧逻辑按 tone 持久化 Dark/Black 子主题,
+     * 深色主题用户冷启动即黑底巨图标。参数保留供调用方不变,不再参与选主题。
+     */
     fun rememberTheme(
-        tone: SplashTone,
-        iconSuffix: String,
+        @Suppress("UNUSED_PARAMETER") tone: SplashTone,
+        @Suppress("UNUSED_PARAMETER") iconSuffix: String,
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            activity.splashScreen.setSplashScreenTheme(splashThemeFor(iconSuffix, tone))
+            activity.splashScreen.setSplashScreenTheme(R.style.Theme_Flow_Starting)
         }
     }
 }
