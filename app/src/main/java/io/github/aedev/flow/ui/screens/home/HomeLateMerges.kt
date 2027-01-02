@@ -155,8 +155,10 @@ internal class HomeLateMerges(
                         throw cancellation
                     } catch (error: Exception) {
                         Log.d(HOME_LOG_TAG, "Liuguang RSS supply failed: ${error.message}")
+                        io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.homeSupplySettled.value = true
                         return@launch
                     }
+                io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.diagSupplyCount = result.videos.size
                 fun logResult(added: Int) {
                     Log.d(
                         HOME_LOG_TAG,
@@ -167,6 +169,7 @@ internal class HomeLateMerges(
                 }
                 if (result.videos.isEmpty()) {
                     logResult(0)
+                    io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.homeSupplySettled.value = true
                     return@launch
                 }
                 val exclusions = session.feedExclusions()
@@ -179,13 +182,15 @@ internal class HomeLateMerges(
                         .filterNot { it.id in onScreen }
                 if (late.isEmpty()) {
                     logResult(0)
+                    io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.homeSupplySettled.value = true
                     return@launch
                 }
                 var merged: List<Video>? = null
                 var added = 0
                 uiState.update { state ->
                     added = 0
-                    if (state.isLoading || state.videos.isEmpty()) return@update state
+                    // 首页为空时预制供给必须能上屏（旧守卫把供给整批丢弃）；仅 wave1 加载中等待合并。
+                    if (state.isLoading && state.videos.isNotEmpty()) return@update state
                     // At the top the seed pool must reach the first screen (5:5), not hide below
                     // the viewport; deeper in the feed keep the no-shift below-viewport merge.
                     val updated =
@@ -217,6 +222,7 @@ internal class HomeLateMerges(
                     state.copy(videos = updated, origins = state.origins + joined)
                 }
                 merged?.let { persistentHomeFeedCache.saveLastFeed(it, uiState.value.origins) }
+                io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.homeSupplySettled.value = true
                 logResult(added)
             }
     }

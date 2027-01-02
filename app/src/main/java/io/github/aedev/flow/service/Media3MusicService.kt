@@ -1660,6 +1660,11 @@ class Media3MusicService : MediaLibraryService() {
     ) {
         val mediaId = failed.mediaId
         Log.w(TAG, "All retries exhausted for $mediaId, marking as failed")
+        PlayerDiagnostics.logWarning(
+            TAG,
+            "music final failure id=$mediaId retries=${retryCountMap[mediaId] ?: 0} " +
+                "state=${player.playbackState} pos=${player.currentPosition} buffered=${player.bufferedPosition}",
+        )
         notifyMusicWarning(warning)
         bufferingWaitStartMs.remove(mediaId)
         retryCountMap.remove(mediaId)

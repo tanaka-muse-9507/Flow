@@ -45,6 +45,8 @@ class HotFunnel {
     var picked: Int = 0
     var pickedZh: Int = 0
     var pickedEn: Int = 0
+    /** 首屏 20 条类目计数（脱敏类目名计数，无标题频道）。 */
+    var first20Categories: Map<String, Int> = emptyMap()
 
     fun snapshot(): HotFunnel =
         HotFunnel().also {
@@ -52,7 +54,7 @@ class HotFunnel {
             it.shortsLive = shortsLive; it.duration = duration; it.noise = noise
             it.stale = stale; it.missingTimestamp = missingTimestamp
             it.languageUnknown = languageUnknown; it.curatedChannel = curatedChannel
-            it.eligible = eligible; it.picked = picked; it.pickedZh = pickedZh; it.pickedEn = pickedEn
+            it.eligible = eligible; it.picked = picked; it.pickedZh = pickedZh; it.pickedEn = pickedEn; it.first20Categories = first20Categories
         }
 }
 
@@ -71,6 +73,7 @@ object HotFeedFilter {
     const val CUMULATIVE_CHANNEL_CAP: Int = 3
     const val CUMULATIVE_WINDOW: Int = 40
     const val CURATED_FILL_THRESHOLD: Int = 10
+    const val FIRST_SCREEN_WINDOW: Int = 20
 
     private const val DAY_MS: Long = 24L * 60 * 60 * 1000
 
@@ -111,6 +114,13 @@ object HotFeedFilter {
             }
             if (video.id in excludedIds) {
                 funnel?.let { it.excludedSeen++ }
+                continue
+            }
+            // 东南亚整路移除（区域定版：内地港澳台、美国为主），存量缓存同过滤。
+            if (item.sourceLabel.startsWith("东南亚") ||
+                video.channelName.contains("八度空间") || video.channelName.contains("Astro", ignoreCase = true)
+            ) {
+                funnel?.let { it.curatedChannel++ }
                 continue
             }
             when (rejectReason(video, nowMs, options.windowDays)) {
@@ -160,20 +170,58 @@ object HotFeedFilter {
         val picked = mutableListOf<HotItem>()
         val batchChannel = mutableMapOf<String, Int>()
         val batchLanguage = mutableMapOf<PoolLanguage, Int>()
+        // 配比均衡：类目（新闻/科技/财经…）与区域（东南亚/港澳台/US…）取自来源标注。
+        fun categoryOf(item: HotItem): String =
+            item.sourceLabel.substringAfter('·', item.sourceLabel).ifBlank { "其他" }
+        fun regionOf(item: HotItem): String =
+            item.sourceLabel.substringBefore('·', item.sourceLabel).ifBlank { "其他" }
+        val batchCategory = mutableMapOf<String, Int>()
+        val batchRegion = mutableMapOf<String, Int>()
+        val displayedCategory = displayed.groupingBy { categoryOf(it) }.eachCount()
+        val displayedRegion = displayed.groupingBy { regionOf(it) }.eachCount()
         var musicCount = 0
         var missingTsCount = 0
         val remaining = sorted.toMutableList()
 
-        fun acceptable(item: HotItem): Boolean {
+        fun acceptable(item: HotItem, relaxed: Boolean = false): Boolean {
             val channel = item.video.channelId
+            val totalAfter = displayed.size + picked.size + 1
+            // 首屏 20 条内同频道 ≤1；之后恢复每批上限。
+            val channelCap = if (totalAfter <= FIRST_SCREEN_WINDOW) 1 else options.perChannelBatchCap
+            if ((displayedChannel[channel] ?: 0) + (batchChannel[channel] ?: 0) >= channelCap &&
+                totalAfter <= FIRST_SCREEN_WINDOW
+            ) return false
             if ((batchChannel[channel] ?: 0) >= options.perChannelBatchCap) return false
             // 累计每 40 条同频道 ≤3：按加入后总条数折算额度。
             val cumulativeAllowance =
-                CUMULATIVE_CHANNEL_CAP * ceil((displayed.size + picked.size + 1).toDouble() / CUMULATIVE_WINDOW).toInt()
+                CUMULATIVE_CHANNEL_CAP * ceil(totalAfter.toDouble() / CUMULATIVE_WINDOW).toInt()
             if ((displayedChannel[channel] ?: 0) + (batchChannel[channel] ?: 0) >= cumulativeAllowance) return false
             if ((batchLanguage[item.language] ?: 0) >= languageCap) return false
             if (isMusicOrEntertainment(item.video) && musicCount >= musicCap) return false
             if (item.video.timestamp <= 0 && missingTsCount >= missingTsCap) return false
+            if (!relaxed) {
+                // 单类目/单区域占比封顶约 1/3（首屏窗口与续拉批同口径），供给不足时 relaxed 放行防空。
+                val window = minOf(totalAfter, FIRST_SCREEN_WINDOW).coerceAtLeast(6)
+                // 新闻类目再压低至约 1/4，非新闻占多数；其余类目/区域约 1/3。
+                val categoryCap = if (categoryOf(item) == "新闻") {
+                    ceil(window / 4.0).toInt().coerceAtLeast(1)
+                } else {
+                    ceil(window / 3.0).toInt().coerceAtLeast(2)
+                }
+                val regionCap = ceil(window / 3.0).toInt().coerceAtLeast(2)
+                val inWindowCategory = if (displayed.size < FIRST_SCREEN_WINDOW) {
+                    (displayedCategory[categoryOf(item)] ?: 0) + (batchCategory[categoryOf(item)] ?: 0)
+                } else {
+                    batchCategory[categoryOf(item)] ?: 0
+                }
+                if (inWindowCategory >= categoryCap) return false
+                val inWindowRegion = if (displayed.size < FIRST_SCREEN_WINDOW) {
+                    (displayedRegion[regionOf(item)] ?: 0) + (batchRegion[regionOf(item)] ?: 0)
+                } else {
+                    batchRegion[regionOf(item)] ?: 0
+                }
+                if (inWindowRegion >= regionCap) return false
+            }
             return true
         }
 
@@ -181,18 +229,33 @@ object HotFeedFilter {
             val zh = batchLanguage[PoolLanguage.ZH] ?: 0
             val en = batchLanguage[PoolLanguage.EN] ?: 0
             val preferred = if (zh <= en) PoolLanguage.ZH else PoolLanguage.EN
-            val next = remaining.firstOrNull { it.language == preferred && acceptable(it) }
-                ?: remaining.firstOrNull { acceptable(it) }
+            // 交错排布：优先语言内按类目/区域已选数升序、同数按热度序（sorted 原序）。
+            fun balanced(pool: List<HotItem>): HotItem? =
+                pool.withIndex().minWithOrNull(
+                    compareBy<IndexedValue<HotItem>>(
+                        { (batchCategory[categoryOf(it.value)] ?: 0) + (displayedCategory[categoryOf(it.value)] ?: 0) },
+                        { (batchRegion[regionOf(it.value)] ?: 0) + (displayedRegion[regionOf(it.value)] ?: 0) },
+                        { it.index },
+                    ),
+                )?.value
+            val next = balanced(remaining.filter { it.language == preferred && acceptable(it) })
+                ?: balanced(remaining.filter { acceptable(it) })
+                ?: balanced(remaining.filter { acceptable(it, relaxed = true) })
                 ?: break
             remaining.remove(next)
             picked.add(next)
             batchChannel[next.video.channelId] = (batchChannel[next.video.channelId] ?: 0) + 1
             batchLanguage[next.language!!] = (batchLanguage[next.language] ?: 0) + 1
+            batchCategory[categoryOf(next)] = (batchCategory[categoryOf(next)] ?: 0) + 1
+            batchRegion[regionOf(next)] = (batchRegion[regionOf(next)] ?: 0) + 1
             if (isMusicOrEntertainment(next.video)) musicCount++
             if (next.video.timestamp <= 0) missingTsCount++
         }
         funnel?.let {
             it.picked += picked.size
+            it.first20Categories = (displayed + picked).take(FIRST_SCREEN_WINDOW)
+                .groupingBy { item -> item.sourceLabel.substringAfter('·', item.sourceLabel).ifBlank { "其他" } }
+                .eachCount()
             it.pickedZh += picked.count { item -> item.language == PoolLanguage.ZH }
             it.pickedEn += picked.count { item -> item.language == PoolLanguage.EN }
         }

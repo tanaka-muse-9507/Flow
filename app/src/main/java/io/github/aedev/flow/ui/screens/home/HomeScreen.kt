@@ -102,6 +102,7 @@ fun HomeScreen(
     val hotState by regionalViewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(regionalViewModel) { regionalViewModel.ensureStarted() }
     val rawUiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val homeSupplySettled by LiuguangSupplyGate.homeSupplySettled.collectAsStateWithLifecycle()
     val gridStates = rememberHomeGridStates()
     val hotEmptyText = stringResource(R.string.hot_empty)
 
@@ -125,6 +126,7 @@ fun HomeScreen(
         if (feedMode != LiuguangFeedMode.HOME) return@LaunchedEffect
         // 供热门外部供给去重（已曝光）与一次补位（精选候选）：两者同批，
         // 补位排除集不得再含 homeExposedIds，否则补位恒为 0（见 RegionalHot.fillOnceIfNeeded）。
+        LiuguangSupplyGate.diagKeptCount = homeKept.size
         LiuguangSupplyGate.homeExposedIds = homeKept.mapTo(HashSet()) { it.id }
         LiuguangSupplyGate.curatedCandidates = homeKept
         if (homeKept.isEmpty()) return@LaunchedEffect
@@ -142,11 +144,10 @@ fun HomeScreen(
         adoptedRefreshTime = rawUiState.lastRefreshTime
         if (displayedHome.size >= HOME_READY_TARGET) LiuguangSupplyGate.homeReady.value = true
     }
-    LaunchedEffect(rawUiState.isLoading, rawUiState.lastRefreshTime, displayedHome.size, feedMode) {
+    LaunchedEffect(homeSupplySettled, displayedHome.size, feedMode) {
         if (feedMode != LiuguangFeedMode.HOME) return@LaunchedEffect
-        if (displayedHome.size >= HOME_READY_TARGET ||
-            (!rawUiState.isLoading && rawUiState.lastRefreshTime > 0L)
-        ) {
+        // 就绪只认预制真上屏或供给落定；wave1 落定但预制未到不算就绪（旧逻辑放行空态）。
+        if (displayedHome.size >= HOME_READY_TARGET || homeSupplySettled) {
             LiuguangSupplyGate.homeReady.value = true
         }
     }
@@ -174,12 +175,13 @@ fun HomeScreen(
     }
 
     val uiState =
-        remember(rawUiState, feedMode, hotState, displayedHome, hotEmptyText) {
+        remember(rawUiState, feedMode, hotState, displayedHome, hotEmptyText, homeSupplySettled) {
             if (feedMode == LiuguangFeedMode.HOME) {
                 rawUiState.copy(
                     videos = displayedHome,
                     shorts = emptyList(),
-                    isLoading = displayedHome.isEmpty() && (rawUiState.isLoading || rawUiState.lastRefreshTime == 0L),
+                    // 空态只在供给落定后出现；此前骨架等待，缓存先行由 displayedHome 承接。
+                    isLoading = homeFirstFrameLoading(displayedHome.size, homeSupplySettled),
                 )
             } else {
                 // 热门首帧只出已稳定批次:缓存或首批定版;等待期骨架,不拿半成品池/精选先露脸。
@@ -408,3 +410,7 @@ private fun mergeStableHome(
     val appended = incoming.filter { it.id !in displayedIds }
     return kept + appended
 }
+
+/** 首页首帧：无内容且供给未落定 = 骨架等待；落定仍空才允许空态。 */
+internal fun homeFirstFrameLoading(displayedCount: Int, supplySettled: Boolean): Boolean =
+    displayedCount == 0 && !supplySettled

@@ -824,6 +824,14 @@ class EnhancedPlayerManager private constructor() {
                         if (matches) {
                             Log.d(TAG, "Subtitle translation ready, refreshing track lang=${binding.languageTag}")
                             trackSelector?.let { subtitleTracks.refresh(it) }
+                            // 原地刷新兜底：tracks 回调若未触发，延迟再 apply 一次，
+                            // 翻译完成不需退出重进才变双语。
+                            scope.launch {
+                                kotlinx.coroutines.delay(700)
+                                if (binding.videoId == currentVideoId && subtitleTracks.isSelected(binding)) {
+                                    applySubtitleTrackSelection()
+                                }
+                            }
                         } else {
                             SubtitleDiagnostics.refreshRejected.incrementAndGet()
                             Log.d(

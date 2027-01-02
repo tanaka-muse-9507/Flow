@@ -91,11 +91,18 @@ internal class HomeFeedLoader(
             val cached = cachedCards.map { it.video }
             // Cards the viewer already had on screen are old news; only the rest come back (#1447), unless offline.
             val feedHistory = runCatching { FlowNeuroEngine.getBrainSnapshot().feedHistory }.getOrDefault(emptyMap())
+            // 缓存先行：预制/订阅缓存卡豁免未看过滤，冷启动首帧即上屏；外部卡仍按未看规则。
+            val savedOrigins = originsOfSaved(cachedCards)
+            val seedCached = cached.filter {
+                !it.isShort && savedOrigins[it.id]?.kind in
+                    setOf(HomeCardOrigin.Kind.LIUGUANG_SEED, HomeCardOrigin.Kind.SUBSCRIPTION)
+            }
+            io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.diagCacheCount = seedCached.size
             val launchCards =
-                cachedCardsAtLaunch(
+                (seedCached + cachedCardsAtLaunch(
                     cached = cached.filterWatched(session.watchedVideoIds.value),
                     isOnline = NetworkState.isOnline(appContext),
-                ) { (feedHistory[it]?.showCount ?: 0) > 0 }
+                ) { (feedHistory[it]?.showCount ?: 0) > 0 }).distinctBy { it.id }
             if (launchCards.isEmpty()) return@launch
 
             // Shown before any network call: the collaboration avatars fill in after (#1301).
@@ -148,6 +155,7 @@ internal class HomeFeedLoader(
         lateMerges.cancelStoreRefreshes()
         visibleMetadataJob?.cancel()
         session.feedGeneration++
+        io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.homeSupplySettled.value = false
         uiState.update { it.copy(isLoading = true, error = null) }
 
         feedJob =
@@ -515,6 +523,7 @@ internal class HomeFeedLoader(
      * refresh failed (#1317).
      */
     private fun settleWithoutFeed() {
+        io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.homeSupplySettled.value = true
         session.cachedOnScreenIds = null
         val error = appContext.getString(R.string.error_failed_to_load_feed)
         val settled = uiState.updateAndGet { it.settledWithoutFeed(error) }

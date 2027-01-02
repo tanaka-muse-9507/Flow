@@ -22,8 +22,8 @@ object HotQueryPool {
             HotQuery("香港 新闻 分析", "港澳台·新闻", PoolLanguage.ZH),
             HotQuery("台灣 新聞 深度", "港澳台·新闻", PoolLanguage.ZH),
             HotQuery("澳門 新聞 專題", "港澳台·新闻", PoolLanguage.ZH),
-            HotQuery("新加坡 华语 新闻 深度", "东南亚·新闻", PoolLanguage.ZH),
-            HotQuery("马来西亚 华语 时事 分析", "东南亚·时事", PoolLanguage.ZH),
+            HotQuery("中国 内地 时事 深度 分析", "内地·时事", PoolLanguage.ZH),
+            HotQuery("美国 华语 新闻 分析", "美国·新闻", PoolLanguage.ZH),
             HotQuery("财经 新闻 分析 长视频", "财经·分析", PoolLanguage.ZH),
             HotQuery("科技 新闻 深度 解析", "科技·深度", PoolLanguage.ZH),
             HotQuery("纪录片 人文 深度 长视频", "人文·纪录片", PoolLanguage.ZH),
@@ -40,8 +40,8 @@ object HotQueryPool {
             HotQuery("US news analysis today", "US·新闻", PoolLanguage.EN),
             HotQuery("UK news analysis today", "UK·新闻", PoolLanguage.EN),
             HotQuery("global technology news documentary", "全球·科技", PoolLanguage.EN),
-            HotQuery("Canada news analysis documentary", "加拿大·新闻", PoolLanguage.EN),
-            HotQuery("Australia news analysis today", "澳洲·新闻", PoolLanguage.EN),
+            HotQuery("China economy technology analysis documentary", "内地·财经", PoolLanguage.EN),
+            HotQuery("Taiwan Hong Kong society documentary", "港澳台·社会", PoolLanguage.EN),
             HotQuery("world economy analysis documentary", "全球·财经", PoolLanguage.EN),
             HotQuery("science documentary explained long form", "科学·纪录片", PoolLanguage.EN),
             HotQuery("history documentary deep dive", "人文·历史", PoolLanguage.EN),
@@ -102,7 +102,7 @@ data class HotDiagnostics(
             "curatedChannel=${funnel.curatedChannel} eligible=${funnel.eligible} picked=${funnel.picked} " +
             "zh=${funnel.pickedZh} en=${funnel.pickedEn} requests=$requests failures=$requestFailures " +
             "circuits=$circuitBreaks batches=$batches degraded=$degradedLevel curatedFill=$curatedFillCount " +
-            "fromCache=$firstFrameFromCache settled=$settledItems"
+            "fromCache=$firstFrameFromCache settled=$settledItems first20=${funnel.first20Categories}"
 }
 
 /**
@@ -119,6 +119,17 @@ object LiuguangSupplyGate {
 
     val homeReady = MutableStateFlow(false)
     val hotReady = MutableStateFlow(false)
+
+    /**
+     * 首页预制供给是否落定（RSS 成功/失败/为空、或 wave1 整体失败）。
+     * 落定前首页只出缓存/骨架，空态不得抢先；落定后仍空才是真失败出空态。
+     */
+    val homeSupplySettled = MutableStateFlow(false)
+
+    /** 脱敏诊断计数：缓存条数/预制供给条数/过滤后条数，只记数不记内容。 */
+    @Volatile var diagCacheCount: Int = -1
+    @Volatile var diagSupplyCount: Int = -1
+    @Volatile var diagKeptCount: Int = -1
 
     @Volatile
     var splashShown: Boolean = false
