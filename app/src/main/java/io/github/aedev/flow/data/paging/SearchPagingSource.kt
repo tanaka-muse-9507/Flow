@@ -1,5 +1,7 @@
 package io.github.aedev.flow.data.paging
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import io.github.aedev.flow.data.local.ContentType
@@ -250,8 +252,7 @@ private fun FeedShelf.toShelfItem(shortsEnabled: Boolean): SearchResultItem? {
 }
 
 /** Shorts 多重判定:标记或时长≤60s(竖屏大图条目多无标记靠时长兜底)。 */
-private fun io.github.aedev.flow.data.model.Video.isShortLike(): Boolean =
-    isShort || duration in 1..60
+
 
 private fun SearchResultItem.identityKey(): String =
     when (this) {

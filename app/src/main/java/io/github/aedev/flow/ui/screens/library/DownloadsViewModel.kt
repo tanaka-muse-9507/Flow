@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.library
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
@@ -120,7 +122,7 @@ class DownloadsViewModel
             }
             viewModelScope.launch {
                 combine(refreshTick.flatMapLatest { videoDownloadManager.downloadedVideos }, hiddenIds) { videos, pending ->
-                    videos.filter { it.video.id !in pending }
+                    videos.filter { it.video.id !in pending && !it.video.isShortLike() }
                 }.collect { allVideos.value = it }
             }
             viewModelScope.launch {

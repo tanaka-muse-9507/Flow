@@ -69,8 +69,8 @@ android {
         applicationId = "io.github.aedev.flow"
         minSdk = 26
         targetSdk = 36
-        versionCode = 35
-        versionName = "3.1.0-liuguang.step13"
+        versionCode = 36
+        versionName = "3.1.0-liuguang.step14"
 
         buildConfigField("int", "NIGHTLY_RUN", "0")
         buildConfigField("String", "APP_LANGUAGE_TAGS", "\"${(listOf("en") + translatedLocaleTags()).joinToString(",")}\"")

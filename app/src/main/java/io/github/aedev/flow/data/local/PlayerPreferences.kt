@@ -1725,9 +1725,7 @@ class PlayerPreferences(
     /** Keeps a channel's Shorts tab while the master switch hides Shorts everywhere else. */
     val channelShortsTabWhenHidden: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.CHANNEL_SHORTS_TAB_WHEN_HIDDEN] ?: false
-            }
+            .map { _ -> false } // 流光定版:频道 Shorts 页签不复活
 
     val effectiveChannelShortsTabEnabled: Flow<Boolean> =
         combine(shortsContentEnabled, channelShortsTabWhenHidden) { master, keep -> master || keep }
@@ -1741,9 +1739,7 @@ class PlayerPreferences(
     /** Keeps the Shorts chip in search while the master switch hides Shorts everywhere else. */
     val searchShortsWhenHidden: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.SEARCH_SHORTS_WHEN_HIDDEN] ?: false
-            }
+            .map { _ -> false } // 流光定版:搜索 Shorts chip 不复活
 
     val effectiveSearchShortsChip: Flow<Boolean> =
         combine(shortsContentEnabled, searchShortsWhenHidden) { master, keep -> master || keep }
@@ -3414,7 +3410,7 @@ class PlayerPreferences(
 
     val notifShortsEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.NOTIF_SHORTS_ENABLED] ?: true }
+            .map { _ -> false } // 流光定版:Shorts 通知全域关,存量开关不生效
 
     suspend fun setNotifShortsEnabled(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->

@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.playlists
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import io.github.aedev.flow.data.account.AccountLibrary
 import io.github.aedev.flow.data.account.AccountList
 import io.github.aedev.flow.data.account.AccountListRead
@@ -80,7 +82,7 @@ internal class PlaylistAccountItems(
 /** The list as [merged] shows it, with the account's count when it gave one. */
 internal fun PlaylistDetailUiState.showing(merged: PlaylistAccountItems.Merged): PlaylistDetailUiState =
     copy(
-        videos = merged.videos,
+        videos = merged.videos.filterNot { v -> !v.isMusic && v.isShortLike() },
         thumbnailUrl =
             merged.videos
                 .firstOrNull()

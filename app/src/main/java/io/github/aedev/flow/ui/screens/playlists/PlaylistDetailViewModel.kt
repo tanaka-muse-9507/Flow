@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.playlists
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
@@ -483,7 +485,7 @@ class PlaylistDetailViewModel
                         .collect { cover -> _uiState.update { it.copy(customCover = cover) } }
                 }
                 repository.getPlaylistVideosWithAddedAtFlow(playlistId).collect { videos ->
-                    _uiState.update { it.copy(videos = videos) }
+                    _uiState.update { it.copy(videos = videos.filterNot { v -> !v.isMusic && v.isShortLike() }) }
                     detailsRequest.onRows(playlistId, videos)
                 }
             }
@@ -552,7 +554,7 @@ class PlaylistDetailViewModel
                 it.copy(
                     playlistName = offline.collection.title,
                     ownerName = offline.collection.author.takeIf(String::isNotBlank),
-                    videos = offline.videos,
+                    videos = offline.videos.filterNot { v -> !v.isMusic && v.isShortLike() },
                     thumbnailUrl = offline.collection.thumbnailUrl,
                     isLoading = false,
                     errorMessage = null,

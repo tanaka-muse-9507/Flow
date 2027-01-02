@@ -606,7 +606,7 @@ internal object CaptionTranslator {
     private fun cacheFile(
         context: Context,
         hash: String,
-    ): File = File(File(context.cacheDir, "subtitle-translate-v5"), "$hash.txt")
+    ): File = File(File(context.cacheDir, "subtitle-translate-v6"), "$hash.txt")
 
     private class Segment(
         val text: String,

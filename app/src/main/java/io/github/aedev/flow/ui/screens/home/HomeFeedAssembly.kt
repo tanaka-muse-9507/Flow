@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.home
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.data.recommendation.FeedExclusions
 import io.github.aedev.flow.data.recommendation.LiveSplit
@@ -149,7 +151,7 @@ internal suspend fun buildHomeFeedLanes(
     val rssFresh =
         rssFeed
             .asSequence()
-            .filter { !it.isShort && !it.isUpcoming && (it.duration > 0 || it.isLive) }
+            .filter { !it.isShortLike() && !it.isUpcoming && (it.duration > 0 || it.isLive) }
             .filter { (now - it.timestamp) in 0..FRESH_SUB_WINDOW_MS }
             .filterNot(exclusions::hidesFromRecommendations)
             .toList()

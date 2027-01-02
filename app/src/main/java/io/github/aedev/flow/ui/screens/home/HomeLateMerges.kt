@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.home
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import android.util.Log
 import io.github.aedev.flow.data.liuguang.HomeRssSupply
 import io.github.aedev.flow.data.local.HomeFeedCacheRepository
@@ -202,12 +204,12 @@ internal class HomeLateMerges(
                             val seedIds = seeds.mapTo(HashSet()) { it.id }
                             val cachedSeeds =
                                 state.videos.filter {
-                                    !it.isShort && it.id !in seedIds &&
+                                    !it.isShortLike() && it.id !in seedIds &&
                                         state.origins[it.id]?.kind == HomeCardOrigin.Kind.LIUGUANG_SEED
                                 }
                             val cachedSeedIds = cachedSeeds.mapTo(HashSet()) { it.id }
                             seeds + cachedSeeds +
-                                state.videos.filterNot { it.isShort || it.id in seedIds || it.id in cachedSeedIds }
+                                state.videos.filterNot { it.isShortLike() || it.id in seedIds || it.id in cachedSeedIds }
                         } else {
                             val below = session.lastVisibleVideoIndex.coerceAtLeast(LATE_SUBS_MIN_INDEX)
                             insertBelowViewport(state.videos, late, below, spacing = 1)

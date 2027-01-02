@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.home
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -110,7 +112,7 @@ fun HomeScreen(
     val homeKept =
         remember(rawUiState) {
             rawUiState.videos.filter { video ->
-                if (video.isShort) {
+                if (video.isShortLike()) {
                     false
                 } else {
                     val kind = rawUiState.origins[video.id]?.kind

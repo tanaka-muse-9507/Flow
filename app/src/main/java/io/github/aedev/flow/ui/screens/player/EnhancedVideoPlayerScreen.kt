@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.player
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -299,7 +301,7 @@ internal fun EnhancedVideoPlayerScreen(
                                     onPlaylistClick = onPlaylistClick,
                                 )
                             } else {
-                                if (!isLandscapeWindow && uiState.relatedVideos.any { !it.isShort }) {
+                                if (!isLandscapeWindow && uiState.relatedVideos.any { !it.isShortLike() }) {
                                     relatedGlassHeader()
                                 }
                                 relatedVideosContent(
@@ -308,7 +310,7 @@ internal fun EnhancedVideoPlayerScreen(
                                         if (isLandscapeWindow) {
                                             uiState.relatedVideos
                                         } else {
-                                            uiState.relatedVideos.filterNot { it.isShort }
+                                            uiState.relatedVideos.filterNot { it.isShortLike() }
                                         },
                                     onVideoClick = onVideoClick,
                                     cardStyle = relatedCardStyle,

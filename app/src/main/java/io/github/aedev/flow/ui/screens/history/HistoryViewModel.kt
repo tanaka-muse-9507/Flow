@@ -181,7 +181,7 @@ class HistoryViewModel
                     }.flow
                 }.cachedIn(viewModelScope)
                 .combine(hiddenContent.hidden) { rows, hidden ->
-                    if (hidden.isEmpty) rows else rows.filter { !it.isHiddenBy(hidden) }
+                    rows.filter { it.entry.isMusic || it.entry.duration !in 1..60_000L }.let { kept -> if (hidden.isEmpty) kept else kept.filter { !it.isHiddenBy(hidden) } }
                 }
 
         init {

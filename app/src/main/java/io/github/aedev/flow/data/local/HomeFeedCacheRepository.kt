@@ -1,5 +1,7 @@
 package io.github.aedev.flow.data.local
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import android.content.Context
 import io.github.aedev.flow.data.local.entity.HomeFeedCacheEntity
 import io.github.aedev.flow.data.model.Video
@@ -22,7 +24,7 @@ internal fun filterCachedHomeVideos(
     filters: HomeFeedCacheFilters,
 ): List<CachedHomeVideo> =
     items.filter { item ->
-        item.video.id !in filters.watchedVideoIds && !filters.exclusions.hidesFromRecommendations(item.video)
+        !item.video.isShortLike() && item.video.id !in filters.watchedVideoIds && !filters.exclusions.hidesFromRecommendations(item.video)
     }
 
 internal fun selectReservePageFromCache(

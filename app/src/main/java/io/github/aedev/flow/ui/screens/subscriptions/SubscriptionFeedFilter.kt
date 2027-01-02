@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.subscriptions
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.data.recommendation.FeedExclusions
 import io.github.aedev.flow.data.subscriptions.SubscriptionFeedTimestamps
@@ -27,7 +29,7 @@ internal fun SubscriptionFeedFilters.admits(video: Video): Boolean =
         !exclusions.hides(video) &&
         when {
             video.isUpcoming -> showUpcoming
-            video.isShort -> showShorts && video.channelId !in excludedShortsChannelIds
+            video.isShortLike() -> false // 流光定版:Shorts 全域清除
             video.isLive -> showLive
             else -> showVideos
         }
