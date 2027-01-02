@@ -239,6 +239,23 @@ class HotGrowthSupplyTest {
     }
 
     @Test
+    fun hotQualityGateAndLabelDedupe() {
+        // step13:25/1 播放不进热门;天崩标题党过滤;标签不重复。
+        val low = video("low", "c1", title = "GitHub 项目盘点长视频").copy(viewCount = 25)
+        assertEquals(HotFeedFilter.Reject.NOISE, HotFeedFilter.rejectReason(low, now, 7))
+        val one = video("one", "c2", title = "日本美食探店长视频").copy(viewCount = 1)
+        assertEquals(HotFeedFilter.Reject.NOISE, HotFeedFilter.rejectReason(one, now, 7))
+        val vent = video("vent", "c3", title = "2027天崩開局！歷史再現引發全球股市危機")
+        assertEquals(HotFeedFilter.Reject.NOISE, HotFeedFilter.rejectReason(vent, now, 7))
+        val old = video("old", "c4", title = "科技深度解析长视频", ageDays = 8)
+        assertEquals(HotFeedFilter.Reject.STALE, HotFeedFilter.rejectReason(old, now, HotFeedFilter.WINDOW_DAYS))
+        val tech = HotItem(video("t", "c5", title = "AI 芯片科技深度解析"), HotSource.EXTERNAL_RECOMMENDATION, PoolLanguage.ZH, "科技·深度")
+        assertEquals("科技", HotFeedFilter.relabel(tech).sourceLabel)
+        val fin = HotItem(video("f", "c6", title = "股市财报投资分析"), HotSource.EXTERNAL_RECOMMENDATION, PoolLanguage.EN, "全球·财经")
+        assertEquals("财经", HotFeedFilter.relabel(fin).sourceLabel)
+    }
+
+    @Test
     fun detailSourceLabelIsTruthful() {
         // 预制池成员：池内类目 + 个人博主（硅谷101 科技）。
         val seed =

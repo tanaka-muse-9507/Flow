@@ -75,7 +75,7 @@ class HotFunnel {
  * 打分 = ln(1+播放增速/小时) + 新鲜加成，同输入同序（id 兜底排序）。
  */
 object HotFeedFilter {
-    const val WINDOW_DAYS: Long = 14
+    const val WINDOW_DAYS: Long = 7 // step13:热门时效下限,1周前旧视频不进首屏
     const val MIN_DURATION_SEC: Int = 4 * 60
     const val MAX_DURATION_SEC: Int = 90 * 60
     const val MUSIC_ENTERTAINMENT_MAX_RATIO: Double = 0.10
@@ -239,9 +239,10 @@ object HotFeedFilter {
             listOf("BBC", "DW ", "CNN", "Reuters", "路透").any { text.contains(it, ignoreCase = true) } -> "国际"
             listOf("台湾", "台灣", "台股", "香港", "港股", "澳门", "澳門").any { text.contains(it) } -> "港澳台"
             listOf("美国", "川普", "特朗普", "Trump").any { text.contains(it, ignoreCase = true) } -> "美国"
-            item.language == PoolLanguage.EN || externalLanguage(item.video) == PoolLanguage.EN -> "全球"
             listOf("中国", "内地", "大陆").any { text.contains(it) } -> "内地"
-            else -> item.sourceLabel.substringBefore('·', "全球").ifBlank { "全球" }
+            // step13:无明确地域只留类目一维,不拿查询标签前缀(类目)冒充地域,
+            // 杜绝 科技·科技/财经·财经/全球·科技 这类重复无信息标签。
+            else -> 
         }
         val categoryName = when (canonicalCategory(item)) {
             HotCategory.NEWS -> "新闻"
@@ -251,7 +252,7 @@ object HotFeedFilter {
             HotCategory.LIFE -> "生活"
             HotCategory.OTHER -> "精选"
         }
-        return item.copy(sourceLabel = "$region·$categoryName")
+        return item.copy(sourceLabel = if (region.isBlank() || region == categoryName) categoryName else "$region·$categoryName")
     }
 
     /**
@@ -328,7 +329,7 @@ object HotFeedFilter {
             // 政治宣泄（非泛政治讨论）：一边倒抹黑/站队宣泄/煽动标题，中立拆解动机利益不命中。
             "抹黑", "唱衰", "中国要完了", "中国崩溃", "亡国", "卖国贼", "汉奸", "走狗",
             "跪舔", "无耻", "邪恶政权", "独裁暴政", "反华势力", "辱华", "彻底怒了",
-            "忍无可忍", "炸锅了", "沸腾了", "气炸", "看哭了", "泪目了",
+            "忍无可忍", "炸锅了", "沸腾了", "气炸", "看哭了", "泪目了", "天崩", "歷史再現", "历史再现", "引發全球", "引发全球",
             // 币圈同 X Lite 标准整路过滤。
             "币圈", "炒币", "带单", "合约交易", "比特币", "以太坊", "加密货币", "狗狗币",
             "bitcoin", "ethereum", "crypto trading",
@@ -615,6 +616,9 @@ object HotFeedFilter {
         ) {
             return Reject.NOISE
         }
+        // step13 热门质量门槛:已知播放量不足 1000 不算热门(25/1 播放曾进首屏);
+        // 播放量未知(0)不误杀,靠热度分降权。
+        if (video.viewCount in 1 until 1_000) return Reject.NOISE
         if (video.timestamp > 0) {
             val age = nowMs - video.timestamp
             if (age < -DAY_MS || age > windowDays * DAY_MS) return Reject.STALE
