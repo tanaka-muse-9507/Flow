@@ -80,7 +80,7 @@ object HotFeedFilter {
     const val MAX_DURATION_SEC: Int = 90 * 60
     const val MUSIC_ENTERTAINMENT_MAX_RATIO: Double = 0.10
     const val DEFAULT_LIMIT: Int = 40
-    const val CUMULATIVE_CHANNEL_CAP: Int = 3
+    const val CUMULATIVE_CHANNEL_CAP: Int = 2
     const val CUMULATIVE_WINDOW: Int = 40
     const val CURATED_FILL_THRESHOLD: Int = 10
     const val FIRST_SCREEN_WINDOW: Int = 20
@@ -99,6 +99,12 @@ object HotFeedFilter {
         contentCategory(item)?.let { return it }
         // 条目级判定：标题/频道带新闻标记即算新闻，防时政挂财经/科技标签混入。
         val titleChannel = item.video.title + " " + item.video.channelName
+        if (listOf("VOA", "美国之音", "自由亚洲", "BBC", "DW News", "CNN", "Reuters", "路透").any {
+                item.video.channelName.contains(it, ignoreCase = true)
+            }
+        ) {
+            return HotCategory.NEWS
+        }
         if (listOf("新闻", "时事", "突发", "快讯", "头条", "news").any {
                 titleChannel.contains(it, ignoreCase = true)
             }
@@ -151,7 +157,7 @@ object HotFeedFilter {
 
     private val PRO_MEDIA_MARKERS = listOf(
         "BBC", "DW News", "DW Deutsch", "Deutsche Welle", "CNN", "Reuters", "路透",
-        "Associated Press", "AFP", "Al Jazeera", "France 24", "Euronews",
+        "Associated Press", "AFP", "Al Jazeera", "France 24", "Euronews", "VOA", "美国之音", "自由亚洲", "RFA",
     )
 
     private val INSTITUTION_MARKERS = listOf(
@@ -369,7 +375,10 @@ object HotFeedFilter {
             }
             // 东南亚整路移除（区域定版：内地港澳台、美国为主），存量缓存同过滤。
             if (item.sourceLabel.startsWith("东南亚") ||
-                video.channelName.contains("八度空间") || video.channelName.contains("Astro", ignoreCase = true)
+                video.channelName.contains("八度空间") || video.channelName.contains("Astro", ignoreCase = true) ||
+                (canonicalCategory(item) == HotCategory.NEWS &&
+                    listOf("柬埔寨", "越南", "泰国", "马来西亚", "印度尼西亚", "印尼", "菲律宾", "缅甸", "老挝", "新加坡")
+                        .any { (video.title + video.channelName).contains(it) })
             ) {
                 funnel?.let { it.curatedChannel++ }
                 continue
@@ -479,6 +488,12 @@ object HotFeedFilter {
                     batchRegion[regionOf(item)] ?: 0
                 }
                 if (!relaxed && inWindowRegion >= regionCap) return false
+            }
+            // 滚动新闻配额:任意连续20条新闻≤5(第二屏VOA连排曾超1/4)。
+            if (canonicalCategory(item) == HotCategory.NEWS) {
+                val rollingNews = (displayed + picked).takeLast(FIRST_SCREEN_WINDOW - 1)
+                    .count { canonicalCategory(it) == HotCategory.NEWS }
+                if (rollingNews >= FIRST_SCREEN_WINDOW / 4) return false
             }
             return true
         }
@@ -608,6 +623,7 @@ object HotFeedFilter {
         if (video.isShort || video.isLive || video.isUpcoming || video.isScheduledLive) return Reject.SHORTS_LIVE
         if (video.duration !in MIN_DURATION_SEC..MAX_DURATION_SEC) return Reject.DURATION
         val haystack = (video.title + " " + video.channelName + " " + video.tags.joinToString(" ")).lowercase()
+            .replace("歷史", "历史").replace("引發", "引发").replace("開局", "开局").replace("危機", "危机")
         if (NOISE_WORDS.any { haystack.contains(it) }) return Reject.NOISE
         // 纯链接帖：标题以链接为主体无信息量。
         val titleTrimmed = video.title.trim()

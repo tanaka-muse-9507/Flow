@@ -137,7 +137,7 @@ private fun originsOfKinds(sources: Map<String, String>): Map<String, HomeCardOr
             when (source) {
                 HomeCardOrigin.Kind.CHANNEL_MEMORY.name -> HomeCardOrigin.channelMemory
                 HomeCardOrigin.Kind.NEIGHBOUR.name -> HomeCardOrigin.neighbour(null)
-                HomeCardOrigin.Kind.LIUGUANG_SEED.name -> HomeCardOrigin.liuguangSeed
+                HomeCardOrigin.Kind.LIUGUANG_SEED.name, "LAST_FEED" -> HomeCardOrigin.liuguangSeed
                 else -> null
             }?.let { id to it }
         }.toMap()

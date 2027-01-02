@@ -68,12 +68,12 @@ class HomeFeedCacheRepository(
     ) {
         // 流光 step13:wave1 外部 mix 落盘曾整桶覆盖种子卡,下次冷启动 seedCached=0 整屏骨架。
         // 保存时保留已有种子/订阅行(新列表没有的),排在前面供首帧。
+        // step14:小列表(单卡)落盘不许整桶覆盖成单卡首帧;旧行全保留合并,新卡置前。
         val preserved =
             dao.getFreshBucket(BUCKET_LAST_FEED, now)
-                .filter { it.source == "LIUGUANG_SEED" || it.source == "SUBSCRIPTION" }
                 .filter { row -> videos.none { it.id == row.videoId } }
                 .map { it.toCachedHomeVideo() }
-        val merged = (preserved.map { it.video } + videos).distinctBy { it.id }
+        val merged = (videos + preserved.map { it.video }).distinctBy { it.id }
         val preservedSources = preserved.associate { it.video.id to it.source }
         dao.clearBucket(BUCKET_LAST_FEED)
         dao.insertAll(
