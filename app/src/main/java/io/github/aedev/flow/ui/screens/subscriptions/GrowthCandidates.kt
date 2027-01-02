@@ -197,7 +197,25 @@ class GrowthCandidatesViewModel
                         }
                 val kw = runCatching { keywordSupply().first }.getOrDefault(emptyList())
                 val known = (referenced + observe).mapNotNull { it.channel?.id }.toSet()
-                emit((referenced + observe + kw.filter { it.channel?.id !in known }).take(MAX_CANDIDATES))
+                // step13:无频道身份的观察种子不展示半成品卡;其余新面孔拉真实频道头像。
+                val merged = (referenced + observe + kw.filter { it.channel?.id !in known })
+                    .filter { it.channel != null }
+                    .take(MAX_CANDIDATES)
+                emit(merged)
+                val enriched = coroutineScope {
+                    merged.map { candidate ->
+                        async {
+                            if (candidate.avatarUrl.isNotBlank()) candidate
+                            else {
+                                val url = runCatching {
+                                    youTubeRepository.fetchChannelAvatarById(candidate.channel!!.id)
+                                }.getOrDefault("")
+                                if (url.isBlank()) candidate else candidate.copy(avatarUrl = url)
+                            }
+                        }
+                    }.map { it.await() }
+                }
+                if (enriched != merged) emit(enriched)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }
 
