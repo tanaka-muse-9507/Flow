@@ -1,6 +1,11 @@
 package io.github.aedev.flow.ui.components.videoplayer.info
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,7 +44,10 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -85,7 +93,34 @@ internal fun VideoActionRow(
     iconOnly: Boolean = false,
     likeOnly: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(),
+    compactFive: Boolean = false,
 ) {
+    if (compactFive) {
+        CompactFiveActionRow(
+            actions = actions,
+            likeState = likeState,
+            likeCount = likeCount,
+            dislikeCount = dislikeCount,
+            onLikeClick = onLikeClick,
+            onDislikeClick = onDislikeClick,
+            onShareClick = onShareClick,
+            onDownloadClick = onDownloadClick,
+            onSaveClick = onSaveClick,
+            onBackgroundPlayClick = onBackgroundPlayClick,
+            onCopyLinkClick = onCopyLinkClick,
+            onCopyLinkAtTimeClick = onCopyLinkAtTimeClick,
+            isSaved = isSaved,
+            isDownloaded = isDownloaded,
+            onNoteClick = onNoteClick,
+            hasNote = hasNote,
+            onReportAiClick = onReportAiClick,
+            isWatched = isWatched,
+            onWatchedClick = onWatchedClick,
+            likeOnly = likeOnly,
+            contentPadding = contentPadding,
+        )
+        return
+    }
     // Keyed items keep the first visible button anchored, so a reordered row would open scrolled past its new first button.
     val listState = remember(actions) { LazyListState() }
     LazyRow(
@@ -200,6 +235,184 @@ internal fun VideoActionRow(
                     }
                 }
             }
+        }
+    }
+}
+
+
+/**
+ * 详情页方案 A 紧凑卡操作行：点赞/点踩/保存/下载/分享五等分，永不裁切
+ * （旧 LazyRow 在窄屏把下载挤出屏外）。五项之外的用户自定义动作排第二行，不丢功能。
+ */
+@Composable
+private fun CompactFiveActionRow(
+    actions: List<WatchAction>,
+    likeState: String,
+    likeCount: Long?,
+    dislikeCount: Long?,
+    onLikeClick: () -> Unit,
+    onDislikeClick: () -> Unit,
+    onShareClick: () -> Unit,
+    onDownloadClick: () -> Unit,
+    onSaveClick: () -> Unit,
+    onBackgroundPlayClick: () -> Unit,
+    onCopyLinkClick: () -> Unit,
+    onCopyLinkAtTimeClick: () -> Unit,
+    isSaved: Boolean,
+    isDownloaded: Boolean,
+    onNoteClick: (() -> Unit)?,
+    hasNote: Boolean,
+    onReportAiClick: (() -> Unit)?,
+    isWatched: Boolean,
+    onWatchedClick: (() -> Unit)?,
+    likeOnly: Boolean,
+    contentPadding: PaddingValues,
+) {
+    val isLiked = likeState == LIKED
+    val isDisliked = likeState == DISLIKED
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(contentPadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (WatchAction.LIKE_DISLIKE in actions) {
+                CompactActionCell(
+                    icon = if (isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                    label =
+                        if (likeCount != null && likeCount > 0) {
+                            formatViewCount(likeCount)
+                        } else {
+                            stringResource(R.string.like)
+                        },
+                    checked = isLiked,
+                    onClick = onLikeClick,
+                    modifier = Modifier.weight(1f),
+                )
+                if (!likeOnly) {
+                    CompactActionCell(
+                        icon = if (isDisliked) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
+                        label =
+                            if (dislikeCount != null && dislikeCount > 0) {
+                                formatViewCount(dislikeCount)
+                            } else {
+                                stringResource(R.string.player_action_dislike)
+                            },
+                        checked = isDisliked,
+                        onClick = onDislikeClick,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            if (WatchAction.SAVE in actions) {
+                CompactActionCell(
+                    icon = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                    label = stringResource(if (isSaved) R.string.saved else R.string.save),
+                    checked = isSaved,
+                    onClick = onSaveClick,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (WatchAction.DOWNLOAD in actions) {
+                CompactActionCell(
+                    icon = if (isDownloaded) Icons.Outlined.CheckCircle else Icons.Outlined.Download,
+                    label = stringResource(if (isDownloaded) R.string.downloaded else R.string.download),
+                    checked = isDownloaded,
+                    onClick = onDownloadClick,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (WatchAction.SHARE in actions) {
+                CompactActionCell(
+                    icon = Icons.Outlined.Share,
+                    label = stringResource(R.string.share),
+                    checked = false,
+                    onClick = onShareClick,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        val extra =
+            actions.filter {
+                it !in setOf(
+                    WatchAction.LIKE_DISLIKE,
+                    WatchAction.SAVE,
+                    WatchAction.DOWNLOAD,
+                    WatchAction.SHARE,
+                )
+            }
+        if (extra.isNotEmpty()) {
+            VideoActionRow(
+                actions = extra,
+                likeState = likeState,
+                likeCount = likeCount,
+                dislikeCount = dislikeCount,
+                onLikeClick = onLikeClick,
+                onDislikeClick = onDislikeClick,
+                onShareClick = onShareClick,
+                onDownloadClick = onDownloadClick,
+                onSaveClick = onSaveClick,
+                onBackgroundPlayClick = onBackgroundPlayClick,
+                onCopyLinkClick = onCopyLinkClick,
+                onCopyLinkAtTimeClick = onCopyLinkAtTimeClick,
+                isSaved = isSaved,
+                isDownloaded = isDownloaded,
+                onNoteClick = onNoteClick,
+                hasNote = hasNote,
+                onReportAiClick = onReportAiClick,
+                isWatched = isWatched,
+                onWatchedClick = onWatchedClick,
+                likeOnly = likeOnly,
+                contentPadding = contentPadding,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompactActionCell(
+    icon: ImageVector,
+    label: String,
+    checked: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = LocalHapticFeedback.current
+    val tint =
+        if (checked) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    Box(
+        modifier =
+            modifier
+                .clip(MaterialTheme.shapes.medium)
+                .clickable {
+                    haptics.performHapticFeedback(
+                        if (checked) HapticFeedbackType.ToggleOff else HapticFeedbackType.Confirm,
+                    )
+                    onClick()
+                }
+                .padding(vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = tint,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = tint,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

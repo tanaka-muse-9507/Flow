@@ -8,9 +8,9 @@ import org.junit.Test
 class LiuguangPoolTest {
     @Test
     fun poolCountsAndIdentity() {
-        assertEquals(52, SeedPool.formal.size)
-        assertEquals(26, SeedPool.formal.count { it.language == PoolLanguage.ZH })
-        assertEquals(26, SeedPool.formal.count { it.language == PoolLanguage.EN })
+        assertEquals(152, SeedPool.formal.size)
+        assertEquals(76, SeedPool.formal.count { it.language == PoolLanguage.ZH })
+        assertEquals(76, SeedPool.formal.count { it.language == PoolLanguage.EN })
         assertEquals(4, SeedPool.channels.count { it.tier == PoolTier.OBSERVE })
         assertEquals(SeedPool.channels.size, SeedPool.channels.map { it.id }.distinct().size)
         assertTrue(SeedPool.supplyReady.all { it.identityVerified && it.tier == PoolTier.FORMAL })
@@ -19,10 +19,13 @@ class LiuguangPoolTest {
             setOf("zh-wangxiao", "zh-chaiping", "zh-manshi", "zh-tangzhi"),
             SeedPool.pendingIdentity.map { it.id }.toSet(),
         )
-        assertEquals(48, SeedPool.supplyReady.size)
-        assertEquals(22, SeedPool.supplyReady.count { it.language == PoolLanguage.ZH })
-        assertEquals(26, SeedPool.supplyReady.count { it.language == PoolLanguage.EN })
+        assertEquals(148, SeedPool.supplyReady.size)
+        assertEquals(72, SeedPool.supplyReady.count { it.language == PoolLanguage.ZH })
+        assertEquals(76, SeedPool.supplyReady.count { it.language == PoolLanguage.EN })
         assertTrue(SeedPool.observe.any { it.id == "obs-bulianglin" })
+        // step12 新增100：channelId 全池无重复（防同一频道双入池）。
+        val channelIds = SeedPool.channels.mapNotNull { it.channelId }
+        assertEquals(channelIds.size, channelIds.distinct().size)
     }
 
     @Test

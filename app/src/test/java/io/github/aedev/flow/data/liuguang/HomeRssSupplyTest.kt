@@ -166,6 +166,18 @@ class HomeRssSupplyTest {
             assertEquals(second.enCount, third.enCount)
         }
 
+    @Test
+    fun stratifiedSeedOrderKeepsTimeoutSubsetBalanced() {
+        val ordered = newSupply().stratifiedSeedOrder(SeedPool.supplyReady)
+        assertEquals(SeedPool.supplyReady.size, ordered.size)
+        assertEquals(SeedPool.supplyReady.map { it.id }.toSet(), ordered.map { it.id }.toSet())
+        // 超时只抓到前 48 个时，中英与三类目都已有代表，不偏食。
+        val head = ordered.take(48)
+        assertTrue(head.count { it.language == PoolLanguage.ZH } in 20..28)
+        assertTrue(head.count { it.language == PoolLanguage.EN } in 20..28)
+        assertTrue(PoolCategory.entries.all { cat -> head.count { it.category == cat } >= 8 })
+    }
+
     private fun newSupply(
         resolveChannelId: suspend (String) -> String? = { handle -> "UC-$handle" },
         fetchFeed: suspend (String) -> Result<ChannelRssFeed> = { channelId ->

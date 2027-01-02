@@ -182,6 +182,53 @@ object HotFeedFilter {
         HotTier.INSTITUTION -> false
     }
 
+    /**
+     * 详情页方案 A 来源标注（如「科技 · 个人博主」）：类目与层级都按真实判定，
+     * 预制池成员用池内类目，其余按内容判定 + YouTube 类目兜底；判不出类目只标层级，不编造。
+     */
+    fun detailSourceLabel(video: Video): String {
+        val handle = video.channelHandle?.trim()?.removePrefix("/")?.lowercase()
+        val seed =
+            SeedPool.channels.firstOrNull {
+                (it.channelId != null && it.channelId == video.channelId) ||
+                    (it.handle != null && handle != null && it.handle.lowercase() == handle) ||
+                    it.displayName == video.channelName
+            }
+        val categoryName =
+            when (seed?.category) {
+                PoolCategory.TECH -> "科技"
+                PoolCategory.FINANCE -> "财经"
+                PoolCategory.HUMANITIES -> "人文"
+                null ->
+                    when (contentCategory(HotItem(video, HotSource.EXTERNAL_RECOMMENDATION))) {
+                        HotCategory.NEWS -> "新闻"
+                        HotCategory.TECH -> "科技"
+                        HotCategory.FINANCE -> "财经"
+                        HotCategory.HUMANITIES -> "人文"
+                        HotCategory.LIFE -> "生活"
+                        HotCategory.OTHER, null ->
+                            when (video.category) {
+                                "Science & Technology" -> "科技"
+                                "News & Politics" -> "新闻"
+                                "Education" -> "人文"
+                                "Entertainment", "People & Blogs", "Travel & Events" -> "生活"
+                                else -> null
+                            }
+                    }
+            }
+        val tierName =
+            when {
+                seed != null -> "个人博主"
+                else ->
+                    when (tierOf(HotItem(video, HotSource.EXTERNAL_RECOMMENDATION))) {
+                        HotTier.PERSONAL -> "个人博主"
+                        HotTier.PRO_MEDIA -> "专业媒体"
+                        HotTier.INSTITUTION -> "机构号"
+                    }
+            }
+        return if (categoryName == null) tierName else "$categoryName · $tierName"
+    }
+
     /** 按内容/频道/语言重打来源标注，不按供给路。 */
     fun relabel(item: HotItem): HotItem {
         val text = item.video.title + " " + item.video.channelName

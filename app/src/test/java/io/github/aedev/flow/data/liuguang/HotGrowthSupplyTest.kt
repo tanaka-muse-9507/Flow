@@ -237,4 +237,23 @@ class HotGrowthSupplyTest {
         assertEquals(HotCategory.FINANCE, HotFeedFilter.canonicalCategory(night))
         assertTrue(HotFeedFilter.relabel(bbcNews).sourceLabel.startsWith("国际"))
     }
+
+    @Test
+    fun detailSourceLabelIsTruthful() {
+        // 预制池成员：池内类目 + 个人博主（硅谷101 科技）。
+        val seed =
+            video("v1", "any", title = "2026，AI超过了人类").copy(channelName = "硅谷101")
+        assertEquals("科技 · 个人博主", HotFeedFilter.detailSourceLabel(seed))
+        // 专业老牌媒体：内容判新闻 + 专业媒体层。
+        val bbc =
+            video("v2", "any2", title = "BBC 新闻：今日要闻").copy(channelName = "BBC News 中文")
+        assertEquals("新闻 · 专业媒体", HotFeedFilter.detailSourceLabel(bbc))
+        // 机构号如实标机构号，不冒充个人博主。
+        val inst =
+            video("v3", "any3", title = "台股夜盘跌509点").copy(channelName = "某电视台财经")
+        assertEquals("财经 · 机构号", HotFeedFilter.detailSourceLabel(inst))
+        // 判不出类目只标层级，不编造。
+        val unknown = video("v4", "any4", title = "随便聊聊近况").copy(channelName = "路人甲")
+        assertEquals("个人博主", HotFeedFilter.detailSourceLabel(unknown))
+    }
 }

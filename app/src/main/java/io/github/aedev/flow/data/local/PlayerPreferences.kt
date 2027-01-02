@@ -5727,7 +5727,7 @@ class PlayerPreferences(
     val videoTitleMaxLines: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
-                preferences[Keys.VIDEO_TITLE_MAX_LINES] ?: 1
+                preferences[Keys.VIDEO_TITLE_MAX_LINES] ?: 2
             }
 
     suspend fun setVideoTitleMaxLines(lines: Int) {

@@ -107,7 +107,7 @@ class HomeRssSupply internal constructor(
     }
 
     private suspend fun loadSupply(limit: Int): HomeRssSupplyResult {
-        val seeds = SeedPool.supplyReady
+        val seeds = stratifiedSeedOrder(SeedPool.supplyReady)
         val nowMs = now()
         val candidates = ConcurrentLinkedQueue<Pair<MixCandidate, Video>>()
         val resolvedChannels = AtomicInteger()
@@ -266,6 +266,24 @@ class HomeRssSupply internal constructor(
             }.toList()
     }
 
+    /**
+     * 152 人池抓取顺序按语言×类目交错：供给超时截断时已抓子集仍中英/类目均衡，
+     * 不让排在前面的频道长期独占首页供给。
+     */
+    internal fun stratifiedSeedOrder(seeds: List<SeedChannel>): List<SeedChannel> {
+        val buckets =
+            seeds.groupBy { it.language to it.category }
+                .values
+                .map { ArrayDeque(it) }
+        val out = ArrayList<SeedChannel>(seeds.size)
+        while (out.size < seeds.size) {
+            for (bucket in buckets) {
+                bucket.removeFirstOrNull()?.let { out.add(it) }
+            }
+        }
+        return out
+    }
+
     internal fun assemble(
         candidates: List<Pair<MixCandidate, Video>>,
         limit: Int,
@@ -303,7 +321,7 @@ class HomeRssSupply internal constructor(
         const val TAG = "HomeRssSupply"
         const val DEFAULT_LIMIT = 60 // 首页供货扩
         const val MIX_WINDOW_SIZE = 20
-        const val MAX_CONCURRENT_CHANNELS = 4
+        const val MAX_CONCURRENT_CHANNELS = 8
         const val MAX_CANDIDATES_PER_CHANNEL = 8
         const val DEFAULT_MAX_AGE_DAYS = 90
         const val LOW_FREQUENCY_MAX_AGE_DAYS = 180
