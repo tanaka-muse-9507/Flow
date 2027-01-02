@@ -1712,8 +1712,8 @@ class PlayerPreferences(
      */
     val shortsContentEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.SHORTS_CONTENT_ENABLED] ?: true
+            .map { _ ->
+                false // 流光定版:Shorts 全域封禁(含搜索/推荐/详情),存量开关不生效
             }
 
     suspend fun setShortsContentEnabled(enabled: Boolean) {
