@@ -120,9 +120,15 @@ internal fun HomeFeedGrid(
                         onClick = { onVideoClick(row.video) },
                         reason =
                             uiState.sourceLabels[row.video.id]?.takeIf { it.isNotBlank() }
-                                ?: when (uiState.origins[row.video.id]?.kind) {
-                                HomeCardOrigin.Kind.LIUGUANG_SEED -> null
-                                HomeCardOrigin.Kind.CHANNEL_MEMORY -> channelMemoryReason
+                                ?: when {
+                                // step13:origins 被 wave1 覆盖时按池成员身份打真实标签,
+                                // 预选博主不再误标 YouTube 推荐。
+                                io.github.aedev.flow.data.liuguang.SeedPool.isPoolChannel(
+                                    row.video.channelId, row.video.channelHandle, row.video.channelName,
+                                ) -> "预选博主"
+                                uiState.origins[row.video.id]?.kind == HomeCardOrigin.Kind.LIUGUANG_SEED -> "预选博主"
+                                uiState.origins[row.video.id]?.kind == HomeCardOrigin.Kind.SUBSCRIPTION -> "订阅频道"
+                                uiState.origins[row.video.id]?.kind == HomeCardOrigin.Kind.CHANNEL_MEMORY -> channelMemoryReason
                                 else -> recommendationReason
                             },
                         whyShown = uiState.origins[row.video.id]?.explanation(uiState.readsTitles),

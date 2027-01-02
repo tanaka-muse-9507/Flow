@@ -115,7 +115,10 @@ fun HomeScreen(
                 } else {
                     val kind = rawUiState.origins[video.id]?.kind
                     kind == HomeCardOrigin.Kind.LIUGUANG_SEED ||
-                        kind == HomeCardOrigin.Kind.SUBSCRIPTION
+                        kind == HomeCardOrigin.Kind.SUBSCRIPTION ||
+                        io.github.aedev.flow.data.liuguang.SeedPool.isPoolChannel(
+                            video.channelId, video.channelHandle, video.channelName,
+                        )
                 }
             }
         }

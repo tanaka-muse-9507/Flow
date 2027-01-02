@@ -196,4 +196,14 @@ object SeedPool {
 
     /** 只有身份已核（handle 或 channelId）的正式池频道进供给。 */
     val supplyReady: List<SeedChannel> get() = formal.filter { it.identityVerified }
+
+    /** 池成员判定(channelId/handle/频道名),供首页隔离与真实来源标签,不依赖 origins 是否被覆盖。 */
+    fun isPoolChannel(channelId: String, channelHandle: String?, channelName: String): Boolean {
+        val handle = channelHandle?.trim()?.removePrefix("/")?.lowercase()
+        return channels.any {
+            (it.channelId != null && it.channelId == channelId) ||
+                (it.handle != null && handle != null && it.handle.lowercase() == handle) ||
+                it.displayName == channelName
+        }
+    }
 }
