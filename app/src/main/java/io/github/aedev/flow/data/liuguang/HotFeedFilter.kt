@@ -242,7 +242,7 @@ object HotFeedFilter {
             listOf("中国", "内地", "大陆").any { text.contains(it) } -> "内地"
             // step13:无明确地域只留类目一维,不拿查询标签前缀(类目)冒充地域,
             // 杜绝 科技·科技/财经·财经/全球·科技 这类重复无信息标签。
-            else -> 
+            else -> ""
         }
         val categoryName = when (canonicalCategory(item)) {
             HotCategory.NEWS -> "新闻"
