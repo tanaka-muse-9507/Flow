@@ -24,7 +24,7 @@ class HotGrowthSupplyTest {
         channelId = channelId,
         thumbnailUrl = "",
         duration = duration,
-        viewCount = 0,
+        viewCount = 200_000,
         uploadDate = "",
         timestamp = now - ageDays * day,
         timestampIsExact = true,
@@ -249,6 +249,19 @@ class HotGrowthSupplyTest {
         assertEquals(HotFeedFilter.Reject.NOISE, HotFeedFilter.rejectReason(vent, now, 7))
         val old = video("old", "c4", title = "科技深度解析长视频", ageDays = 8)
         assertEquals(HotFeedFilter.Reject.STALE, HotFeedFilter.rejectReason(old, now, HotFeedFilter.WINDOW_DAYS))
+        // 定版门槛:中文1万全档、英文深度5万/生活10万/新闻15万、年龄衰减。
+        fun gate(title: String, views: Long, lang: PoolLanguage, label: String, ageDays: Long = 1) =
+            HotFeedFilter.passesHotGate(
+                HotItem(video("g", "cg", title = title, ageDays = ageDays).copy(viewCount = views),
+                    HotSource.EXTERNAL_RECOMMENDATION, lang, label), now)
+        assertTrue(gate("股市财报分析长视频", 10_000, PoolLanguage.ZH, "财经"))
+        assertTrue(!gate("股市财报分析长视频", 9_999, PoolLanguage.ZH, "财经"))
+        assertTrue(gate("美食探店生活长视频", 10_000, PoolLanguage.ZH, "生活"))
+        assertTrue(!gate("AI chip deep dive", 49_999, PoolLanguage.EN, "科技"))
+        assertTrue(gate("AI chip deep dive", 50_000, PoolLanguage.EN, "科技"))
+        assertTrue(!gate("food travel documentary", 99_999, PoolLanguage.EN, "生活"))
+        assertTrue(!gate("股市财报分析长视频", 10_000, PoolLanguage.ZH, "财经", ageDays = 4))
+        assertTrue(gate("股市财报分析长视频", 20_000, PoolLanguage.ZH, "财经", ageDays = 4))
         val tech = HotItem(video("t", "c5", title = "AI 芯片科技深度解析"), HotSource.EXTERNAL_RECOMMENDATION, PoolLanguage.ZH, "科技·深度")
         assertEquals("科技", HotFeedFilter.relabel(tech).sourceLabel)
         val fin = HotItem(video("f", "c6", title = "股市财报投资分析"), HotSource.EXTERNAL_RECOMMENDATION, PoolLanguage.EN, "全球·财经")

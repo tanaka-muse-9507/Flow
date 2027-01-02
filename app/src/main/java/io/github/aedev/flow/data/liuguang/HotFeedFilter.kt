@@ -75,7 +75,7 @@ class HotFunnel {
  * 打分 = ln(1+播放增速/小时) + 新鲜加成，同输入同序（id 兜底排序）。
  */
 object HotFeedFilter {
-    const val WINDOW_DAYS: Long = 7 // step13:热门时效下限,1周前旧视频不进首屏
+    const val WINDOW_DAYS: Long = 5 // step13 定版:非新闻5天/新闻2天
     const val MIN_DURATION_SEC: Int = 4 * 60
     const val MAX_DURATION_SEC: Int = 90 * 60
     const val MUSIC_ENTERTAINMENT_MAX_RATIO: Double = 0.10
@@ -380,10 +380,10 @@ object HotFeedFilter {
                 Reject.NOISE -> funnel?.let { it.noise++ }
                 Reject.STALE -> funnel?.let { it.stale++ }
                 null -> {
-                    if (video.channelId in curatedChannelIds || video.channelId in seedChannelIds ||
-                        video.channelHandle?.lowercase() in seedHandles
-                    ) {
-                        funnel?.let { it.curatedChannel++ }
+                    // step13 视频去重:池内博主不整频道排除,仅已曝光视频(excludedIds)去重;
+                    // 低播放池内新视频由门槛挡在热门外,归首页/推荐。
+                    if (!passesHotGate(item, nowMs)) {
+                        funnel?.let { it.noise++ }
                         continue
                     }
                     val language = item.language ?: externalLanguage(video)
@@ -624,6 +624,30 @@ object HotFeedFilter {
             if (age < -DAY_MS || age > windowDays * DAY_MS) return Reject.STALE
         }
         return null
+    }
+
+    /**
+     * step13 热门门槛定版(Tanaka 拍板):中文全部 F=1万;英文财经/科技/人文5万、
+     * 生活/综合10万、新闻15万;1万绝对红线;窗口非新闻5天/新闻2天;
+     * 所需=F×max(1,√(年龄小时/24));播放/时间缺失不进。R 相对热度无频道基线数据不淘汰。
+     */
+    fun passesHotGate(item: HotItem, nowMs: Long): Boolean {
+        val video = item.video
+        if (video.viewCount < 10_000 || video.timestamp <= 0) return false
+        val category = canonicalCategory(item)
+        val ageMs = nowMs - video.timestamp
+        val windowDays = if (category == HotCategory.NEWS) 2L else WINDOW_DAYS
+        if (ageMs < -DAY_MS || ageMs > windowDays * DAY_MS) return false
+        val language = item.language ?: externalLanguage(video) ?: PoolLanguage.EN
+        val base = when {
+            language == PoolLanguage.ZH -> 10_000.0
+            category == HotCategory.NEWS -> 150_000.0
+            category == HotCategory.LIFE || category == HotCategory.OTHER -> 100_000.0
+            else -> 50_000.0
+        }
+        val ageHours = (ageMs.coerceAtLeast(0) / 3_600_000.0)
+        val required = base * maxOf(1.0, kotlin.math.sqrt(ageHours / 24.0))
+        return video.viewCount >= required
     }
 
     /** 热度分：播放增速（次/小时）对数 + 新鲜加成；timestamp 缺失按 7 天龄降权。 */

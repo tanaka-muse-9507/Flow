@@ -251,7 +251,7 @@ class RegionalHotViewModel
             val excluded = excludedIds()
             displayed.clear()
             // 缓存旧序（step10 新闻占满）载入即重排均衡，不直出。
-            displayed.addAll(HotFeedFilter.rebalanceFirstScreen(items.filter { it.video.id !in excluded }))
+            displayed.addAll(HotFeedFilter.rebalanceFirstScreen(items.filter { it.video.id !in excluded && HotFeedFilter.passesHotGate(it, System.currentTimeMillis()) })) // step13 上线清洗旧缓存
             fromCache = displayed.isNotEmpty()
         }
 
