@@ -3,8 +3,9 @@ package io.github.aedev.flow.data.liuguang
 import io.github.aedev.flow.data.model.Video
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.ln
 
-/** 热门条目来源：精选（预制池/订阅）为主，外部 YouTube 推荐只作强过滤补位。 */
+/** 热门条目来源：外部全球供给为主，精选（预制池/订阅）只在外部不足时一次补位。 */
 enum class HotSource { CURATED_SEED, CURATED_SUBSCRIPTION, EXTERNAL_RECOMMENDATION }
 
 data class HotItem(
@@ -12,27 +13,235 @@ data class HotItem(
     val source: HotSource,
     /** 外部条目按标题/频道名判定的语言；精选条目为 null（语言由池子决定）。 */
     val language: PoolLanguage? = null,
+    /** 来源标注，如「港澳台·新闻」「US·科技」；不含标题/频道名。 */
+    val sourceLabel: String = "",
 )
 
+/** 一批选择的软参数；硬过滤（Shorts/直播/垃圾词/时长）不在此放宽。 */
+data class HotSelectOptions(
+    val windowDays: Long = HotFeedFilter.WINDOW_DAYS,
+    /** 单语言软上限占比；一侧不足时由调用方升到 0.70 并计数。 */
+    val languageCapRatio: Double = 0.60,
+    /** 同频道每批上限；累计每 40 条 ≤3 由 [HotFeedFilter.CUMULATIVE_CHANNEL_CAP] 另卡。 */
+    val perChannelBatchCap: Int = 2,
+    /** timestamp 缺失条目占比上限（降权限量，不伪造时间）。 */
+    val missingTimestampCapRatio: Double = 0.10,
+    val musicEntertainmentCapRatio: Double = HotFeedFilter.MUSIC_ENTERTAINMENT_MAX_RATIO,
+)
+
+/** 漏斗计数（脱敏：只记结构/计数，不记标题、频道名、词表原文）。 */
+class HotFunnel {
+    var raw: Int = 0
+    var deduped: Int = 0
+    var excludedSeen: Int = 0
+    var shortsLive: Int = 0
+    var duration: Int = 0
+    var noise: Int = 0
+    var stale: Int = 0
+    var missingTimestamp: Int = 0
+    var languageUnknown: Int = 0
+    var curatedChannel: Int = 0
+    var eligible: Int = 0
+    var picked: Int = 0
+    var pickedZh: Int = 0
+    var pickedEn: Int = 0
+
+    fun snapshot(): HotFunnel =
+        HotFunnel().also {
+            it.raw = raw; it.deduped = deduped; it.excludedSeen = excludedSeen
+            it.shortsLive = shortsLive; it.duration = duration; it.noise = noise
+            it.stale = stale; it.missingTimestamp = missingTimestamp
+            it.languageUnknown = languageUnknown; it.curatedChannel = curatedChannel
+            it.eligible = eligible; it.picked = picked; it.pickedZh = pickedZh; it.pickedEn = pickedEn
+        }
+}
+
 /**
- * 热门强过滤（step5 过渡形态，阈值见 astra-review17 第四节）：
- * 精选排行（预制池+订阅）占主体，外部推荐占比 ≤30%，且外部进热门前过：
- * Shorts/直播/首映待播剔除、时长 4–90 分钟、发布时间 ≤14 天、语言可判定且中英各 ≥40%、
- * 与精选频道去重、同作者每 30 条 ≤1、音乐/纯娱乐 ≤10%（按 Video.category/isMusic）。
- * 精选侧：Shorts/直播/待播剔除、同作者前 20 ≤2；14 天内优先，稀疏时以更早精选补位
- * （宁可精选旧一点，也不放宽外部占比）。来源标注由 [HotItem.source] 承载，卡片 UI 不在此改。
- * 已看去重无数据入口（历史在 UI 层），不在此伪造。
+ * 热门统一过滤与批次选择（step9 管线）：时长口径统一 4–90 分钟，截断只在最后一步，
+ * 不再预截断候选。硬过滤永不降级：Shorts/直播/首映/预定直播、垃圾词、时长；
+ * 软项（新鲜窗、语言占比、同频道批上限）由调用方按阶梯放宽并计数。
+ * 打分 = ln(1+播放增速/小时) + 新鲜加成，同输入同序（id 兜底排序）。
  */
 object HotFeedFilter {
-    const val EXTERNAL_MAX_RATIO: Double = 0.30
     const val WINDOW_DAYS: Long = 14
-    const val MIN_EXTERNAL_DURATION_SEC: Int = 4 * 60
-    const val MAX_EXTERNAL_DURATION_SEC: Int = 90 * 60
+    const val MIN_DURATION_SEC: Int = 4 * 60
+    const val MAX_DURATION_SEC: Int = 90 * 60
     const val MUSIC_ENTERTAINMENT_MAX_RATIO: Double = 0.10
     const val DEFAULT_LIMIT: Int = 40
+    const val CUMULATIVE_CHANNEL_CAP: Int = 3
+    const val CUMULATIVE_WINDOW: Int = 40
+    const val CURATED_FILL_THRESHOLD: Int = 10
 
     private const val DAY_MS: Long = 24L * 60 * 60 * 1000
 
+    private val NOISE_WORDS =
+        listOf(
+            "#shorts", "reaction", "合集", "搬运", "直播回放", "直播录像", "完整版直播",
+            "标题党", "震惊", "速看", "一口气看完", "纯推广", "广告合作", "带货",
+            "compilation", "reupload", "livestream replay", "full stream",
+        )
+
+    /**
+     * 从外部候选池选一批新条目追加到 [displayed] 之后；已曝光顺序不在此重排。
+     * [excludedIds] = 已看 + 本会话首页已曝光 + 已展示，硬排除。
+     */
+    fun selectBatch(
+        candidates: List<HotItem>,
+        excludedIds: Set<String>,
+        displayed: List<HotItem>,
+        targetNew: Int,
+        nowMs: Long,
+        options: HotSelectOptions = HotSelectOptions(),
+        funnel: HotFunnel? = null,
+    ): List<HotItem> {
+        if (targetNew <= 0 || candidates.isEmpty()) return emptyList()
+        val curatedChannelIds = displayed.filter { it.source != HotSource.EXTERNAL_RECOMMENDATION }
+            .mapTo(HashSet()) { it.video.channelId }
+        val seedHandles = SeedPool.supplyReady.mapNotNullTo(HashSet()) { it.handle?.lowercase() }
+        val seedChannelIds = SeedPool.supplyReady.mapNotNullTo(HashSet()) { it.channelId }
+
+        funnel?.let { it.raw += candidates.size }
+        val seen = HashSet<String>()
+        val eligible = mutableListOf<HotItem>()
+        for (item in candidates) {
+            val video = item.video
+            if (!seen.add(video.id)) {
+                funnel?.let { it.deduped++ }
+                continue
+            }
+            if (video.id in excludedIds) {
+                funnel?.let { it.excludedSeen++ }
+                continue
+            }
+            when (rejectReason(video, nowMs, options.windowDays)) {
+                Reject.SHORTS_LIVE -> funnel?.let { it.shortsLive++ }
+                Reject.DURATION -> funnel?.let { it.duration++ }
+                Reject.NOISE -> funnel?.let { it.noise++ }
+                Reject.STALE -> funnel?.let { it.stale++ }
+                null -> {
+                    if (video.channelId in curatedChannelIds || video.channelId in seedChannelIds ||
+                        video.channelHandle?.lowercase() in seedHandles
+                    ) {
+                        funnel?.let { it.curatedChannel++ }
+                        continue
+                    }
+                    val language = item.language ?: externalLanguage(video)
+                    if (language == null) {
+                        funnel?.let { it.languageUnknown++ }
+                        continue
+                    }
+                    if (video.timestamp <= 0) funnel?.let { it.missingTimestamp++ }
+                    eligible.add(item.copy(language = language))
+                }
+            }
+        }
+        funnel?.let { it.eligible += eligible.size }
+        val sorted = eligible.sortedWith(
+            compareByDescending<HotItem> { hotScore(it.video, nowMs) }.thenBy { it.video.id },
+        )
+        return pickBatch(sorted, displayed, targetNew, options, funnel)
+    }
+
+    private fun pickBatch(
+        sorted: List<HotItem>,
+        displayed: List<HotItem>,
+        targetNew: Int,
+        options: HotSelectOptions,
+        funnel: HotFunnel?,
+    ): List<HotItem> {
+        val displayedChannel = displayed.groupingBy { it.video.channelId }.eachCount()
+        val displayedMusic = displayed.count { isMusicOrEntertainment(it.video) }
+        val musicCap = maxOf(
+            0,
+            floor((displayed.size + targetNew) * options.musicEntertainmentCapRatio).toInt() - displayedMusic,
+        )
+        val languageCap = ceil(targetNew * options.languageCapRatio).toInt().coerceAtLeast(1)
+        val missingTsCap = ceil(targetNew * options.missingTimestampCapRatio).toInt()
+        val picked = mutableListOf<HotItem>()
+        val batchChannel = mutableMapOf<String, Int>()
+        val batchLanguage = mutableMapOf<PoolLanguage, Int>()
+        var musicCount = 0
+        var missingTsCount = 0
+        val remaining = sorted.toMutableList()
+
+        fun acceptable(item: HotItem): Boolean {
+            val channel = item.video.channelId
+            if ((batchChannel[channel] ?: 0) >= options.perChannelBatchCap) return false
+            // 累计每 40 条同频道 ≤3：按加入后总条数折算额度。
+            val cumulativeAllowance =
+                CUMULATIVE_CHANNEL_CAP * ceil((displayed.size + picked.size + 1).toDouble() / CUMULATIVE_WINDOW).toInt()
+            if ((displayedChannel[channel] ?: 0) + (batchChannel[channel] ?: 0) >= cumulativeAllowance) return false
+            if ((batchLanguage[item.language] ?: 0) >= languageCap) return false
+            if (isMusicOrEntertainment(item.video) && musicCount >= musicCap) return false
+            if (item.video.timestamp <= 0 && missingTsCount >= missingTsCap) return false
+            return true
+        }
+
+        while (picked.size < targetNew && remaining.isNotEmpty()) {
+            val zh = batchLanguage[PoolLanguage.ZH] ?: 0
+            val en = batchLanguage[PoolLanguage.EN] ?: 0
+            val preferred = if (zh <= en) PoolLanguage.ZH else PoolLanguage.EN
+            val next = remaining.firstOrNull { it.language == preferred && acceptable(it) }
+                ?: remaining.firstOrNull { acceptable(it) }
+                ?: break
+            remaining.remove(next)
+            picked.add(next)
+            batchChannel[next.video.channelId] = (batchChannel[next.video.channelId] ?: 0) + 1
+            batchLanguage[next.language!!] = (batchLanguage[next.language] ?: 0) + 1
+            if (isMusicOrEntertainment(next.video)) musicCount++
+            if (next.video.timestamp <= 0) missingTsCount++
+        }
+        funnel?.let {
+            it.picked += picked.size
+            it.pickedZh += picked.count { item -> item.language == PoolLanguage.ZH }
+            it.pickedEn += picked.count { item -> item.language == PoolLanguage.EN }
+        }
+        return picked
+    }
+
+    /**
+     * 精选补位：只在外部不足阈值时由调用方一次定版调用，之后不撤补位。
+     * [excludedIds] 只应含已看等硬排除，不得含补位候选自身所在的首页已曝光集（否则恒补 0）。
+     * 先按同频道 ≤2 选一轮，不够补满 [cap] 再放宽频道上限补齐；硬过滤（Shorts/直播/垃圾词/
+     * 时长/56 天窗）两轮都不放宽。候选够时保证补满 cap（外部 <10 补到 20 靠此）。
+     */
+    fun curatedFill(
+        curated: List<HotItem>,
+        excludedIds: Set<String>,
+        displayed: List<HotItem>,
+        cap: Int,
+        nowMs: Long,
+    ): List<HotItem> {
+        if (cap <= 0) return emptyList()
+        val displayedIds = displayed.mapTo(HashSet()) { it.video.id }
+        val perChannel = displayed.groupingBy { it.video.channelId }.eachCount().toMutableMap()
+        val playable = curated.distinctBy { it.video.id }.filter {
+            it.video.id !in excludedIds && it.video.id !in displayedIds &&
+                rejectReason(it.video, nowMs, WINDOW_DAYS * 4) == null
+        }.sortedWith(compareByDescending<HotItem> { hotScore(it.video, nowMs) }.thenBy { it.video.id })
+        val picked = mutableListOf<HotItem>()
+        for (item in playable) {
+            if (picked.size >= cap) break
+            val count = perChannel[item.video.channelId] ?: 0
+            if (count >= 2) continue
+            picked.add(item)
+            perChannel[item.video.channelId] = count + 1
+        }
+        if (picked.size < cap) {
+            val pickedIds = picked.mapTo(HashSet()) { it.video.id }
+            for (item in playable) {
+                if (picked.size >= cap) break
+                if (item.video.id in pickedIds) continue
+                picked.add(item)
+            }
+        }
+        return picked
+    }
+
+    /**
+     * 兼容旧入口：外部优先出满 [limit]，外部 <10 才精选补位。
+     * 新管线走 [selectBatch] 分批追加，不再整表重算。
+     */
     fun select(
         videos: List<Video>,
         sourceOf: (Video) -> HotSource,
@@ -40,8 +249,6 @@ object HotFeedFilter {
         limit: Int = DEFAULT_LIMIT,
     ): List<HotItem> {
         if (limit <= 0 || videos.isEmpty()) return emptyList()
-
-        // 同一视频多来源只留最高优先级：预制 > 订阅 > 外部。
         val deduped = LinkedHashMap<String, HotItem>()
         for (video in videos) {
             val item = HotItem(video, sourceOf(video))
@@ -51,121 +258,57 @@ object HotFeedFilter {
             }
         }
         val all = deduped.values.toList()
-        val curatedAll = all.filter { it.source != HotSource.EXTERNAL_RECOMMENDATION }
-        val curatedChannelIds = curatedAll.mapTo(HashSet()) { it.video.channelId }
-        val seedHandles = SeedPool.supplyReady.mapNotNullTo(HashSet()) { it.handle?.lowercase() }
-        val seedChannelIds = SeedPool.supplyReady.mapNotNullTo(HashSet()) { it.channelId }
-
-        val externalEligible =
-            all.filter { it.source == HotSource.EXTERNAL_RECOMMENDATION }
-                .mapNotNull { item ->
-                    val language = externalLanguage(item.video) ?: return@mapNotNull null
-                    item.copy(language = language).takeIf {
-                        isExternalEligible(it.video, nowMs) &&
-                            it.video.channelId !in curatedChannelIds &&
-                            it.video.channelId !in seedChannelIds &&
-                            it.video.channelHandle?.lowercase() !in seedHandles
-                    }
-                }
-
-        // 全球热门与首页去重:热门只出外部全球供给,预制/订阅(首页同源)不进热门;
-        // 外部不足10条才以精选补位防空白。
-        val external = pickExternal(externalEligible.sortedByDescending { hotScore(it.video, nowMs) }, limit, limit)
-        if (external.size >= 10) return external
-        val curated = pickCurated(curatedAll, limit - external.size, nowMs)
+        val external = selectBatch(
+            candidates = all.filter { it.source == HotSource.EXTERNAL_RECOMMENDATION },
+            excludedIds = emptySet(),
+            displayed = emptyList(),
+            targetNew = limit,
+            nowMs = nowMs,
+        )
+        if (external.size >= CURATED_FILL_THRESHOLD) return external
+        val curated = curatedFill(
+            curated = all.filter { it.source != HotSource.EXTERNAL_RECOMMENDATION },
+            excludedIds = emptySet(),
+            displayed = external,
+            cap = limit - external.size,
+            nowMs = nowMs,
+        )
         return external + curated
     }
 
-    private fun isPlayableLongForm(video: Video): Boolean =
-        !video.isShort && !video.isLive && !video.isUpcoming && !video.isScheduledLive
+    enum class Reject { SHORTS_LIVE, DURATION, NOISE, STALE }
 
-    private fun ageMs(video: Video, nowMs: Long): Long? =
-        video.timestamp.takeIf { it > 0 }?.let { nowMs - it }
-
-    private fun pickCurated(
-        curated: List<HotItem>,
-        cap: Int,
-        nowMs: Long,
-    ): List<HotItem> {
-        val playable = curated.filter { isPlayableLongForm(it.video) }
-        val fresh =
-            playable.filter { item ->
-                val age = ageMs(item.video, nowMs)
-                age == null || age <= WINDOW_DAYS * DAY_MS
-            }
-        val older = playable.filterNot { it in fresh }.sortedByDescending { hotScore(it.video, nowMs) }
-        val picked = mutableListOf<HotItem>()
-        val perChannel = mutableMapOf<String, Int>()
-        // 14 天内优先；不够再以更早精选补位（仍守同作者前 20 ≤2）。
-        // 热门按热度排行(播放增速),与首页时间序关注流拉开;首页同序是两页一样的根因。
-        for (item in fresh.sortedByDescending { hotScore(it.video, nowMs) } + older) {
-            if (picked.size >= cap) break
-            val count = perChannel[item.video.channelId] ?: 0
-            val channelCap = if (picked.size < 20) 2 else 4
-            if (count >= channelCap) continue
-            picked.add(item)
-            perChannel[item.video.channelId] = count + 1
-        }
-        return picked
-    }
-
-    /** 热度分:播放量对数 + 新鲜加成,同供给下热门顺序与首页时间序不同。 */
-    private fun hotScore(video: Video, nowMs: Long): Double {
-        val ageDays = ((ageMs(video, nowMs) ?: (7 * DAY_MS)).coerceAtLeast(0) / DAY_MS.toDouble())
-        val views = kotlin.math.ln(1.0 + video.viewCount.coerceAtLeast(0).toDouble())
-        return views * 2.0 - ageDays * 0.35
-    }
-
-    private fun isExternalEligible(
+    /** 硬过滤判定；null = 通过。timestamp 缺失不直接剔除，靠批次限量+降权。 */
+    fun rejectReason(
         video: Video,
         nowMs: Long,
-    ): Boolean {
-        if (!isPlayableLongForm(video)) return false
-        // 时长未知（0）按未核处理：外部原料宁缺毋滥。
-        if (video.duration !in MIN_EXTERNAL_DURATION_SEC..MAX_EXTERNAL_DURATION_SEC) return false
-        val age = ageMs(video, nowMs) ?: return false
-        return age in -DAY_MS..WINDOW_DAYS * DAY_MS
+        windowDays: Long,
+    ): Reject? {
+        if (video.isShort || video.isLive || video.isUpcoming || video.isScheduledLive) return Reject.SHORTS_LIVE
+        if (video.duration !in MIN_DURATION_SEC..MAX_DURATION_SEC) return Reject.DURATION
+        val haystack = (video.title + " " + video.channelName + " " + video.tags.joinToString(" ")).lowercase()
+        if (NOISE_WORDS.any { haystack.contains(it) }) return Reject.NOISE
+        if (video.timestamp > 0) {
+            val age = nowMs - video.timestamp
+            if (age < -DAY_MS || age > windowDays * DAY_MS) return Reject.STALE
+        }
+        return null
     }
 
-    private fun pickExternal(
-        eligible: List<HotItem>,
-        slots: Int,
-        limit: Int,
-    ): List<HotItem> {
-        if (slots <= 0) return emptyList()
-        val perAuthorCap = maxOf(1, limit / 30)
-        val musicCap = floor(slots * MUSIC_ENTERTAINMENT_MAX_RATIO).toInt()
-        // 单语言上限 60%：另一语言无候选时也不让外部席位全被一种语言占满（中英各 ≥40%）。
-        val perLanguageCap = ceil(slots * 0.6).toInt()
-        val picked = mutableListOf<HotItem>()
-        val perAuthor = mutableMapOf<String, Int>()
-        val perLanguage = mutableMapOf<PoolLanguage, Int>()
-        var musicCount = 0
-        val remaining = eligible.toMutableList()
-
-        fun acceptable(item: HotItem): Boolean {
-            if ((perAuthor[item.video.channelId] ?: 0) >= perAuthorCap) return false
-            if ((perLanguage[item.language] ?: 0) >= perLanguageCap) return false
-            if (isMusicOrEntertainment(item.video) && musicCount >= musicCap) return false
-            return true
+    /** 热度分：播放增速（次/小时）对数 + 新鲜加成；timestamp 缺失按 7 天龄降权。 */
+    fun hotScore(
+        video: Video,
+        nowMs: Long,
+    ): Double {
+        val ageHours = if (video.timestamp > 0) {
+            ((nowMs - video.timestamp).coerceAtLeast(0) / 3_600_000.0).coerceAtLeast(1.0)
+        } else {
+            7.0 * 24.0
         }
-
-        while (picked.size < slots && remaining.isNotEmpty()) {
-            // 优先补当前较少的语言，使中英尽量均衡；该语言无可取时退到另一语言。
-            val zh = perLanguage[PoolLanguage.ZH] ?: 0
-            val en = perLanguage[PoolLanguage.EN] ?: 0
-            val preferred = if (zh <= en) PoolLanguage.ZH else PoolLanguage.EN
-            val next =
-                remaining.firstOrNull { it.language == preferred && acceptable(it) }
-                    ?: remaining.firstOrNull { acceptable(it) }
-                    ?: break
-            remaining.remove(next)
-            picked.add(next)
-            perAuthor[next.video.channelId] = (perAuthor[next.video.channelId] ?: 0) + 1
-            perLanguage[next.language!!] = (perLanguage[next.language] ?: 0) + 1
-            if (isMusicOrEntertainment(next.video)) musicCount++
-        }
-        return picked
+        val viewsPerHour = video.viewCount.coerceAtLeast(0).toDouble() / ageHours
+        val ageDays = ageHours / 24.0
+        val freshness = 1.5 * kotlin.math.exp(-ageDays / 3.0)
+        return ln(1.0 + viewsPerHour) + freshness
     }
 
     private fun isMusicOrEntertainment(video: Video): Boolean =
@@ -173,7 +316,7 @@ object HotFeedFilter {
             video.category?.equals("Music", ignoreCase = true) == true ||
             video.category?.equals("Entertainment", ignoreCase = true) == true
 
-    /** 外部条目语言判定：标题+频道名 CJK 占优判中文、拉丁字母占优判英文，其余（语言不明）返回 null 剔除。 */
+    /** 外部条目语言判定：标题+频道名 CJK 占优判中文、拉丁字母占优判英文，其余（语言不明）返回 null。 */
     internal fun externalLanguage(video: Video): PoolLanguage? {
         val text = video.title + " " + video.channelName
         var cjk = 0
@@ -192,27 +335,5 @@ object HotFeedFilter {
             latin >= 3 && latin > cjk * 2 -> PoolLanguage.EN
             else -> null
         }
-    }
-
-    /** 外部条目均匀插进精选序列，不整段堆在尾部；精选相对顺序不变。 */
-    private fun interleave(
-        curated: List<HotItem>,
-        external: List<HotItem>,
-    ): List<HotItem> {
-        if (external.isEmpty()) return curated
-        if (curated.isEmpty()) return external
-        val out = mutableListOf<HotItem>()
-        var extIndex = 0
-        val step = curated.size.toDouble() / external.size
-        var nextInsertAt = step
-        curated.forEachIndexed { index, item ->
-            out.add(item)
-            while (extIndex < external.size && index + 1 >= nextInsertAt) {
-                out.add(external[extIndex++])
-                nextInsertAt += step
-            }
-        }
-        while (extIndex < external.size) out.add(external[extIndex++])
-        return out
     }
 }

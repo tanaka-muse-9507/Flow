@@ -64,6 +64,11 @@ class DownloadUtil
 
         private val songUrlCache = java.util.concurrent.ConcurrentHashMap<String, ResolvedSong>()
 
+        // Itags that already failed for a song this session; the next resolve picks a备用 format
+        // instead of handing the player the same wall again. Cleared when the song plays.
+        private val failedItags = java.util.concurrent.ConcurrentHashMap<String, MutableSet<Int>>()
+        private val streamFailureCounts = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
         // A downloaded or cached song plays without a resolve, so its gain comes from where the song was saved.
         private val savedGains = java.util.concurrent.ConcurrentHashMap<String, Float>()
 
@@ -190,15 +195,19 @@ class DownloadUtil
                 songUrlCache.remove(mediaId)
             }
 
+            val excluded = failedItags[mediaId]?.toSet().orEmpty()
             var playbackData =
                 runBlocking(Dispatchers.IO) {
-                    MusicPlayerUtils.playerResponseForPlayback(mediaId)
+                    MusicPlayerUtils.playerResponseForPlayback(mediaId, excludedItags = excluded)
                 }.getOrThrow()
 
-            val cachedFileId = cachedSong(mediaId)?.fileId
+            val cachedFileId =
+                cachedSong(mediaId)?.fileId?.takeIf { fileId ->
+                    fileId.substringBefore('.').toIntOrNull() !in excluded
+                }
             var continued = streamToContinue(cachedFileId, playbackData.format, playbackData.audioFormats)
             if (continued == null && isAccountFile(cachedFileId)) {
-                runBlocking(Dispatchers.IO) { MusicPlayerUtils.accountPlayback(mediaId) }?.let { account ->
+                runBlocking(Dispatchers.IO) { MusicPlayerUtils.accountPlayback(mediaId, excluded) }?.let { account ->
                     playbackData = account
                     continued = streamToContinue(cachedFileId, account.format, account.audioFormats)
                 }
@@ -244,11 +253,12 @@ class DownloadUtil
         suspend fun songStream(videoId: String): SongStream? =
             withContext(Dispatchers.IO) {
                 downloadedSongUri(videoId)?.let { file -> readSongFile(context, file)?.let { return@withContext it } }
-                val playback = MusicPlayerUtils.playerResponseForPlayback(videoId).getOrNull()
+                val playback = MusicPlayerUtils.playerResponseForPlayback(videoId, excludedItags = failedItags[videoId]?.toSet().orEmpty()).getOrNull()
                 val cachedFileId = runCatching { cachedSong(videoId)?.fileId }.getOrNull()
                 val stream = songStream(cachedFileId, playback?.format, playback?.audioFormats.orEmpty())
                 if (stream?.mimeType != null || !isAccountFile(cachedFileId)) return@withContext stream
-                MusicPlayerUtils.accountPlayback(videoId)?.let { songStream(cachedFileId, it.format, it.audioFormats) } ?: stream
+                MusicPlayerUtils.accountPlayback(videoId, failedItags[videoId]?.toSet().orEmpty())
+                    ?.let { songStream(cachedFileId, it.format, it.audioFormats) } ?: stream
             }
 
         private fun cachedSong(mediaId: String): CachedSongRecord? =
@@ -275,6 +285,7 @@ class DownloadUtil
         ) {
             val kind = ClientGateTracker.reportDenied(url)
             if (kind == StreamDenialKind.TOKEN_REJECTED) WebPoTokenSession.reportTokenRejected()
+            noteStreamFailure(mediaId)
             songUrlCache.remove(mediaId)
             MusicPlayerUtils.forceRefreshForVideo(mediaId)
             Log.w(TAG, "[Player] $mediaId refused (${StreamDenialClassifier.clientOf(url)}, $kind), resolving a fresh url")
@@ -332,6 +343,37 @@ class DownloadUtil
                     }
                 }
             return withoutRange.trimEnd('?', '&')
+        }
+
+        /**
+         * Remembers which itag just failed for [mediaId], so a later resolve picks a备用 format.
+         * A first HTTP refusal only counts: an expired URL deserves one fresh URL on the same
+         * itag. Decoder/container failures, and any second failure, exclude the itag at once.
+         */
+        fun noteStreamFailure(
+            mediaId: String,
+            immediate: Boolean = false,
+        ) {
+            val itag =
+                songUrlCache[mediaId]?.record?.fileId?.substringBefore('.')?.toIntOrNull()
+                    ?: MusicPlayerUtils.cachedPlayback(mediaId)?.format?.itag
+                    ?: return
+            val count = streamFailureCounts.merge(mediaId, 1, Int::plus) ?: 1
+            if (!immediate && count < 2) {
+                Log.w(TAG, "[Player] $mediaId itag=$itag failure #$count, fresh URL first")
+                return
+            }
+            val failed = failedItags.computeIfAbsent(mediaId) { java.util.concurrent.ConcurrentHashMap.newKeySet() }
+            if (failed.add(itag)) {
+                Log.w(TAG, "[Player] $mediaId itag=$itag failed, next resolve excludes it (excluded=$failed)")
+                PlayerDiagnostics.logWarning(TAG, "music $mediaId itag=$itag failed, falling back")
+            }
+        }
+
+        /** The song plays again; its formats are all back on the table. */
+        fun clearFormatFailures(mediaId: String) {
+            failedItags.remove(mediaId)
+            streamFailureCounts.remove(mediaId)
         }
 
         /**

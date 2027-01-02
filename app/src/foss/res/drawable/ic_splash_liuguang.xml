@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 流光定版原图高清位图(渐变折痕高光),构建时由 assets/liuguang/*.b64 解码生成,勿改回平色矢量。
-     inset 收小:全幅位图直接作系统启动图标会被放大成巨图标,收至约 96-115dp 与覆盖层衔接。 -->
+<!-- 流光启动图:透明底抠图(只剩流光带本体,无方框轮廓/贴片),与 #1D1B19 深底无缝;
+     构建时由 assets/liuguang/icon-splash-dark.b64 解码生成,勿改回带底方图/平色矢量。
+     inset 25%:无图标背景色时系统盒约 288dp,画布呈现 144dp、流光带(占画布61%)约 88dp,
+     与 slogan 覆盖层 144dp 画布同尺寸衔接,不跳位。桌面图标不变。 -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/ic_splash_liuguang_hd"
-    android:inset="30%" />
+    android:inset="25%" />

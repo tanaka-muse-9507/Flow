@@ -38,6 +38,9 @@ import io.github.aedev.flow.ui.components.shared.card.MediaVideoCard
 import io.github.aedev.flow.ui.components.shared.card.VideoCardLayout
 import io.github.aedev.flow.ui.components.shared.card.VideoCardSkeleton
 import io.github.aedev.flow.ui.components.shared.card.inset
+import io.github.aedev.flow.ui.components.videoplayer.info.DetailGlassCard
+import io.github.aedev.flow.ui.components.videoplayer.info.DetailGlassTier
+import io.github.aedev.flow.ui.components.videoplayer.info.DetailGlassOuterPadding
 import io.github.aedev.flow.ui.screens.player.state.PlayerScreenState
 import io.github.aedev.flow.ui.screens.player.state.RelatedAppend
 import io.github.aedev.flow.ui.screens.player.state.VideoPlayerUiState
@@ -55,11 +58,12 @@ internal fun LazyListScope.relatedVideosContent(
     upNextVideoId: String? = null,
     collections: List<RelatedCollection> = emptyList(),
     onPlaylistClick: (String) -> Unit = {},
+    glassCards: Boolean = false,
 ) {
     relatedLaneSegments(relatedVideos.size, collections).forEach { segment ->
         when (segment) {
             is RelatedLaneSegment.Videos -> {
-                relatedVideoItems(relatedVideos, segment, onVideoClick, cardStyle, firstCardModifier, upNextVideoId)
+                relatedVideoItems(relatedVideos, segment, onVideoClick, cardStyle, firstCardModifier, upNextVideoId, glassCards)
             }
 
             is RelatedLaneSegment.Collection -> {
@@ -80,6 +84,7 @@ private fun LazyListScope.relatedVideoItems(
     cardStyle: PlayerRelatedCardStyle,
     firstCardModifier: Modifier,
     upNextVideoId: String?,
+    glassCards: Boolean = false,
 ) {
     items(
         count = segment.count,
@@ -98,22 +103,45 @@ private fun LazyListScope.relatedVideoItems(
         val cardModifier = if (index == 0) firstCardModifier else Modifier
         UpNextLabelled(labelled = index == 0 && relatedVideo.id == upNextVideoId) {
             KeyboardCardFocus {
-                when (cardStyle) {
-                    PlayerRelatedCardStyle.COMPACT -> {
+                if (glassCards) {
+                    DetailGlassCard(
+                        tier = DetailGlassTier.Related,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = DetailGlassOuterPadding, vertical = GlassCardVerticalPadding),
+                    ) {
                         MediaVideoCard(
                             video = relatedVideo,
-                            layout = VideoCardLayout.Row,
+                            layout =
+                                if (cardStyle == PlayerRelatedCardStyle.COMPACT) {
+                                    VideoCardLayout.Row
+                                } else {
+                                    VideoCardLayout.Stacked
+                                },
                             onClick = { onVideoClick(relatedVideo) },
-                            modifier = cardModifier,
+                            useInternalPadding = false,
+                            modifier = cardModifier.padding(GlassCardInnerPadding),
                         )
                     }
+                } else {
+                    when (cardStyle) {
+                        PlayerRelatedCardStyle.COMPACT -> {
+                            MediaVideoCard(
+                                video = relatedVideo,
+                                layout = VideoCardLayout.Row,
+                                onClick = { onVideoClick(relatedVideo) },
+                                modifier = cardModifier,
+                            )
+                        }
 
-                    PlayerRelatedCardStyle.FULL_WIDTH -> {
-                        MediaVideoCard(
-                            video = relatedVideo,
-                            onClick = { onVideoClick(relatedVideo) },
-                            modifier = cardModifier,
-                        )
+                        PlayerRelatedCardStyle.FULL_WIDTH -> {
+                            MediaVideoCard(
+                                video = relatedVideo,
+                                onClick = { onVideoClick(relatedVideo) },
+                                modifier = cardModifier,
+                            )
+                        }
                     }
                 }
             }
@@ -362,7 +390,31 @@ internal fun LazyListScope.relatedVideosSkeleton(
     }
 }
 
+/** Section head above the portrait up-next glass cards; the autoplay pick keeps its own label. */
+internal fun LazyListScope.relatedGlassHeader() {
+    item(key = RELATED_GLASS_HEADER_KEY, contentType = RELATED_GLASS_HEADER_KEY) {
+        Text(
+            text = stringResource(R.string.up_next),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier =
+                Modifier.padding(
+                    start = DetailGlassOuterPadding + GlassHeaderInset,
+                    end = DetailGlassOuterPadding,
+                    top = GlassHeaderTopPadding,
+                    bottom = GlassHeaderBottomPadding,
+                ),
+        )
+    }
+}
+
 private val GridRowVerticalPadding = 6.dp
+private val GlassCardVerticalPadding = 3.dp
+private val GlassCardInnerPadding = 10.dp
+private val GlassHeaderInset = 12.dp
+private val GlassHeaderTopPadding = 20.dp
+private val GlassHeaderBottomPadding = 8.dp
+private const val RELATED_GLASS_HEADER_KEY = "related_glass_header"
 private val UpNextLabelHorizontalPadding = 16.dp
 private val UpNextLabelVerticalPadding = 8.dp
 private val SkeletonCardSpacing = 12.dp

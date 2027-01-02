@@ -117,7 +117,9 @@ import io.github.aedev.flow.player.stream.model.StreamType
 import io.github.aedev.flow.player.stream.model.VideoStream
 import io.github.aedev.flow.player.subtitle.SubtitleAutoPolicy
 import io.github.aedev.flow.player.subtitle.SubtitleDelay
+import io.github.aedev.flow.player.subtitle.SubtitleDiagnostics
 import io.github.aedev.flow.player.subtitle.SubtitleTracks
+import io.github.aedev.flow.player.subtitle.SubtitleTranslate
 import io.github.aedev.flow.player.surface.SurfaceManager
 import io.github.aedev.flow.player.surface.VideoSurfacePolicy
 import io.github.aedev.flow.player.tracker.PlaybackTracker
@@ -810,6 +812,26 @@ class EnhancedPlayerManager private constructor() {
                         loader.releaseSabr()
                         player?.stop()
                         player?.clearMediaItems()
+                    }
+                }
+                loader.onSubtitleTranslated = { binding ->
+                    scope.launch {
+                        // 防串字幕:videoId+轨身份全对才刷新,旧视频译文只进缓存。
+                        val matches =
+                            binding.videoId != null &&
+                                binding.videoId == currentVideoId &&
+                                subtitleTracks.isSelected(binding)
+                        if (matches) {
+                            Log.d(TAG, "Subtitle translation ready, refreshing track lang=${binding.languageTag}")
+                            trackSelector?.let { subtitleTracks.refresh(it) }
+                        } else {
+                            SubtitleDiagnostics.refreshRejected.incrementAndGet()
+                            Log.d(
+                                TAG,
+                                "Subtitle translation ready for another video/track, cache only " +
+                                    "lang=${binding.languageTag} ${SubtitleDiagnostics.snapshot()}",
+                            )
+                        }
                     }
                 }
                 loader.onSubtitleLoadFailed = { index, label, status ->
@@ -1617,6 +1639,7 @@ class EnhancedPlayerManager private constructor() {
         currentDashManifestUrl = null
         currentHlsUrl = null
         subtitleTracks.load(videoId, emptyList(), acceptsEmbedded = false)
+        SubtitleTranslate.cancelTranslationsExcept(videoId)
         resetSubtitleDelayFor(videoId)
         applySubtitleTrackSelection()
         pendingLiveDisplaySeekPositionMs = null
@@ -2827,11 +2850,20 @@ class EnhancedPlayerManager private constructor() {
         availableAudioStreams = StreamProcessor.processAudioStreams(data.audioStreams, resolvedAudioQuality())
         castAudioStreams = data.audioStreams
         subtitleTracks.load(data.enrichedVideo.id, StreamProcessor.processCaptions(data.subtitles), acceptsEmbedded = false)
+        SubtitleTranslate.cancelTranslationsExcept(data.enrichedVideo.id)
         resetSubtitleDelayFor(data.enrichedVideo.id)
         val ladder = AdaptiveLadder.forPreload(data.videoStream, autoLadderStreams(availableVideoStreams), data.preferredCodec)
         currentVideoStream = data.videoStream ?: ladder.lastOrNull() ?: availableVideoStreams.firstOrNull()
         currentAudioStream = data.audioStream
         applySubtitleTrackSelection()
+        // The preloaded source may already serve the original while its translation landed
+        // during preload; refresh now that this video is current instead of staying English.
+        SubtitleTranslate.completedTranslationFor(data.enrichedVideo.id)
+            ?.takeIf { subtitleTracks.isSelected(it) }
+            ?.let {
+                Log.d(TAG, "Preloaded subtitle translation ready, refreshing track lang=${it.languageTag}")
+                trackSelector?.let { selector -> subtitleTracks.refresh(selector) }
+            }
 
         qualityManager?.resetForNewVideo()
         qualityManager?.setAvailableStreams(availableVideoStreams)

@@ -689,6 +689,7 @@
     <string name="nav_home">Home</string>
     <string name="nav_shorts">Videos</string>
     <string name="nav_hot">Hot</string>
+    <string name="hot_empty">热门暂时没有内容，下拉重试</string>
     <string name="nav_music">Music</string>
     <string name="nav_subs">Recommended</string>
     <string name="nav_library">Library</string>
@@ -6373,4 +6374,10 @@
     <string name="settings_ai_translate_api_key">API key</string>
     <string name="settings_ai_translate_key_saved">A key is saved. Leave blank and save to clear it, or type a new one to replace it</string>
     <string name="settings_ai_translate_key_help">Stored encrypted on this device; never shown again</string>
+    <string name="history_continue_recent">Continue · Most recent</string>
+    <string name="history_remaining_template">%1$s left</string>
+    <string name="history_play_count_template">Played %1$d times</string>
+    <string name="history_now_playing">Now playing</string>
+    <string name="home_empty_title">Nothing here yet</string>
+    <string name="home_empty_body">Your feed came back empty. Try again in a moment.</string>
 </resources>

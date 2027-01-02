@@ -5,6 +5,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
@@ -96,6 +98,7 @@ internal fun VideoInfoSection(
     isDeviceFile: Boolean = false,
     actions: List<WatchAction> = WatchActionOrder.DEFAULT,
     iconOnlyActions: Boolean = false,
+    glass: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     var showCollaborators by remember { mutableStateOf(false) }
@@ -122,10 +125,25 @@ internal fun VideoInfoSection(
         }
     }
 
+    val glassColors = MaterialTheme.colorScheme
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
+                .then(
+                    if (glass) {
+                        Modifier
+                            .padding(horizontal = DetailGlassOuterPadding, vertical = 8.dp)
+                            .clip(DetailGlassShape)
+                            .background(detailGlassContainerColor(glassColors, DetailGlassTier.Info))
+                            .border(
+                                detailGlassBorder(glassColors, DetailGlassTier.Info),
+                                DetailGlassShape,
+                            )
+                    } else {
+                        Modifier
+                    },
+                )
                 .padding(vertical = InfoPadding),
     ) {
         // ============ TITLE SECTION ============

@@ -119,8 +119,8 @@ internal fun HomeFeedGrid(
                         spec = plan.videoCard(index),
                         onClick = { onVideoClick(row.video) },
                         reason =
-                            // 精选是首页常态不标注; only non-seed sources earn the cover-corner label.
-                            when (uiState.origins[row.video.id]?.kind) {
+                            uiState.sourceLabels[row.video.id]?.takeIf { it.isNotBlank() }
+                                ?: when (uiState.origins[row.video.id]?.kind) {
                                 HomeCardOrigin.Kind.LIUGUANG_SEED -> null
                                 HomeCardOrigin.Kind.CHANNEL_MEMORY -> channelMemoryReason
                                 else -> recommendationReason

@@ -33,6 +33,7 @@ import io.github.aedev.flow.ui.screens.player.state.hasTranscriptTrack
 import io.github.aedev.flow.ui.screens.player.state.rememberPlayerCommentSaves
 import io.github.aedev.flow.ui.screens.player.state.rememberPlayerCommentsTimedFollow
 import io.github.aedev.flow.ui.screens.player.state.visibleComments
+import io.github.aedev.flow.ui.utils.LocalWindowIsLandscape
 
 @Composable
 internal fun PlayerBottomSheetsContainer(
@@ -105,6 +106,7 @@ internal fun PlayerBottomSheetsContainer(
             saves = commentSaves,
             videoId = video.id,
             positionMs = { screenState.currentPosition },
+            glass = !LocalWindowIsLandscape.current,
             onWriting = { screenState.writingComment = it },
         )
     }

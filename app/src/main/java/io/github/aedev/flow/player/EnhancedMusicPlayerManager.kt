@@ -446,6 +446,9 @@ object EnhancedMusicPlayerManager {
                 override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                     Log.e("EnhancedMusicPlayer", "Player error: ${error.errorCodeName} (${error.errorCode})", error)
                     retryCount = 0
+                    // 错误态出口:服务侧负责重取/跳过,这里先停转圈,恢复时状态监听会重新置位。
+                    _playerState.value =
+                        _playerState.value.copy(isBuffering = false, isPreparing = false, isPlaying = false)
                 }
             },
         )
@@ -733,7 +736,13 @@ object EnhancedMusicPlayerManager {
         // would read as the same session. Start radio re-marks it from its pending seed.
         _radioStationActive.value = false
 
-        _playerState.value = _playerState.value.copy(isPreparing = false)
+        _playerState.value =
+            _playerState.value.copy(
+                isPreparing = false,
+                position = startPositionMs,
+                // 队列元数据有时长就先显示,不要等取流成功才从 0:00 跳出来;歌词同步也靠它。
+                duration = if (track.duration > 0) track.duration * 1000L else _playerState.value.duration,
+            )
 
         val activeQueue = if (queue.isNotEmpty()) queue else listOf(track)
         _queue.value = activeQueue

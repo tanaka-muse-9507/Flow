@@ -27,6 +27,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -43,18 +47,9 @@ import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.HomeFeedColumns
 import io.github.aedev.flow.data.local.HomeViewMode
 import io.github.aedev.flow.data.local.PlayerPreferences
-import io.github.aedev.flow.data.liuguang.HotFeedFilter
-import io.github.aedev.flow.data.liuguang.HotSource
-import io.github.aedev.flow.data.repository.YouTubeRepository
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
-import javax.inject.Inject
+import io.github.aedev.flow.data.liuguang.LiuguangSupplyGate
+import coil3.SingletonImageLoader
+import coil3.request.ImageRequest
 import io.github.aedev.flow.data.local.VideoHistoryEntry
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.data.shorts.queue.ShortsQueueSource
@@ -75,6 +70,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 private const val MILLIS_PER_SECOND = 1000L
+private const val HOME_READY_TARGET = 12
+private const val HOT_LOAD_MORE_TRIGGER_REMAINING = 8
 
 /** 流光供给分流:首页=预选博主(种子+订阅),热门=YouTube 推荐/热榜。 */
 enum class LiuguangFeedMode { HOME, HOT }
@@ -98,42 +95,109 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
-    val regionalViewModel: RegionalHotViewModel = hiltViewModel()
-    val regionalVideos by regionalViewModel.videos.collectAsStateWithLifecycle()
+    // 热门供给 activity 级共享:slogan 期间首页组合即预加载,切热门不重发、不现算。
+    val activity = context as? ComponentActivity
+    val regionalViewModel: RegionalHotViewModel =
+        if (activity != null) hiltViewModel(activity) else hiltViewModel()
+    val hotState by regionalViewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(regionalViewModel) { regionalViewModel.ensureStarted() }
     val rawUiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val uiState =
-        remember(rawUiState, feedMode, regionalVideos) {
-            val kept =
-                if (feedMode == LiuguangFeedMode.HOME) {
-                    rawUiState.videos.filter { video ->
-                        if (video.isShort) {
-                            false
-                        } else {
-                            val kind = rawUiState.origins[video.id]?.kind
-                            kind == HomeCardOrigin.Kind.LIUGUANG_SEED ||
-                                kind == HomeCardOrigin.Kind.SUBSCRIPTION
-                        }
-                    }
+    val gridStates = rememberHomeGridStates()
+    val hotEmptyText = stringResource(R.string.hot_empty)
+
+    // 首页身份锁死预选博主:只出种子/订阅,过滤为空出骨架,外部推荐永不先占首屏。
+    val homeKept =
+        remember(rawUiState) {
+            rawUiState.videos.filter { video ->
+                if (video.isShort) {
+                    false
                 } else {
-                    // 全球/区域热门:港澳台/美国/英国新闻媒体等关键词供给+外部推荐,
-                    // 与首页(预制/订阅)去重,HotFeedFilter 只出外部。
-                    HotFeedFilter.select(
-                        videos = rawUiState.videos + regionalVideos,
-                        sourceOf = { video ->
-                            when (rawUiState.origins[video.id]?.kind) {
-                                HomeCardOrigin.Kind.LIUGUANG_SEED -> HotSource.CURATED_SEED
-                                HomeCardOrigin.Kind.SUBSCRIPTION -> HotSource.CURATED_SUBSCRIPTION
-                                else -> HotSource.EXTERNAL_RECOMMENDATION
-                            }
-                        },
-                        nowMs = System.currentTimeMillis(),
-                    ).map { it.video }
+                    val kind = rawUiState.origins[video.id]?.kind
+                    kind == HomeCardOrigin.Kind.LIUGUANG_SEED ||
+                        kind == HomeCardOrigin.Kind.SUBSCRIPTION
                 }
-            rawUiState.copy(
-                // 缓存先行不空白:来源过滤后为空时先上缓存卡,新供给到后再收敛。
-                videos = kept.ifEmpty { rawUiState.videos.filter { !it.isShort } },
-                shorts = emptyList(),
-            )
+            }
+        }
+    var displayedHome by remember { mutableStateOf<List<Video>>(emptyList()) }
+    var adoptedRefreshTime by remember { mutableStateOf(0L) }
+    var hadPendingFeed by remember { mutableStateOf(false) }
+    LaunchedEffect(homeKept, rawUiState.lastRefreshTime, rawUiState.pendingFeed, feedMode) {
+        if (feedMode != LiuguangFeedMode.HOME) return@LaunchedEffect
+        // 供热门外部供给去重（已曝光）与一次补位（精选候选）：两者同批，
+        // 补位排除集不得再含 homeExposedIds，否则补位恒为 0（见 RegionalHot.fillOnceIfNeeded）。
+        LiuguangSupplyGate.homeExposedIds = homeKept.mapTo(HashSet()) { it.id }
+        LiuguangSupplyGate.curatedCandidates = homeKept
+        if (homeKept.isEmpty()) return@LaunchedEffect
+        val atTop =
+            gridStates.feed.firstVisibleItemIndex == 0 && gridStates.feed.firstVisibleItemScrollOffset == 0
+        val pendingSettled = hadPendingFeed && rawUiState.pendingFeed == null
+        hadPendingFeed = rawUiState.pendingFeed != null
+        displayedHome =
+            when {
+                displayedHome.isEmpty() -> homeKept
+                // 后台新批次:顶部且刷新/待定批次落定才整表原子替换;已下滑只尾部追加,不跳滚动。
+                atTop && (pendingSettled || rawUiState.lastRefreshTime != adoptedRefreshTime) -> homeKept
+                else -> mergeStableHome(displayedHome, homeKept)
+            }
+        adoptedRefreshTime = rawUiState.lastRefreshTime
+        if (displayedHome.size >= HOME_READY_TARGET) LiuguangSupplyGate.homeReady.value = true
+    }
+    LaunchedEffect(rawUiState.isLoading, rawUiState.lastRefreshTime, displayedHome.size, feedMode) {
+        if (feedMode != LiuguangFeedMode.HOME) return@LaunchedEffect
+        if (displayedHome.size >= HOME_READY_TARGET ||
+            (!rawUiState.isLoading && rawUiState.lastRefreshTime > 0L)
+        ) {
+            LiuguangSupplyGate.homeReady.value = true
+        }
+    }
+    // 首屏封面预取:slogan 等候期内把首页/热门前几张图进 Coil 缓存,进页不白图。
+    LaunchedEffect(displayedHome.firstOrNull()?.id, hotState.items.firstOrNull()?.video?.id) {
+        val loader = SingletonImageLoader.get(context)
+        (displayedHome.take(8) + hotState.items.take(8).map { it.video }).forEach { video ->
+            if (video.thumbnailUrl.isNotBlank()) {
+                loader.enqueue(ImageRequest.Builder(context).data(video.thumbnailUrl).build())
+            }
+        }
+    }
+    // 热门滑到底补货:接近尾部触发续拉,已曝光顺序冻结只追加。
+    LaunchedEffect(feedMode, gridStates, hotState.items.size, hotState.settled) {
+        if (feedMode != LiuguangFeedMode.HOT) return@LaunchedEffect
+        snapshotFlow {
+            gridStates.feed.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
+        }.collect { lastVisible ->
+            if (hotState.settled && hotState.items.isNotEmpty() &&
+                lastVisible >= hotState.items.size - HOT_LOAD_MORE_TRIGGER_REMAINING
+            ) {
+                regionalViewModel.loadMore()
+            }
+        }
+    }
+
+    val uiState =
+        remember(rawUiState, feedMode, hotState, displayedHome, hotEmptyText) {
+            if (feedMode == LiuguangFeedMode.HOME) {
+                rawUiState.copy(
+                    videos = displayedHome,
+                    shorts = emptyList(),
+                    isLoading = displayedHome.isEmpty() && (rawUiState.isLoading || rawUiState.lastRefreshTime == 0L),
+                )
+            } else {
+                // 热门首帧只出已稳定批次:缓存或首批定版;等待期骨架,不拿半成品池/精选先露脸。
+                val stableItems = if (hotState.settled || hotState.fromCache) hotState.items else emptyList()
+                rawUiState.copy(
+                    videos = stableItems.map { it.video },
+                    shorts = emptyList(),
+                    posts = emptyList(),
+                    isLoading = !hotState.settled && stableItems.isEmpty(),
+                    isRefreshing = hotState.refreshing,
+                    isLoadingMore = hotState.loadingMore,
+                    hasMorePages = hotState.hasMore,
+                    loadMoreFailed = hotState.loadMoreFailed,
+                    error = if (hotState.settled && stableItems.isEmpty()) hotEmptyText else null,
+                    pendingFeed = null,
+                    sourceLabels = stableItems.associate { it.video.id to it.sourceLabel },
+                )
+            }
         }
     val preferences = remember(context) { PlayerPreferences(context) }
     val topBarHideOnScroll by preferences.topBarHideOnScroll.collectAsStateWithLifecycle(initialValue = true)
@@ -144,7 +208,6 @@ fun HomeScreen(
     val showAppLogoIcon by preferences.showAppLogoIcon.collectAsStateWithLifecycle(initialValue = true)
     val deepFlowActive by preferences.deepFlowActive.collectAsStateWithLifecycle(initialValue = false)
 
-    val gridStates = rememberHomeGridStates()
     val coroutineScope = rememberCoroutineScope()
     val chips by viewModel.chips.collectAsStateWithLifecycle()
     val headerState = rememberFlowScrollAwayState()
@@ -258,8 +321,14 @@ fun HomeScreen(
         ) { topPadding ->
             ResettableHomePullToRefreshBox(
                 resetKey = uiState.isLoading && uiState.videos.isEmpty(),
-                isRefreshing = if (chips.isAll) uiState.isRefreshing else chips.isRefreshing,
-                onRefresh = { if (chips.isAll) viewModel.refreshFeed() else viewModel.refreshSelectedChip() },
+                isRefreshing = if (feedMode == LiuguangFeedMode.HOT) hotState.refreshing else if (chips.isAll) uiState.isRefreshing else chips.isRefreshing,
+                onRefresh = {
+                    when {
+                        feedMode == LiuguangFeedMode.HOT -> regionalViewModel.refresh()
+                        chips.isAll -> viewModel.refreshFeed()
+                        else -> viewModel.refreshSelectedChip()
+                    }
+                },
                 indicatorTopPadding = topPadding,
                 modifier = Modifier.fillMaxSize(),
             ) {
@@ -280,6 +349,9 @@ fun HomeScreen(
                             onOpenDownloads = onOpenDownloads,
                             topPadding = topPadding,
                             headerOffsetPx = { headerState.headerOffsetPx },
+                            onRefreshOverride = if (feedMode == LiuguangFeedMode.HOT) regionalViewModel::refresh else null,
+                            onRetryOverride = if (feedMode == LiuguangFeedMode.HOT) regionalViewModel::refresh else null,
+                            onRetryLoadMoreOverride = if (feedMode == LiuguangFeedMode.HOT) regionalViewModel::loadMore else null,
                         )
                     }
                 }
@@ -325,48 +397,14 @@ private fun ResettableHomePullToRefreshBox(
 }
 
 
-/**
- * 全球/区域热门供给:港澳台、美国、英国新闻/科技/财经长尾词搜索(借鉴旧分类的
- * 来源标签与筛选组织,不恢复整套分类/订阅/Shorts)。硬过滤:8-90分钟、禁
- * Shorts/直播/首映、同频道1条、噪音词;失败降级空,不放宽凑数。
- */
-@HiltViewModel
-class RegionalHotViewModel
-    @Inject
-    constructor(
-        private val youTubeRepository: YouTubeRepository,
-    ) : ViewModel() {
-        private val _videos = MutableStateFlow<List<Video>>(emptyList())
-        val videos: StateFlow<List<Video>> = _videos
-
-        init {
-            viewModelScope.launch {
-                val queries =
-                    listOf(
-                        "香港 新闻 分析",
-                        "台灣 新聞 深度",
-                        "澳門 新聞",
-                        "US news analysis today",
-                        "UK news analysis today",
-                        "global technology news documentary",
-                        "财经 新闻 分析 长视频",
-                    )
-                val noise = listOf("#shorts", "reaction", "合集", "搬运", "直播回放")
-                val found =
-                    coroutineScope {
-                        queries.map { q ->
-                            async { runCatching { youTubeRepository.searchVideos(q).first }.getOrDefault(emptyList()) }
-                        }.map { it.await() }
-                    }
-                val seen = mutableSetOf<String>()
-                val seenChannels = mutableSetOf<String>()
-                _videos.value =
-                    found.flatten().filter { v ->
-                        !v.isShort && !v.isLive && !v.isUpcoming &&
-                            v.duration in 480..5400 &&
-                            noise.none { v.title.lowercase().contains(it) } &&
-                            seen.add(v.id) && seenChannels.add(v.channelId)
-                    }.take(40)
-            }
-        }
-    }
+/** 首页稳定合并:已曝光顺序冻结、条目数据原地更新、新卡只尾部追加,不整表重排。 */
+private fun mergeStableHome(
+    displayed: List<Video>,
+    incoming: List<Video>,
+): List<Video> {
+    val incomingById = incoming.associateBy { it.id }
+    val displayedIds = displayed.mapTo(HashSet()) { it.id }
+    val kept = displayed.map { incomingById[it.id] ?: it }
+    val appended = incoming.filter { it.id !in displayedIds }
+    return kept + appended
+}

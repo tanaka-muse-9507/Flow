@@ -23,6 +23,7 @@ import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.extractor.DefaultExtractorsFactory
 import io.github.aedev.flow.R
 import io.github.aedev.flow.player.analytics.VideoStartupTrace
+import io.github.aedev.flow.player.subtitle.SubtitleTrackBinding
 import io.github.aedev.flow.player.subtitle.SubtitleTranslate
 import io.github.aedev.flow.player.cache.PlayerCacheManager
 import io.github.aedev.flow.player.config.PlayerConfig
@@ -91,6 +92,12 @@ class MediaLoader(
 
     /** Invoked with a subtitle track's index, display label and last HTTP status once its fetch has finally given up. */
     var onSubtitleLoadFailed: ((Int, String, Int?) -> Unit)? = null
+
+    /**
+     * Invoked when an asynchronous caption translation pass lands. The binding names the video,
+     * track and document it belongs to; the owner refreshes the playing track only on a match.
+     */
+    var onSubtitleTranslated: ((SubtitleTrackBinding) -> Unit)? = null
 
     /**
      * Load media with video and audio streams.
@@ -327,7 +334,7 @@ class MediaLoader(
                 startPositionMs,
                 mediaId,
                 mediaMetadata,
-            )?.let { return mergeSubtitleSourcesIfNeeded(it, captions, dataSourceFactory, context) }
+            )?.let { return mergeSubtitleSourcesIfNeeded(it, captions, dataSourceFactory, context, mediaId, startPositionMs) }
         }
 
         val mediaSource =
@@ -412,10 +419,10 @@ class MediaLoader(
                 startPositionMs,
                 mediaId,
                 mediaMetadata,
-            )?.let { return mergeSubtitleSourcesIfNeeded(it, captions, dataSourceFactory, context) }
+            )?.let { return mergeSubtitleSourcesIfNeeded(it, captions, dataSourceFactory, context, mediaId, startPositionMs) }
         }
 
-        return mergeSubtitleSourcesIfNeeded(mediaSource, captions, dataSourceFactory, context)
+        return mergeSubtitleSourcesIfNeeded(mediaSource, captions, dataSourceFactory, context, mediaId, startPositionMs)
     }
 
     private fun localFileMimeType(uri: Uri): String? =
@@ -469,6 +476,8 @@ class MediaLoader(
         captions: List<ResolvedCaption>,
         dataSourceFactory: DataSource.Factory,
         context: Context,
+        mediaId: String,
+        startPositionMs: Long,
     ): MediaSource? {
         if (mediaSource == null || captions.isEmpty()) return mediaSource
 
@@ -505,7 +514,18 @@ class MediaLoader(
                     }
                 val otherTransport = dataSourceFactory.takeIf { factory === captionTransport }
                 SingleSampleMediaSource
-                    .Factory(SubtitleTranslate.wrap(appContext, caption, captionDataSourceFactory(caption, factory, otherTransport, label)))
+                    .Factory(
+                        SubtitleTranslate.wrap(
+                            context = appContext,
+                            caption = caption,
+                            delegate = captionDataSourceFactory(caption, factory, otherTransport, label),
+                            videoId = mediaId.takeIf { it.isNotBlank() },
+                            // Captured, not read from the player: open() runs on a loader
+                            // thread, and the window only needs where playback starts.
+                            positionMs = { startPositionMs },
+                            onTranslated = { binding -> onSubtitleTranslated?.invoke(binding) },
+                        ),
+                    )
                     .setLoadErrorHandlingPolicy(SubtitleLoadErrorHandlingPolicy(caption.isTranslated))
                     // Stays true: a propagated subtitle error would surface as a fatal
                     // ExoPlaybackException and stop the video over a failed sidecar text track.

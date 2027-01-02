@@ -122,14 +122,27 @@ private fun StackedCardText(
             overflow = TextOverflow.Ellipsis,
         )
 
-        val metadata =
+        // 元数据不截断后段:频道名可省略,播放量·时间固定完整显示。
+        val metadataTail =
             videoMetadataLine(
                 video = video,
                 isUpcoming = video.isUpcoming,
                 channelName = state.channelName,
-                includeChannel = showChannel,
+                includeChannel = false,
                 compactViews = dense,
             )
+        val metadataStyle =
+            if (dense) {
+                MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.sp)
+            } else {
+                MaterialTheme.typography.bodySmall
+            }
+        val metadataColor =
+            if (video.isUpcoming) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -143,27 +156,36 @@ private fun StackedCardText(
                 )
                 Spacer(Modifier.width(6.dp))
             }
+            if (showChannel && state.channelName.isNotBlank()) {
+                Text(
+                    text = state.channelName,
+                    style = metadataStyle,
+                    color = metadataColor,
+                    minLines = 1,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (metadataTail.isNotBlank()) {
+                    Text(
+                        text = " \u00b7 ",
+                        style = metadataStyle,
+                        color = metadataColor,
+                        maxLines = 1,
+                    )
+                }
+            }
             Text(
                 text =
-                    listOf(metadata, video.membersOnlyText)
+                    listOf(metadataTail, video.membersOnlyText)
                         .filter { !it.isNullOrBlank() }
                         .joinToString(" \u00b7 "),
-                style =
-                    if (dense) {
-                        MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.sp)
-                    } else {
-                        MaterialTheme.typography.bodySmall
-                    },
-                color =
-                    if (video.isUpcoming) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                style = metadataStyle,
+                color = metadataColor,
                 minLines = 1,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                softWrap = false,
+                overflow = TextOverflow.Clip,
             )
         }
     }

@@ -43,6 +43,7 @@ internal fun VideoInfoContent(
     commentsUiState: PlayerCommentsUiState,
     commentsEnabled: Boolean = true,
     showCommentsPreview: Boolean = true,
+    detailGlass: Boolean = false,
     deArrowEnabled: Boolean,
     context: Context,
     scope: CoroutineScope,
@@ -179,6 +180,7 @@ internal fun VideoInfoContent(
             copyLinkToClipboard(context, youtubeWatchUrl(video.id, playbackSeconds()), R.string.link_with_timestamp_copied)
         },
         onDescriptionClick = { screenState.open(PlayerSheet.Description) },
+        glass = detailGlass,
     )
 
     if (uiState.isLiveChatAvailable) {
@@ -195,6 +197,7 @@ internal fun VideoInfoContent(
             totalText = commentsUiState.totalText,
             showPreviewText = showCommentsPreview,
             isDisabled = commentsUiState.isDisabled,
+            glass = detailGlass,
             onClick = onCommentsClick,
         )
     }

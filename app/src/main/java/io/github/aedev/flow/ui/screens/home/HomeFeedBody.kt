@@ -12,6 +12,9 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -42,6 +45,7 @@ import io.github.aedev.flow.ui.components.FeedGridLayout
 import io.github.aedev.flow.ui.components.layout.navigation.LocalMediaNavigator
 import io.github.aedev.flow.ui.components.shared.BackOnlineEffect
 import io.github.aedev.flow.ui.components.shared.FeedGridSkeleton
+import io.github.aedev.flow.ui.components.shared.FlowEmptyState
 import io.github.aedev.flow.ui.components.shared.FlowNewItemsButton
 import io.github.aedev.flow.ui.components.shared.LocalNetworkOnline
 import io.github.aedev.flow.ui.components.shared.MediaPostCommentsSheet
@@ -181,6 +185,9 @@ internal fun HomeFeedBody(
     showShorts: Boolean = true,
     topPadding: Dp = 0.dp,
     headerOffsetPx: () -> Float = { 0f },
+    onRefreshOverride: (() -> Unit)? = null,
+    onRetryOverride: (() -> Unit)? = null,
+    onRetryLoadMoreOverride: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val belowHeader = Modifier.padding(top = topPadding)
@@ -208,7 +215,7 @@ internal fun HomeFeedBody(
             )
         }
 
-        uiState.isLoading && uiState.videos.isEmpty() -> {
+        (uiState.isLoading || uiState.isRefreshing) && uiState.videos.isEmpty() && uiState.shorts.isEmpty() -> {
             FeedGridSkeleton(
                 layout = feedLayout,
                 listMode = isListView,
@@ -219,13 +226,29 @@ internal fun HomeFeedBody(
 
         // Offline there is nothing to load at all, so the missing connection is the error to name.
         uiState.videos.isEmpty() && (uiState.error != null || !online) -> {
-            BackOnlineEffect { viewModel.retry() }
+            BackOnlineEffect { (onRetryOverride ?: viewModel::retry)() }
             HomeErrorState(
                 error = uiState.error.takeIf { online } ?: stringResource(R.string.error_no_internet),
-                onRetry = { viewModel.retry() },
+                onRetry = { (onRetryOverride ?: viewModel::retry)() },
                 onDownloadClick = onVideoClick,
                 onOpenDownloads = onOpenDownloads,
                 modifier = belowHeader,
+            )
+        }
+
+        // Filtered to nothing while online with no error (fresh install, every seed failed):
+        // an empty grid here reads as a broken blank page, so name it and offer the retry.
+        uiState.videos.isEmpty() && uiState.shorts.isEmpty() -> {
+            FlowEmptyState(
+                title = stringResource(R.string.home_empty_title),
+                subtitle = stringResource(R.string.home_empty_body),
+                icon = Icons.Rounded.VideoLibrary,
+                modifier = belowHeader,
+                action = {
+                    Button(onClick = { (onRetryOverride ?: viewModel::retry)() }) {
+                        Text(stringResource(R.string.retry))
+                    }
+                },
             )
         }
 
@@ -253,8 +276,8 @@ internal fun HomeFeedBody(
                     },
                     onOpenShortsFeed = onOpenShortsFeed,
                     onShortsShown = viewModel::recordShelfImpressions,
-                    onRefresh = { viewModel.refreshFeed() },
-                    onRetryLoadMore = viewModel::retryLoadMore,
+                    onRefresh = { (onRefreshOverride ?: viewModel::refreshFeed)() },
+                    onRetryLoadMore = onRetryLoadMoreOverride ?: viewModel::retryLoadMore,
                     // Since v5 the feed can end at a few dozen cards; a list that just stops reads as broken (#1317).
                     footerMinVideos = 0,
                     showShorts = showShorts,
@@ -283,7 +306,7 @@ internal fun HomeFeedBody(
                     visible = backOnline && uiState.pendingFeed == null,
                     onClick = {
                         backOnline = false
-                        viewModel.refreshFeed()
+                        (onRefreshOverride ?: viewModel::refreshFeed)()
                     },
                     label = stringResource(R.string.home_back_online_refresh),
                     icon = Icons.Rounded.Refresh,

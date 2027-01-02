@@ -40,6 +40,7 @@ import io.github.aedev.flow.player.GlobalPlayerState
 import io.github.aedev.flow.ui.components.equalizer.LocalEqualizerState
 import io.github.aedev.flow.ui.components.layout.FlowBottomInsets
 import io.github.aedev.flow.ui.components.layout.LocalFlowBottomInsets
+import io.github.aedev.flow.ui.components.layout.navigation.FlowTab
 import io.github.aedev.flow.ui.components.music.sheet.LocalMusicMenus
 import io.github.aedev.flow.ui.components.music.sheet.MusicMenuSheets
 import io.github.aedev.flow.ui.components.music.sheet.MusicMenus
@@ -214,6 +215,7 @@ internal fun FlowPlayerSessionEffects(
 @UnstableApi
 @Composable
 internal fun FlowPlayerOverlays(
+    currentRoute: String,
     navController: NavHostController,
     mediaNavigator: FlowMediaNavigator,
     playerViewModel: VideoPlayerViewModel,
@@ -328,9 +330,12 @@ internal fun FlowPlayerOverlays(
         LocalEqualizerState provides equalizerState,
         LocalFlowBottomInsets provides bottomInsets,
     ) {
+        // 继续观看恢复卡只留历史:首页/热门不出现;正在播放的 mini(isRestoredSession=false)保留。
+        val hideRestoredOnFeed =
+            playerUiState.isRestoredSession && (currentRoute == FlowTab.Home.route || currentRoute == FlowTab.Hot.route)
         VideoPlayerHost(
             video = activeVideo,
-            isVisible = playerVisible && !isShortsPlayerRoute,
+            isVisible = playerVisible && !isShortsPlayerRoute && !hideRestoredOnFeed,
             playerSheetState = playerSheetState,
             bottomPadding = bottomPadding.coerceAtLeast(0.dp),
             startInset = startInset,

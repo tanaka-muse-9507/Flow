@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -41,8 +39,6 @@ import io.github.aedev.flow.R
 import io.github.aedev.flow.data.account.AccountList
 import io.github.aedev.flow.data.local.VideoHistoryEntry
 import io.github.aedev.flow.data.model.toMusicTrack
-import io.github.aedev.flow.ui.components.shared.card.MediaVideoCard
-import io.github.aedev.flow.data.model.toVideo
 import io.github.aedev.flow.data.music.model.MusicTrack
 import io.github.aedev.flow.data.shorts.queue.ShortsQueueSource
 import io.github.aedev.flow.ui.components.layout.LocalFlowBottomInsets
@@ -50,6 +46,7 @@ import io.github.aedev.flow.ui.components.layout.floatAboveBottomChrome
 import io.github.aedev.flow.ui.components.layout.topbar.FlowTopBar
 import io.github.aedev.flow.ui.components.layout.topbar.FlowTopBarMenuItem
 import io.github.aedev.flow.ui.components.layout.topbar.FlowTopBarOverflow
+import io.github.aedev.flow.ui.components.library.HistoryContinueCard
 import io.github.aedev.flow.ui.components.library.HistoryFilterRow
 import io.github.aedev.flow.ui.components.library.HistoryList
 import io.github.aedev.flow.ui.components.shared.AccountRefreshBox
@@ -59,7 +56,7 @@ import io.github.aedev.flow.ui.components.shared.FlowErrorState
 import io.github.aedev.flow.ui.components.shared.FlowSearchField
 import kotlinx.coroutines.launch
 
-private val SearchFieldPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+private val SearchFieldPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)
 
 @Composable
 fun HistoryScreen(
@@ -124,18 +121,20 @@ fun HistoryScreen(
             FlowTopBar(
                 title = stringResource(R.string.library_history_label),
                 onBack = onBackClick,
+                // 右侧只留铃铛 + ⋯ 两个操作和 momo 头像:设置收进头像,媒体库收进 ⋯。
+                crowded = true,
                 actions = {
-                    if (onOpenLibraryShelves != null) {
-                        IconButton(onClick = onOpenLibraryShelves) {
-                            Icon(
-                                imageVector = Icons.Outlined.VideoLibrary,
-                                contentDescription = stringResource(R.string.library_shelves_title),
-                            )
-                        }
-                    }
                     FlowTopBarOverflow(
                         items =
                             buildList {
+                                if (onOpenLibraryShelves != null) {
+                                    add(
+                                        FlowTopBarMenuItem(
+                                            label = stringResource(R.string.library_shelves_title),
+                                            onClick = onOpenLibraryShelves,
+                                        ),
+                                    )
+                                }
                                 if (uiState.shortsEnabled) {
                                     add(
                                         FlowTopBarMenuItem(
@@ -197,18 +196,23 @@ fun HistoryScreen(
                 onYearSelected = viewModel::setYearFilter,
             )
 
-            // 继续播放大卡:最近一次看的,放在历史顶部。
+            // 继续播放卡:最近一次的横向卡;与筛选类型不符时不占位,列表同日同条去重。
             val recent = history.itemSnapshotList.items.firstOrNull()?.entry
-            if (recent != null && searchQuery.isBlank()) {
-                Text(
-                    text = "继续播放 · 最近一次",
-                    style = MaterialTheme.typography.titleMedium,
+            val continueEntry =
+                recent?.takeIf {
+                    searchQuery.isBlank() &&
+                        when (contentFilter) {
+                            HistoryContentFilter.All -> true
+                            HistoryContentFilter.Videos -> !it.isMusic
+                            HistoryContentFilter.Music -> it.isMusic
+                            else -> false
+                        }
+                }
+            if (continueEntry != null) {
+                HistoryContinueCard(
+                    entry = continueEntry,
+                    onClick = { onVideoClick(continueEntry.toMusicTrack()) },
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
-                )
-                MediaVideoCard(
-                    video = recent.toVideo(),
-                    onClick = { onVideoClick(recent.toMusicTrack()) },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                 )
             }
             val refresh = history.loadState.refresh
@@ -223,6 +227,7 @@ fun HistoryScreen(
                             onMusicClick = onMusicClick,
                             onRemove = onRemove,
                             query = "$searchQuery|$contentFilter|$sortOrder|$yearFilter",
+                            continueEntry = continueEntry,
                         )
                     }
                 }

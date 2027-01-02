@@ -6110,4 +6110,10 @@
     <string name="settings_ai_translate_api_key">API Key</string>
     <string name="settings_ai_translate_key_saved">已保存 Key。留空保存即清除，输入新 Key 即替换</string>
     <string name="settings_ai_translate_key_help">加密保存在本机，不再回显</string>
+    <string name="history_continue_recent">继续播放 · 最近一次</string>
+    <string name="history_remaining_template">还剩 %1$s</string>
+    <string name="history_play_count_template">播放 %1$d 次</string>
+    <string name="history_now_playing">正在播放</string>
+    <string name="home_empty_title">暂时没有内容</string>
+    <string name="home_empty_body">首页暂时没有可看的内容，稍后再试一次。</string>
 </resources>

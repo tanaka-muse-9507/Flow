@@ -534,6 +534,7 @@ fun FlowApp(
 
         val bottomPaddingTarget = with(density) { navBarBottomInset.toDp() } + if (barUnderVideoMini) navigationBarHeight else 0.dp
         FlowPlayerOverlays(
+            currentRoute = currentRoute.value,
             navController = navController,
             mediaNavigator = mediaNavigator,
             playerViewModel = playerViewModel,
