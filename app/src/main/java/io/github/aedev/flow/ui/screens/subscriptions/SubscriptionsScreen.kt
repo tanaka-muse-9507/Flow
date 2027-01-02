@@ -293,9 +293,10 @@ fun SubscriptionsScreen(
                                         )
                                     }
                                     items(keywordVideos.size) { index ->
-                                        val video = keywordVideos[index]
+                                        val (keyword, video) = keywordVideos[index]
                                         io.github.aedev.flow.ui.components.shared.card.MediaVideoCard(
                                             video = video,
+                                            reason = "关键词 · $keyword",
                                             onClick = { onVideoClick(video) },
                                             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                                         )

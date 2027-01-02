@@ -79,17 +79,17 @@ class GrowthCandidatesViewModel
         private val youTubeRepository: YouTubeRepository,
     ) : ViewModel() {
         /** 关键词供货视频(推荐页下方),与候选同批拉取。 */
-        val keywordVideos: StateFlow<List<Video>> =
+        val keywordVideos: StateFlow<List<Pair<String, Video>>> =
             flow { emit(keywordSupply().second) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
         // Astra 严格评估采纳:受控长尾词+硬过滤+配额,不是宽词直出。
         // 词表垂类+体裁中英1:1按日轮换;时长8-90分、禁Shorts/直播/首映、
         // 排除已关注、同频道1条、标题噪音词过滤;候选补至8、视频20;失败降级空。
-        private var cachedSupply: Pair<List<GrowthCandidateUi>, List<Video>>? = null
+        private var cachedSupply: Pair<List<GrowthCandidateUi>, List<Pair<String, Video>>>? = null
         private var cachedAt = 0L
 
-        private suspend fun keywordSupply(): Pair<List<GrowthCandidateUi>, List<Video>> {
+        private suspend fun keywordSupply(): Pair<List<GrowthCandidateUi>, List<Pair<String, Video>>> {
             cachedSupply?.takeIf { System.currentTimeMillis() - cachedAt < 24 * 3600_000L }?.let { return it }
             val followedIds =
                 subscriptions.getAllSubscriptions().first().map { it.channelId }.toSet()
@@ -110,6 +110,10 @@ class GrowthCandidatesViewModel
                     if (v.duration !in 480..5400) continue
                     if (v.channelId.isBlank() || v.channelId in followedIds) continue
                     if (noise.any { v.title.lowercase().contains(it) }) continue
+                    // step13 明盒轻门槛:一年内+播放>=1000,缺失不进。
+                    if (v.viewCount < 1_000 || v.timestamp <= 0 ||
+                        System.currentTimeMillis() - v.timestamp > 365L * 86_400_000L
+                    ) continue
                     if (!seenChannels.add(v.channelId)) continue
                     videos += q to v
                 }
@@ -124,7 +128,7 @@ class GrowthCandidatesViewModel
                     keyword = q,
                 )
             }
-            return (candidates to picked.map { it.second }).also {
+            return (candidates to picked).also {
                 cachedSupply = it
                 cachedAt = System.currentTimeMillis()
             }
