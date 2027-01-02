@@ -2,7 +2,7 @@ package io.github.aedev.flow.ui.components.library
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +17,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,6 +57,7 @@ internal fun HistoryContinueCard(
     entry: VideoHistoryEntry,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onRemove: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val playing = isTrackPlaying(entry.videoId)
@@ -66,7 +69,7 @@ internal fun HistoryContinueCard(
                 .clip(RoundedCornerShape(16.dp))
                 .background(if (scheme.background.luminance() < 0.5f) scheme.surfaceContainerLow else scheme.surfaceContainerLowest)
                 .border(1.dp, scheme.outlineVariant.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
-                .clickable(onClick = onClick)
+                .combinedClickable(onClick = onClick, onLongClick = { onRemove?.invoke() })
                 .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -184,6 +187,16 @@ internal fun HistoryContinueCard(
                                 .background(scheme.primary),
                     )
                 }
+            }
+        }
+
+        if (onRemove != null) {
+            IconButton(onClick = onRemove, modifier = Modifier.size(40.dp)) {
+                Icon(
+                    imageVector = Icons.Filled.MoreVert,
+                    contentDescription = "移除继续播放",
+                    tint = scheme.onSurfaceVariant,
+                )
             }
         }
 

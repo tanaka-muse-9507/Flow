@@ -212,6 +212,7 @@ fun HistoryScreen(
                 HistoryContinueCard(
                     entry = continueEntry,
                     onClick = { onVideoClick(continueEntry.toMusicTrack()) },
+                    onRemove = { onRemove(continueEntry) },
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
                 )
             }
