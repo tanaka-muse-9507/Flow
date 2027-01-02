@@ -8,6 +8,15 @@ import kotlin.math.ln
 /** 热门条目来源：外部全球供给为主，精选（预制池/订阅）只在外部不足时一次补位。 */
 enum class HotSource { CURATED_SEED, CURATED_SUBSCRIPTION, EXTERNAL_RECOMMENDATION }
 
+enum class HotCategory { NEWS, TECH, FINANCE, HUMANITIES, LIFE, OTHER }
+
+/**
+ * 热门供给三层（Tanaka 定版）：个人博主优先为第一层；
+ * 新闻时政稍放宽，专业老牌媒体（BBC/DW/CNN 这类）为第二层只进新闻；
+ * 其余机构号第三层整路不进——非新闻类目只个人博主。
+ */
+enum class HotTier { PERSONAL, PRO_MEDIA, INSTITUTION }
+
 data class HotItem(
     val video: Video,
     val source: HotSource,
@@ -41,6 +50,7 @@ class HotFunnel {
     var missingTimestamp: Int = 0
     var languageUnknown: Int = 0
     var curatedChannel: Int = 0
+    var institution: Int = 0
     var eligible: Int = 0
     var picked: Int = 0
     var pickedZh: Int = 0
@@ -53,7 +63,7 @@ class HotFunnel {
             it.raw = raw; it.deduped = deduped; it.excludedSeen = excludedSeen
             it.shortsLive = shortsLive; it.duration = duration; it.noise = noise
             it.stale = stale; it.missingTimestamp = missingTimestamp
-            it.languageUnknown = languageUnknown; it.curatedChannel = curatedChannel
+            it.languageUnknown = languageUnknown; it.curatedChannel = curatedChannel; it.institution = institution
             it.eligible = eligible; it.picked = picked; it.pickedZh = pickedZh; it.pickedEn = pickedEn; it.first20Categories = first20Categories
         }
 }
@@ -77,11 +87,201 @@ object HotFeedFilter {
 
     private const val DAY_MS: Long = 24L * 60 * 60 * 1000
 
+    /**
+     * 规范类目：来源标注后缀细分（时事/报道/地缘）曾绕过新闻 1/4 上限，统一归并。
+     * YouTube 自带 News & Politics 类目强制新闻，防科技/财经词表混入时政冒充非新闻。
+     */
+    fun canonicalCategory(item: HotItem): HotCategory {
+        if (item.video.category?.equals("News & Politics", ignoreCase = true) == true) {
+            return HotCategory.NEWS
+        }
+        // 内容重判优先于供给路标签：夜盘/台股是财经不是科技，BBC 不是 US。
+        contentCategory(item)?.let { return it }
+        // 条目级判定：标题/频道带新闻标记即算新闻，防时政挂财经/科技标签混入。
+        val titleChannel = item.video.title + " " + item.video.channelName
+        if (listOf("新闻", "时事", "突发", "快讯", "头条", "news").any {
+                titleChannel.contains(it, ignoreCase = true)
+            }
+        ) {
+            return HotCategory.NEWS
+        }
+        val label = item.sourceLabel
+        val prefix = label.substringBefore('·', label)
+        val suffix = label.substringAfter('·', label)
+        return when {
+            prefix == "生活" || suffix in setOf("美食", "旅行", "健康", "生活") -> HotCategory.LIFE
+            prefix == "科技" || prefix == "科学" -> HotCategory.TECH
+            prefix == "财经" -> HotCategory.FINANCE
+            prefix == "人文" -> HotCategory.HUMANITIES
+            suffix in setOf("新闻", "时事", "报道", "地缘") -> HotCategory.NEWS
+            suffix in setOf("科技", "产业", "太空", "气候", "讲解", "深度") -> HotCategory.TECH
+            suffix in setOf("财经", "市场", "分析") -> HotCategory.FINANCE
+            suffix in setOf("历史", "纪录片", "社会") -> HotCategory.HUMANITIES
+            // 未知来源外部条目按新闻计入上限，不给漏网口；精选补位为 OTHER 非新闻。
+            else -> if (item.source == HotSource.EXTERNAL_RECOMMENDATION) HotCategory.NEWS else HotCategory.OTHER
+        }
+    }
+
+    /** 按标题/频道内容判类目；无强信号返回 null 走供给标签。 */
+    fun contentCategory(item: HotItem): HotCategory? {
+        val text = item.video.title + " " + item.video.channelName
+        // 财经=市场/公司/投资；宏观叙事/经济纪录片不算财经，归人文。
+        val macroNarrative = listOf("纪录片", "宏观叙事", "文明", "documentary", "macro narrative")
+        val finance = listOf(
+            "夜盘", "台股", "港股", "美股", "A股", "股市", "股价", "市值", "财报", "营收",
+            "投资", "基金", "ETF", "债券", "利率", "央行", "通胀", "指数", "杀千点",
+            "stock", "investing", "earnings", "portfolio", "dividend",
+        )
+        // 科技=产品/AI 深度；泛科技词不单独成立。
+        val tech = listOf(
+            "人工智能", "大模型", "AI", "芯片", "半导体", "机器人", "工业机器", "电动车",
+            "手机评测", "产品评测", "编程", "软件", "semiconductor", "robot", "chip",
+        )
+        val life = listOf("美食", "探店", "旅行", "旅游")
+        val humanities = listOf("历史", "文化", "人文", "社会观察")
+        return when {
+            finance.any { text.contains(it, ignoreCase = true) } -> HotCategory.FINANCE
+            macroNarrative.any { text.contains(it, ignoreCase = true) } -> HotCategory.HUMANITIES
+            tech.any { text.contains(it, ignoreCase = true) } -> HotCategory.TECH
+            life.any { text.contains(it) } -> HotCategory.LIFE
+            humanities.any { text.contains(it) } -> HotCategory.HUMANITIES
+            else -> null
+        }
+    }
+
+    private val PRO_MEDIA_MARKERS = listOf(
+        "BBC", "DW News", "DW Deutsch", "Deutsche Welle", "CNN", "Reuters", "路透",
+        "Associated Press", "AFP", "Al Jazeera", "France 24", "Euronews",
+    )
+
+    private val INSTITUTION_MARKERS = listOf(
+        "新闻", "电视台", "日报", "时报", "通讯社", "中央社", "公视", "民视", "三立",
+        "东森", "TVBS", "中天", "凤凰卫视", "央视", "人民日报", "新华社", "澎湃",
+        "财新", "第一财经", "观察者网", "环球时报", "卫视", "广播", "传媒", "媒体",
+        "News", "Television", "Broadcasting", "Media Group", "Official Channel",
+        "Bloomberg", "CNBC", "Wall Street Journal", "Financial Times", "Fox News",
+        "MSNBC", "Sky News", "NBC News", "ABC News", "CBS News", "The Economist",
+    )
+
+    /** 三层判定：专业老牌媒体只认白名单；机构标记命中即第三层；其余按个人博主。 */
+    fun tierOf(item: HotItem): HotTier {
+        if (item.source != HotSource.EXTERNAL_RECOMMENDATION) return HotTier.PERSONAL
+        val channel = item.video.channelName
+        if (PRO_MEDIA_MARKERS.any { channel.contains(it, ignoreCase = true) }) return HotTier.PRO_MEDIA
+        if (INSTITUTION_MARKERS.any { channel.contains(it, ignoreCase = true) }) return HotTier.INSTITUTION
+        return HotTier.PERSONAL
+    }
+
+    /**
+     * 三层准入：个人博主全类目可进；专业老牌媒体只进新闻时政（稍放宽）；
+     * 其余机构号整路不进，非新闻类目只个人博主。
+     */
+    fun tierAllowed(item: HotItem): Boolean = when (tierOf(item)) {
+        HotTier.PERSONAL -> true
+        HotTier.PRO_MEDIA -> canonicalCategory(item) == HotCategory.NEWS
+        HotTier.INSTITUTION -> false
+    }
+
+    /** 按内容/频道/语言重打来源标注，不按供给路。 */
+    fun relabel(item: HotItem): HotItem {
+        val text = item.video.title + " " + item.video.channelName
+        val region = when {
+            listOf("BBC", "DW ", "CNN", "Reuters", "路透").any { text.contains(it, ignoreCase = true) } -> "国际"
+            listOf("台湾", "台灣", "台股", "香港", "港股", "澳门", "澳門").any { text.contains(it) } -> "港澳台"
+            listOf("美国", "川普", "特朗普", "Trump").any { text.contains(it, ignoreCase = true) } -> "美国"
+            item.language == PoolLanguage.EN || externalLanguage(item.video) == PoolLanguage.EN -> "全球"
+            listOf("中国", "内地", "大陆").any { text.contains(it) } -> "内地"
+            else -> item.sourceLabel.substringBefore('·', "全球").ifBlank { "全球" }
+        }
+        val categoryName = when (canonicalCategory(item)) {
+            HotCategory.NEWS -> "新闻"
+            HotCategory.TECH -> "科技"
+            HotCategory.FINANCE -> "财经"
+            HotCategory.HUMANITIES -> "人文"
+            HotCategory.LIFE -> "生活"
+            HotCategory.OTHER -> "精选"
+        }
+        return item.copy(sourceLabel = "$region·$categoryName")
+    }
+
+    /**
+     * 首屏强制均衡重排：前 [window] 条新闻 ≤1/4（超出与窗外非新闻交换，无可换则新闻沉到窗尾），
+     * 类目按科技/财经/人文/生活多数交错、新闻每 8 条至多 2，同频道不相邻（可避则避）。
+     * 缓存旧序与分轮增量冻结序都过此关；窗外顺序不动。
+     */
+    fun rebalanceFirstScreen(
+        items: List<HotItem>,
+        window: Int = FIRST_SCREEN_WINDOW,
+    ): List<HotItem> {
+        val items = items.map { relabel(it) }
+        if (items.size <= 1) return items
+        val head = items.take(window).toMutableList()
+        val tail = items.drop(window).toMutableList()
+        val newsCap = maxOf(1, window / 4)
+        var newsInHead = head.count { canonicalCategory(it) == HotCategory.NEWS }
+        // 缓存旧序里的机构号（非新闻）与超额新闻一并换出首屏，换入个人博主非新闻。
+        var j = head.lastIndex
+        while (j >= 0) {
+            if (!tierAllowed(head[j])) {
+                val swapIdx = tail.indexOfFirst { tierAllowed(it) && canonicalCategory(it) != HotCategory.NEWS }
+                if (swapIdx >= 0) {
+                    val tmp = head[j]; head[j] = tail[swapIdx]; tail[swapIdx] = tmp
+                }
+            }
+            j--
+        }
+        newsInHead = head.count { canonicalCategory(it) == HotCategory.NEWS }
+        var i = head.lastIndex
+        while (newsInHead > newsCap && i >= 0) {
+            if (canonicalCategory(head[i]) == HotCategory.NEWS) {
+                val swapIdx = tail.indexOfFirst { canonicalCategory(it) != HotCategory.NEWS && tierAllowed(it) }
+                if (swapIdx < 0) break
+                val tmp = head[i]; head[i] = tail[swapIdx]; tail[swapIdx] = tmp
+                newsInHead--
+            }
+            i--
+        }
+        val queues = HotCategory.entries.associateWith { cat ->
+            ArrayDeque(head.filter { canonicalCategory(it) == cat })
+        }
+        val pattern = listOf(
+            HotCategory.TECH, HotCategory.FINANCE, HotCategory.HUMANITIES, HotCategory.LIFE,
+            HotCategory.TECH, HotCategory.FINANCE, HotCategory.HUMANITIES, HotCategory.NEWS,
+        )
+        val out = mutableListOf<HotItem>()
+        var step = 0
+        while (out.size < head.size) {
+            val want = pattern[step % pattern.size]
+            step++
+            val queue = queues.getValue(want)
+            val next = when {
+                queue.isNotEmpty() && queue.first().video.channelId != out.lastOrNull()?.video?.channelId ->
+                    queue.removeFirst()
+                queue.size > 1 -> queue.removeAt(1)
+                queue.isNotEmpty() -> queue.removeFirst()
+                else -> HotCategory.entries
+                    .filter { it != HotCategory.NEWS }
+                    .firstNotNullOfOrNull { cat -> queues.getValue(cat).removeFirstOrNull() }
+                    ?: queues.getValue(HotCategory.NEWS).removeFirstOrNull()
+                    ?: break
+            }
+            out.add(next)
+        }
+        return out + tail
+    }
+
     private val NOISE_WORDS =
         listOf(
             "#shorts", "reaction", "合集", "搬运", "直播回放", "直播录像", "完整版直播",
             "标题党", "震惊", "速看", "一口气看完", "纯推广", "广告合作", "带货",
             "compilation", "reupload", "livestream replay", "full stream",
+            // 政治宣泄（非泛政治讨论）：一边倒抹黑/站队宣泄/煽动标题，中立拆解动机利益不命中。
+            "抹黑", "唱衰", "中国要完了", "中国崩溃", "亡国", "卖国贼", "汉奸", "走狗",
+            "跪舔", "无耻", "邪恶政权", "独裁暴政", "反华势力", "辱华", "彻底怒了",
+            "忍无可忍", "炸锅了", "沸腾了", "气炸", "看哭了", "泪目了",
+            // 币圈同 X Lite 标准整路过滤。
+            "币圈", "炒币", "带单", "合约交易", "比特币", "以太坊", "加密货币", "狗狗币",
+            "bitcoin", "ethereum", "crypto trading",
         )
 
     /**
@@ -140,14 +340,22 @@ object HotFeedFilter {
                         funnel?.let { it.languageUnknown++ }
                         continue
                     }
+                    val relabeled = relabel(item.copy(language = language))
+                    if (!tierAllowed(relabeled)) {
+                        funnel?.let { it.institution++ }
+                        continue
+                    }
                     if (video.timestamp <= 0) funnel?.let { it.missingTimestamp++ }
-                    eligible.add(item.copy(language = language))
+                    eligible.add(relabeled)
                 }
             }
         }
         funnel?.let { it.eligible += eligible.size }
+        // 个人博主优先：同批先个人层、后专业媒体层，层内按热度。
         val sorted = eligible.sortedWith(
-            compareByDescending<HotItem> { hotScore(it.video, nowMs) }.thenBy { it.video.id },
+            compareBy<HotItem> { tierOf(it).ordinal }
+                .thenByDescending { hotScore(it.video, nowMs) }
+                .thenBy { it.video.id },
         )
         return pickBatch(sorted, displayed, targetNew, options, funnel)
     }
@@ -171,8 +379,7 @@ object HotFeedFilter {
         val batchChannel = mutableMapOf<String, Int>()
         val batchLanguage = mutableMapOf<PoolLanguage, Int>()
         // 配比均衡：类目（新闻/科技/财经…）与区域（东南亚/港澳台/US…）取自来源标注。
-        fun categoryOf(item: HotItem): String =
-            item.sourceLabel.substringAfter('·', item.sourceLabel).ifBlank { "其他" }
+        fun categoryOf(item: HotItem): String = canonicalCategory(item).name
         fun regionOf(item: HotItem): String =
             item.sourceLabel.substringBefore('·', item.sourceLabel).ifBlank { "其他" }
         val batchCategory = mutableMapOf<String, Int>()
@@ -199,12 +406,12 @@ object HotFeedFilter {
             if ((batchLanguage[item.language] ?: 0) >= languageCap) return false
             if (isMusicOrEntertainment(item.video) && musicCount >= musicCap) return false
             if (item.video.timestamp <= 0 && missingTsCount >= missingTsCap) return false
-            if (!relaxed) {
-                // 单类目/单区域占比封顶约 1/3（首屏窗口与续拉批同口径），供给不足时 relaxed 放行防空。
+            // 首屏类目上限是硬的：relaxed 只放区域，新闻/类目封顶不绕（供给不足靠精选补位）。
+            if (!relaxed || totalAfter <= FIRST_SCREEN_WINDOW) {
                 val window = minOf(totalAfter, FIRST_SCREEN_WINDOW).coerceAtLeast(6)
-                // 新闻类目再压低至约 1/4，非新闻占多数；其余类目/区域约 1/3。
-                val categoryCap = if (categoryOf(item) == "新闻") {
-                    ceil(window / 4.0).toInt().coerceAtLeast(1)
+                // 新闻（含时事/报道/地缘）≤1/4 向下取整，非新闻占多数；其余类目约 1/3。
+                val categoryCap = if (canonicalCategory(item) == HotCategory.NEWS) {
+                    maxOf(1, window / 4)
                 } else {
                     ceil(window / 3.0).toInt().coerceAtLeast(2)
                 }
@@ -220,7 +427,7 @@ object HotFeedFilter {
                 } else {
                     batchRegion[regionOf(item)] ?: 0
                 }
-                if (inWindowRegion >= regionCap) return false
+                if (!relaxed && inWindowRegion >= regionCap) return false
             }
             return true
         }
@@ -254,7 +461,7 @@ object HotFeedFilter {
         funnel?.let {
             it.picked += picked.size
             it.first20Categories = (displayed + picked).take(FIRST_SCREEN_WINDOW)
-                .groupingBy { item -> item.sourceLabel.substringAfter('·', item.sourceLabel).ifBlank { "其他" } }
+                .groupingBy { item -> canonicalCategory(item).name }
                 .eachCount()
             it.pickedZh += picked.count { item -> item.language == PoolLanguage.ZH }
             it.pickedEn += picked.count { item -> item.language == PoolLanguage.EN }
@@ -351,6 +558,13 @@ object HotFeedFilter {
         if (video.duration !in MIN_DURATION_SEC..MAX_DURATION_SEC) return Reject.DURATION
         val haystack = (video.title + " " + video.channelName + " " + video.tags.joinToString(" ")).lowercase()
         if (NOISE_WORDS.any { haystack.contains(it) }) return Reject.NOISE
+        // 纯链接帖：标题以链接为主体无信息量。
+        val titleTrimmed = video.title.trim()
+        if (titleTrimmed.startsWith("http://") || titleTrimmed.startsWith("https://") ||
+            titleTrimmed.count { it == '/' } >= 4 && titleTrimmed.length < 80
+        ) {
+            return Reject.NOISE
+        }
         if (video.timestamp > 0) {
             val age = nowMs - video.timestamp
             if (age < -DAY_MS || age > windowDays * DAY_MS) return Reject.STALE

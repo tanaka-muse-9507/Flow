@@ -174,7 +174,7 @@ class RegionalHotViewModel
                 fillOnceIfNeeded(fresh)
                 if (fresh.isNotEmpty() || displayed.isEmpty()) {
                     displayed.clear()
-                    displayed.addAll(fresh)
+                    displayed.addAll(HotFeedFilter.rebalanceFirstScreen(fresh))
                     fromCache = false
                 }
                 loading = false
@@ -203,6 +203,9 @@ class RegionalHotViewModel
             degradeIfNeeded(displayed)
             awaitCuratedCandidates(deadlineMs, displayed)
             fillOnceIfNeeded(displayed)
+            // 定版前首屏强制均衡：分轮增量冻结序在此一次重排，定版后不再动。
+            val rebalanced = HotFeedFilter.rebalanceFirstScreen(displayed)
+            displayed.clear(); displayed.addAll(rebalanced)
             loading = false
             publish(
                 settled = true,
@@ -247,7 +250,8 @@ class RegionalHotViewModel
             if (items.isEmpty() || System.currentTimeMillis() - savedAt > CACHE_MAX_AGE_MS) return
             val excluded = excludedIds()
             displayed.clear()
-            displayed.addAll(items.filter { it.video.id !in excluded })
+            // 缓存旧序（step10 新闻占满）载入即重排均衡，不直出。
+            displayed.addAll(HotFeedFilter.rebalanceFirstScreen(items.filter { it.video.id !in excluded }))
             fromCache = displayed.isNotEmpty()
         }
 
@@ -369,6 +373,10 @@ class RegionalHotViewModel
                 appendFromPool(into, targetDisplayed)
                 // 刷新走临时列表时不发布半成品,定版后一次原子替换。
                 if (into === displayed) {
+                    if (!_state.value.settled) {
+                        val rebalanced = HotFeedFilter.rebalanceFirstScreen(displayed)
+                        displayed.clear(); displayed.addAll(rebalanced)
+                    }
                     publish(
                         settled = _state.value.settled,
                         loadingMore = _state.value.loadingMore,

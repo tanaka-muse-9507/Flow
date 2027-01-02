@@ -17,40 +17,41 @@ data class HotQuery(
  * 避免每天同词同结果。旧 7 词保留为种子并入池中。
  */
 object HotQueryPool {
+    // 词表均衡：新闻 3/14，其余科技/财经/人文/生活多数（step11，旧表新闻向约 10/14）。
     val zh: List<HotQuery> =
         listOf(
-            HotQuery("香港 新闻 分析", "港澳台·新闻", PoolLanguage.ZH),
-            HotQuery("台灣 新聞 深度", "港澳台·新闻", PoolLanguage.ZH),
-            HotQuery("澳門 新聞 專題", "港澳台·新闻", PoolLanguage.ZH),
+            HotQuery("香港 台灣 新闻 分析", "港澳台·新闻", PoolLanguage.ZH),
             HotQuery("中国 内地 时事 深度 分析", "内地·时事", PoolLanguage.ZH),
             HotQuery("美国 华语 新闻 分析", "美国·新闻", PoolLanguage.ZH),
-            HotQuery("财经 新闻 分析 长视频", "财经·分析", PoolLanguage.ZH),
-            HotQuery("科技 新闻 深度 解析", "科技·深度", PoolLanguage.ZH),
-            HotQuery("纪录片 人文 深度 长视频", "人文·纪录片", PoolLanguage.ZH),
-            HotQuery("國際 新聞 分析 專題", "国际·新闻", PoolLanguage.ZH),
-            HotQuery("台灣 科技 產業 分析", "港澳台·科技", PoolLanguage.ZH),
-            HotQuery("香港 财经 市场 分析", "港澳台·财经", PoolLanguage.ZH),
-            HotQuery("历史 人文 纪录片 讲解", "人文·历史", PoolLanguage.ZH),
+            HotQuery("AI 大模型 产品 深度 解析 个人", "科技·深度", PoolLanguage.ZH),
+            HotQuery("台灣 芯片 半導體 產業 深度", "港澳台·科技", PoolLanguage.ZH),
             HotQuery("科学 普及 深度 讲解 长视频", "科学·讲解", PoolLanguage.ZH),
-            HotQuery("社会 观察 深度 报道", "社会·报道", PoolLanguage.ZH),
+            HotQuery("股市 财报 公司 投资 分析", "财经·分析", PoolLanguage.ZH),
+            HotQuery("港股 台股 美股 市场 复盘", "港澳台·财经", PoolLanguage.ZH),
+            HotQuery("纪录片 人文 深度 长视频", "人文·纪录片", PoolLanguage.ZH),
+            HotQuery("历史 人文 纪录片 讲解", "人文·历史", PoolLanguage.ZH),
+            HotQuery("社会 观察 人文 纪录片", "人文·社会", PoolLanguage.ZH),
+            HotQuery("美食 探店 生活 纪录片 长视频", "生活·美食", PoolLanguage.ZH),
+            HotQuery("旅行 生活 深度 纪录片", "生活·旅行", PoolLanguage.ZH),
+            HotQuery("健康 生活 科学 讲解 长视频", "生活·健康", PoolLanguage.ZH),
         )
 
     val en: List<HotQuery> =
         listOf(
             HotQuery("US news analysis today", "US·新闻", PoolLanguage.EN),
             HotQuery("UK news analysis today", "UK·新闻", PoolLanguage.EN),
-            HotQuery("global technology news documentary", "全球·科技", PoolLanguage.EN),
-            HotQuery("China economy technology analysis documentary", "内地·财经", PoolLanguage.EN),
-            HotQuery("Taiwan Hong Kong society documentary", "港澳台·社会", PoolLanguage.EN),
-            HotQuery("world economy analysis documentary", "全球·财经", PoolLanguage.EN),
-            HotQuery("science documentary explained long form", "科学·纪录片", PoolLanguage.EN),
-            HotQuery("history documentary deep dive", "人文·历史", PoolLanguage.EN),
             HotQuery("geopolitics analysis documentary", "国际·地缘", PoolLanguage.EN),
-            HotQuery("technology industry analysis documentary", "科技·产业", PoolLanguage.EN),
-            HotQuery("climate science documentary explained", "科学·气候", PoolLanguage.EN),
-            HotQuery("business markets analysis today", "财经·市场", PoolLanguage.EN),
-            HotQuery("culture society documentary essay", "人文·社会", PoolLanguage.EN),
+            HotQuery("AI product deep dive explained creator", "全球·科技", PoolLanguage.EN),
+            HotQuery("semiconductor chip industry deep dive", "科技·产业", PoolLanguage.EN),
             HotQuery("space science documentary explained", "科学·太空", PoolLanguage.EN),
+            HotQuery("stock market earnings investing analysis", "全球·财经", PoolLanguage.EN),
+            HotQuery("company business model investing deep dive", "财经·市场", PoolLanguage.EN),
+            HotQuery("history documentary deep dive", "人文·历史", PoolLanguage.EN),
+            HotQuery("culture society documentary essay", "人文·社会", PoolLanguage.EN),
+            HotQuery("Taiwan Hong Kong society documentary", "港澳台·社会", PoolLanguage.EN),
+            HotQuery("food travel documentary long form", "生活·美食", PoolLanguage.EN),
+            HotQuery("slow living travel documentary essay", "生活·旅行", PoolLanguage.EN),
+            HotQuery("climate science documentary explained", "科学·气候", PoolLanguage.EN),
         )
 
     /** 按日轮换：中英各旋转起点后交错，保证首批中英均衡且每天子集不同。 */
@@ -65,10 +66,29 @@ object HotQueryPool {
         }
         val zhRotated = rotate(zh, (epochDay % zh.size).toInt())
         val enRotated = rotate(en, ((epochDay * 5 + 3) % en.size).toInt())
-        val out = mutableListOf<HotQuery>()
+        val merged = mutableListOf<HotQuery>()
         for (i in 0 until maxOf(zhRotated.size, enRotated.size)) {
-            zhRotated.getOrNull(i)?.let(out::add)
-            enRotated.getOrNull(i)?.let(out::add)
+            zhRotated.getOrNull(i)?.let(merged::add)
+            enRotated.getOrNull(i)?.let(merged::add)
+        }
+        // 类目轮转：首轮抓取非新闻多数，防新闻源先到冻结首屏。
+        fun bucket(q: HotQuery): Int =
+            when (HotFeedFilter.canonicalCategory(HotItem(Video(id = "", title = "", channelName = "", channelId = "", thumbnailUrl = "", duration = 0, viewCount = 0, uploadDate = ""), HotSource.EXTERNAL_RECOMMENDATION, sourceLabel = q.label))) {
+                HotCategory.TECH -> 0
+                HotCategory.FINANCE -> 1
+                HotCategory.HUMANITIES -> 2
+                HotCategory.LIFE -> 3
+                HotCategory.NEWS -> 4
+                HotCategory.OTHER -> 5
+            }
+        val queues = merged.groupBy { bucket(it) }.mapValues { ArrayDeque(it.value) }
+        val out = mutableListOf<HotQuery>()
+        while (out.size < merged.size) {
+            var progressed = false
+            for (b in 0..5) {
+                queues[b]?.removeFirstOrNull()?.let { out.add(it); progressed = true }
+            }
+            if (!progressed) break
         }
         return out
     }

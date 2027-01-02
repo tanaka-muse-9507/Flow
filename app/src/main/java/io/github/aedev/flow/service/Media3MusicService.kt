@@ -1665,7 +1665,11 @@ class Media3MusicService : MediaLibraryService() {
             "music final failure id=$mediaId retries=${retryCountMap[mediaId] ?: 0} " +
                 "state=${player.playbackState} pos=${player.currentPosition} buffered=${player.bufferedPosition}",
         )
-        notifyMusicWarning(warning)
+        val diagCode =
+            "M-" + (io.github.aedev.flow.player.stream.InnerTubeVideoStreamExtractor.blockOf(mediaId)?.name
+                ?: if (io.github.aedev.flow.player.stream.InnerTubeVideoStreamExtractor.isGone(mediaId)) "GONE" else "RESOLVE") +
+                "-r" + (retryCountMap[mediaId] ?: 0) + "-s" + player.playbackState
+        notifyMusicWarning("$warning\n诊断码：$diagCode（点右侧复制）")
         bufferingWaitStartMs.remove(mediaId)
         retryCountMap.remove(mediaId)
         lastPlaybackErrorAtMap.remove(mediaId)

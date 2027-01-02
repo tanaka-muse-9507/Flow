@@ -1,6 +1,10 @@
 package io.github.aedev.flow.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -65,10 +69,16 @@ internal fun FlowAppSideEffects(
     LaunchedEffect(snackbarHostState) {
         EnhancedMusicPlayerManager.playbackWarnings.collectLatest { message ->
             snackbarHostState.currentSnackbarData?.dismiss()
-            snackbarHostState.showSnackbar(
-                message = message,
-                duration = SnackbarDuration.Long,
-            )
+            val result =
+                snackbarHostState.showSnackbar(
+                    message = message,
+                    actionLabel = if (message.contains("诊断码")) "复制诊断码" else null,
+                    duration = SnackbarDuration.Long,
+                )
+            if (result == SnackbarResult.ActionPerformed) {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("liuguang-diag", message))
+            }
         }
     }
 }

@@ -329,6 +329,17 @@ object InnerTubeVideoStreamExtractor {
             }
         }
 
+        // 1b) Music (audioOnly): label/kids tracks are UNPLAYABLE on app clients and
+        // TV_TIZEN is their only direct source; SABR PoToken minting ahead of it burned
+        // the whole music resolve budget before TV was ever reached (step11).
+        if (audioOnly && !liveDetected[0] && !tvAsked) {
+            tvAsked = true
+            TizenStreamResolver.resolve(videoId, failureReasons)?.let {
+                PlayerDiagnostics.logWarning(TAG, "extract OK $videoId via TV_TIZEN mode=DIRECT/music-first")
+                return it
+            }
+        }
+
         // 2) Durable path: web client + BotGuard PoToken + SABR. Ranked above every remaining
         // direct client because it is the only other path whose token Flow can actually mint —
         // the clients below it are all served unattested and can be cut off mid-playback.

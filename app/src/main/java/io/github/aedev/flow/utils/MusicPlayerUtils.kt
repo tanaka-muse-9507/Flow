@@ -61,7 +61,7 @@ object MusicPlayerUtils {
     // calls and pre-roll wait have no bound of their own, and an unbounded resolve is a spinner
     // that never turns into an error. This is the budget for the whole resolve, moved-song
     // detours included: per-attempt budgets stacked to minutes of 0:00 buffering.
-    private const val RESOLVE_TIMEOUT_MS = 25_000L
+    private const val RESOLVE_TIMEOUT_MS = 45_000L
 
     data class PlaybackData(
         val audioConfig: PlayerResponse.PlayerConfig.AudioConfig?,
@@ -214,7 +214,7 @@ object MusicPlayerUtils {
         videoId: String,
         hurry: Deferred<Unit>,
     ): VideoExtractionResult {
-        // One 25s budget for the whole resolve: extraction, the moved-song lookup
+        // One 45s budget for the whole resolve: extraction, the moved-song lookup
         // (MovedCandidates + MovedSongs.find network calls) and the target extraction
         // all draw from the same deadline, nothing runs past it.
         val deadlineMs = System.currentTimeMillis() + RESOLVE_TIMEOUT_MS
@@ -281,9 +281,23 @@ object MusicPlayerUtils {
         val startTime = System.currentTimeMillis()
         return runCatching {
             val extraction = extract()
-            val format =
-                findBestAudioFormat(extraction.audioFormats, loadAudioSelectionPreferences(), excludedItags)
+            val prefs = loadAudioSelectionPreferences()
+            var format =
+                findBestAudioFormat(extraction.audioFormats, prefs, excludedItags)
                     ?: throw IOException("No playable audio format for $videoId via ${extraction.usedClient.clientName}")
+            // 取流探活：range 请求验证 URL 真能出数据，403/空响应就换下一个格式，
+            // 不把死链交给播放器重试到放弃（刘若英《當愛在靠近》类厂牌曲）。
+            val triedItags = mutableSetOf<Int>()
+            while (true) {
+                val url = format.url
+                if (url.isNullOrEmpty() || probeStreamUrl(url)) break
+                triedItags += format.itag
+                Log.w(TAG, "music probe failed $videoId itag=${format.itag}, trying next format")
+                PlayerDiagnostics.logWarning(TAG, "music probe failed $videoId itag=${format.itag}")
+                format = findBestAudioFormat(extraction.audioFormats, prefs, excludedItags + triedItags)
+                    ?: throw IOException("All audio formats probe-failed for $videoId")
+                if (format.itag in triedItags) break
+            }
             val streamUrl = format.url ?: throw IOException("Audio format ${format.itag} of $videoId has no url")
             val response = extraction.playerResponse
 
@@ -364,7 +378,10 @@ object MusicPlayerUtils {
         }
     }
 
-    private fun PlayerResponse.StreamingData.Format.audioQualityScore(): Int = audioBitrate() + if (mimeType.contains("webm")) 10_240 else 0
+    // 不再给 webm/opus 加分：厂牌曲目 opus 流在部分网络/设备上 403 或解码失败，
+    // 同码率优先 m4a（itag 140 族）兼容性最好，先出声再谈音质。
+    private fun PlayerResponse.StreamingData.Format.audioQualityScore(): Int =
+        audioBitrate() + if (mimeType.contains("mp4a")) 10_240 else 0
 
     private fun PlayerResponse.StreamingData.Format.audioBitrate(): Int = averageBitrate?.takeIf { it > 0 } ?: bitrate
 
@@ -393,6 +410,22 @@ object MusicPlayerUtils {
     }
 
     private const val MEDIUM_BITRATE_TARGET = 128_000
+
+    /** Range 探活：2xx 且有数据才算活；异常/403 判死换格式。 */
+    private fun probeStreamUrl(url: String): Boolean =
+        runCatching {
+            val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+            conn.connectTimeout = 6_000
+            conn.readTimeout = 6_000
+            conn.setRequestProperty("Range", "bytes=0-1023")
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0")
+            try {
+                val code = conn.responseCode
+                code in 200..299 && conn.inputStream.use { it.read() >= 0 }
+            } finally {
+                conn.disconnect()
+            }
+        }.getOrDefault(false)
 }
 
 /** The music resolve outlived its budget; the player is told so rather than left buffering. */

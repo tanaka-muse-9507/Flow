@@ -205,6 +205,7 @@ class EnhancedPlayerManager private constructor() {
     private var subtitleDelayVideoId: String? = null
     private val _subtitleLoadFailedEvent = MutableSharedFlow<SubtitleLoadFailure>(extraBufferCapacity = 1)
     private var currentVideoStream: VideoStream? = null
+    private var lastSubtitleReloadMs: Long = 0L
     private var currentAudioStream: AudioStream? = null
         set(value) {
             field = value
@@ -822,15 +823,24 @@ class EnhancedPlayerManager private constructor() {
                                 binding.videoId == currentVideoId &&
                                 subtitleTracks.isSelected(binding)
                         if (matches) {
-                            Log.d(TAG, "Subtitle translation ready, refreshing track lang=${binding.languageTag}")
-                            trackSelector?.let { subtitleTracks.refresh(it) }
-                            // 原地刷新兜底：tracks 回调若未触发，延迟再 apply 一次，
-                            // 翻译完成不需退出重进才变双语。
-                            scope.launch {
-                                kotlinx.coroutines.delay(700)
-                                if (binding.videoId == currentVideoId && subtitleTracks.isSelected(binding)) {
-                                    applySubtitleTrackSelection()
-                                }
+                            // 真根因：SingleSampleMediaSource 只在 prepare 时加载一次，
+                            // 禁用/启用文本轨与微 seek 都不会重开 DataSource，译文永远上不了屏，
+                            // 退出重进才双语。翻译完成必须原地重载媒体源（保位置/播放态），
+                            // 重开后 TranslatingDataSource 命中已译缓存直接双语。
+                            val nowMs = System.currentTimeMillis()
+                            if (nowMs - lastSubtitleReloadMs < 15_000L) {
+                                Log.d(TAG, "Subtitle translation ready, reload throttled lang=${binding.languageTag}")
+                            } else {
+                                lastSubtitleReloadMs = nowMs
+                                val position = player?.currentPosition ?: 0L
+                                val resume = player?.playWhenReady ?: true
+                                Log.d(TAG, "Subtitle translation ready, reloading in place lang=${binding.languageTag} pos=$position")
+                                loadMediaInternal(
+                                    currentVideoStream,
+                                    currentAudioStream,
+                                    preservePosition = position.takeIf { it > 0L },
+                                    playWhenReady = resume,
+                                )
                             }
                         } else {
                             SubtitleDiagnostics.refreshRejected.incrementAndGet()

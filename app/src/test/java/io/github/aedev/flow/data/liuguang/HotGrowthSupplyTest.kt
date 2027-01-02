@@ -143,6 +143,56 @@ class HotGrowthSupplyTest {
     }
 
     @Test
+    fun hotFirstScreenNewsCappedAndBalanced() {
+        // step11 回归：时事/报道/地缘与新闻同计，首屏新闻 ≤1/4、非新闻多数。
+        val labels = listOf(
+            "内地·时事", "美国·新闻", "US·新闻", "UK·新闻", "国际·地缘", "社会·报道",
+            "港澳台·新闻", "内地·时事", "美国·新闻", "国际·新闻",
+        )
+        val news = labels.mapIndexed { i, label ->
+            HotItem(
+                video("n$i", "news-chan-$i", title = "时政长视频标题第${i}期"),
+                HotSource.EXTERNAL_RECOMMENDATION, PoolLanguage.ZH, label,
+            )
+        }
+        val nonNewsLabels = listOf("科技·深度", "财经·分析", "人文·纪录片", "生活·美食")
+        val nonNews = (0 until 30).map { i ->
+            HotItem(
+                video(
+                    "t$i", "chan-$i",
+                    title = if (i % 2 == 0) "科技财经人文长视频第${i}期" else "Long form documentary number $i",
+                ),
+                HotSource.EXTERNAL_RECOMMENDATION,
+                if (i % 2 == 0) PoolLanguage.ZH else PoolLanguage.EN,
+                nonNewsLabels[i % nonNewsLabels.size],
+            )
+        }
+        val picked = HotFeedFilter.selectBatch(news + nonNews, emptySet(), emptyList(), 20, now)
+        val first20 = HotFeedFilter.rebalanceFirstScreen(picked).take(20)
+        val newsCount = first20.count { HotFeedFilter.canonicalCategory(it) == HotCategory.NEWS }
+        assertTrue("first20 news=$newsCount", newsCount <= 5)
+        assertTrue(first20.take(8).count { HotFeedFilter.canonicalCategory(it) == HotCategory.NEWS } <= 2)
+        assertTrue(newsCount * 2 < first20.size)
+        // 缓存旧序新闻占满：重排后首屏 8 条新闻 ≤2。
+        val cached = news + nonNews.take(20)
+        val rebalanced = HotFeedFilter.rebalanceFirstScreen(cached)
+        assertTrue(rebalanced.take(8).count { HotFeedFilter.canonicalCategory(it) == HotCategory.NEWS } <= 2)
+        assertTrue(rebalanced.take(20).count { HotFeedFilter.canonicalCategory(it) == HotCategory.NEWS } <= 5)
+    }
+
+    @Test
+    fun politicalVentingAndCryptoFilteredNeutralKept() {
+        fun reason(title: String) =
+            HotFeedFilter.rejectReason(video("v", "c", title = title), now, 14)
+        assertEquals(HotFeedFilter.Reject.NOISE, reason("抹黑中国唱衰崩溃的站队宣泄长视频"))
+        assertEquals(HotFeedFilter.Reject.NOISE, reason("币圈带单比特币暴富长视频"))
+        assertEquals(HotFeedFilter.Reject.NOISE, reason("https://example.com/some/link"))
+        // 中立拆解动机利益留下。
+        assertEquals(null, reason("拆解各方动机与利益的时政分析长视频"))
+        assertEquals(null, reason("科技产业供应链深度解析长视频"))
+    }
+
+    @Test
     fun growthCardsMergeEvidenceAndObserveSeeds() {
         val evidence =
             listOf(
@@ -159,5 +209,32 @@ class HotGrowthSupplyTest {
         assertTrue(cards.none { it.targetChannelKey == "zh-banfo" })
         assertTrue(cards.any { it.targetChannelKey == "obs-bulianglin" && it.observeSeed })
         assertEquals(1, GrowthSupply.trialCards(cards, totalShown = 24).size)
+    }
+
+    @Test
+    fun threeTierPersonalFirstProMediaNewsOnlyInstitutionOut() {
+        fun item(id: String, channel: String, title: String, label: String) = HotItem(
+            video(id, "chan-$id", title = title).copy(channelName = channel),
+            HotSource.EXTERNAL_RECOMMENDATION, PoolLanguage.ZH, label,
+        )
+        // 个人博主财经/科技可进；机构号财经不进；BBC 只进新闻不进财经。
+        val personalFinance = item("p1", "小明聊投资", "台股财报与公司投资分析长视频", "港澳台·财经")
+        val institutionFinance = item("i1", "第一财经", "台股财报与公司投资分析长视频", "内地·财经")
+        val bbcNews = item("b1", "BBC News 中文", "国际时政新闻分析长视频", "国际·新闻")
+        val bbcFinance = item("b2", "BBC News 中文", "台股财报与公司投资分析长视频", "国际·财经")
+        val tvNews = item("t1", "某电视台新闻", "国际时政新闻分析长视频", "内地·新闻")
+        assertEquals(HotTier.PERSONAL, HotFeedFilter.tierOf(personalFinance))
+        assertTrue(HotFeedFilter.tierAllowed(personalFinance))
+        assertTrue(!HotFeedFilter.tierAllowed(institutionFinance))
+        assertTrue(HotFeedFilter.tierAllowed(bbcNews))
+        assertTrue(!HotFeedFilter.tierAllowed(bbcFinance))
+        assertTrue(!HotFeedFilter.tierAllowed(tvNews))
+        // 宏观叙事纪录片不算财经。
+        val macro = item("m1", "个人纪录片作者", "中国经济宏观叙事纪录片长视频", "内地·财经")
+        assertEquals(HotCategory.HUMANITIES, HotFeedFilter.canonicalCategory(macro))
+        // 夜盘台股是财经不是科技；BBC 不标 US。
+        val night = item("n1", "个人财经博主", "夜盘跌509点台股杀千点分析", "港澳台·科技")
+        assertEquals(HotCategory.FINANCE, HotFeedFilter.canonicalCategory(night))
+        assertTrue(HotFeedFilter.relabel(bbcNews).sourceLabel.startsWith("国际"))
     }
 }
