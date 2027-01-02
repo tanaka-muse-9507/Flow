@@ -287,6 +287,16 @@ object InnerTubeVideoStreamExtractor {
             }
         }
 
+        // 0b) Music audioOnly:TV_TIZEN 先行。label/kids 轨 app 客户端 UNPLAYABLE,
+        // 先走 fast clients 只烧解析预算(step14 音乐仍 0:00 深挖)。
+        if (audioOnly && !tvAsked && preferred == null) {
+            tvAsked = true
+            TizenStreamResolver.resolve(videoId, failureReasons, liveDetected)?.let {
+                PlayerDiagnostics.logWarning(TAG, "extract OK $videoId via TV_TIZEN mode=DIRECT/music-tv-first")
+                return it
+            }
+        }
+
         // 1) Fast path: token-free clients with direct URLs. Skipped while GVS is enforcing
         // attestation on them — without that memory the ladder walks into the same refusal on
         // every single video, which is what "every video stops at a minute" looks like.

@@ -206,6 +206,10 @@ object EnhancedMusicPlayerManager {
     private val _playbackWarnings = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val playbackWarnings: SharedFlow<String> = _playbackWarnings.asSharedFlow()
 
+    /** 播放页常显诊断码:失败当场可见可复制,不靠一闪而过的 snackbar(step13 承诺兑现)。 */
+    private val _musicDiagnostic = MutableStateFlow<String?>(null)
+    val musicDiagnostic: StateFlow<String?> = _musicDiagnostic.asStateFlow()
+
     /** Emitted after every seek, however it was asked for, so other devices hear the new position at once. */
     private val _seekEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -702,7 +706,12 @@ object EnhancedMusicPlayerManager {
     }
 
     fun showPlaybackWarning(message: String) {
+        if (message.contains("诊断码")) _musicDiagnostic.value = message
         _playbackWarnings.tryEmit(message)
+    }
+
+    fun clearMusicDiagnostic() {
+        _musicDiagnostic.value = null
     }
 
     fun playTrack(

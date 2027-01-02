@@ -163,7 +163,7 @@ class Media3MusicService : MediaLibraryService() {
 
         // A song still buffering with no progress after this long is treated as failed rather
         // than left spinning: resolve hangs and loader retries never raise onPlayerError.
-        private const val BUFFERING_WATCHDOG_MS = 25_000L
+        private const val BUFFERING_WATCHDOG_MS = 12_000L
         private const val MAX_WATCHDOG_RECOVERIES = 2
 
         // Slow-drip renewals share one total buffering budget per song: a buffer that
@@ -1244,6 +1244,12 @@ class Media3MusicService : MediaLibraryService() {
         recoveringListenId = videoSwitch.listenId(mediaId)
 
         Log.e(TAG, "Playback error for $mediaId: ${error.errorCodeName} (code=${error.errorCode})", error)
+        // 失败当场亮诊断码(不等重试耗尽):分类供真机对照。
+        notifyMusicWarning(
+            getString(R.string.music_playback_warning_generic) +
+                "\n诊断码：M-ERR-" + (getHttpResponseCode(error)?.let { "HTTP$it" } ?: error.errorCodeName) +
+                "-r" + (retryCountMap[mediaId] ?: 0) + "（点右侧复制）",
+        )
         // Only format-shaped failures blacklist the itag; a network drop is not its fault.
         val httpCode = getHttpResponseCode(error)
         val decoderFailure =
