@@ -31,9 +31,9 @@ import io.github.aedev.flow.ui.screens.equalizer.EqualizerScreen
 import io.github.aedev.flow.ui.screens.history.HISTORY_FILTER_ARG
 import io.github.aedev.flow.ui.screens.history.HISTORY_ROUTE_PATTERN
 import io.github.aedev.flow.ui.screens.history.HistoryScreen
-import io.github.aedev.flow.ui.screens.history.UNFINISHED_HISTORY_ROUTE
 import io.github.aedev.flow.ui.screens.home.HomeScreen
 import io.github.aedev.flow.ui.screens.home.HomeViewModel
+import io.github.aedev.flow.ui.screens.home.LiuguangFeedMode
 import io.github.aedev.flow.ui.screens.library.LibraryScreen
 import io.github.aedev.flow.ui.screens.music.sharedMusicPlayerViewModel
 import io.github.aedev.flow.ui.screens.notifications.NotificationScreen
@@ -88,6 +88,28 @@ fun NavGraphBuilder.flowAppGraph(
         if (searchIsTab()) navController.navigateToTab(FlowTab.Search, defaultStartRoute) else navController.navigate("search")
     }
 
+    // History rows resume from the saved position; local files play from disk.
+    val onHistoryVideoClick: (io.github.aedev.flow.data.music.model.MusicTrack) -> Unit = { track ->
+        val deviceFile = LocalMediaIds.videoUri(track.videoId)
+        if (deviceFile != null) {
+            playerViewModel.playLocalVideo(
+                Video(
+                    id = track.videoId,
+                    title = track.title,
+                    channelName = track.artist,
+                    channelId = "",
+                    thumbnailUrl = deviceFile.toString(),
+                    duration = track.duration,
+                    viewCount = 0,
+                    uploadDate = "",
+                ),
+                deviceFile.toString(),
+            )
+        } else {
+            playerViewModel.playFromHistory(track.toVideo())
+        }
+    }
+
     // =============================================
     // ONBOARDING (First-time user experience)
     // =============================================
@@ -109,21 +131,37 @@ fun NavGraphBuilder.flowAppGraph(
                     playerViewModel.playVideo(it)
                 }
             },
-            onContinueWatchingClick = playerViewModel::playFromHistory,
             onOpenPreview = { video, positionMs -> playerViewModel.playVideo(video, startPositionMs = positionMs) },
             onShortClick = { source ->
                 navController.openShortsOrPlayer(source, disableShortsPlayer)
             },
             onSearchClick = openSearch,
             showSearchAction = showTopBarSearch(),
-            onNavigateToHistory = {
-                navController.navigate(UNFINISHED_HISTORY_ROUTE)
-            },
             onOpenShortsFeed = {
                 navController.openShorts(ShortsQueueSource.Feed)
             },
             onPlayMix = { videos, title -> playerViewModel.playPlaylist(videos, 0, title, false) },
             onOpenDownloads = openDownloads,
+            viewModel = homeViewModel,
+        )
+    }
+
+    page("hot") {
+        HomeScreen(
+            onVideoClick = { video ->
+                navController.openVideoOrShorts(video, disableShortsPlayer) {
+                    playerViewModel.playVideo(it)
+                }
+            },
+            onOpenPreview = { video, positionMs -> playerViewModel.playVideo(video, startPositionMs = positionMs) },
+            onShortClick = { source ->
+                navController.openShortsOrPlayer(source, disableShortsPlayer)
+            },
+            onSearchClick = openSearch,
+            showSearchAction = showTopBarSearch(),
+            onPlayMix = { videos, title -> playerViewModel.playPlaylist(videos, 0, title, false) },
+            onOpenDownloads = openDownloads,
+            feedMode = LiuguangFeedMode.HOT,
             viewModel = homeViewModel,
         )
     }
@@ -207,7 +245,23 @@ fun NavGraphBuilder.flowAppGraph(
         )
     }
 
+    // 流光:底栏「历史」直达历史页(含继续播放筛选);原媒体库 shelves 降为二级页,入口在历史页顶栏。
     page("library") {
+        val musicPlayerViewModel = sharedMusicPlayerViewModel()
+        HistoryScreen(
+            onVideoClick = onHistoryVideoClick,
+            onOpenLibraryShelves = { navController.navigate("libraryShelves") },
+            onShortsQueue = { source ->
+                navController.openShortsOrPlayer(source, disableShortsPlayer)
+            },
+            onMusicClick = { track, queue ->
+                musicPlayerViewModel.loadAndPlayTrack(track, queue, "History")
+                onMusicStarted()
+            },
+        )
+    }
+
+    page("libraryShelves") {
         val musicPlayerViewModel = sharedMusicPlayerViewModel()
         val downloadsSourceName =
             androidx.compose.ui.res.stringResource(
@@ -216,8 +270,9 @@ fun NavGraphBuilder.flowAppGraph(
         LibraryScreen(
             onOpenRecap = { period -> navController.navigate(period?.let { RecapRoutes.story(it) } ?: RecapRoutes.stats()) },
             onNavigateToHistory = {
-                navController.navigate("history")
+                navController.popBackStack()
             },
+            onBackClick = { navController.popBackStack() },
             onNavigateToPlaylists = { kind ->
                 navController.navigate(if (kind == null) "playlists" else "playlists?kind=${kind.name}")
             },
@@ -459,25 +514,7 @@ fun NavGraphBuilder.flowAppGraph(
     ) {
         val musicPlayerViewModel = sharedMusicPlayerViewModel()
         HistoryScreen(
-            onVideoClick = { track ->
-                val deviceFile = LocalMediaIds.videoUri(track.videoId)
-                if (deviceFile != null) {
-                    val video =
-                        io.github.aedev.flow.data.model.Video(
-                            id = track.videoId,
-                            title = track.title,
-                            channelName = track.artist,
-                            channelId = "",
-                            thumbnailUrl = deviceFile.toString(),
-                            duration = track.duration,
-                            viewCount = 0,
-                            uploadDate = "",
-                        )
-                    playerViewModel.playLocalVideo(video, deviceFile.toString())
-                } else {
-                    playerViewModel.playFromHistory(track.toVideo())
-                }
-            },
+            onVideoClick = onHistoryVideoClick,
             onShortsQueue = { source ->
                 navController.openShortsOrPlayer(source, disableShortsPlayer)
             },

@@ -2,27 +2,27 @@ package io.github.aedev.flow.ui.components.shared.card
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.ui.components.shared.ChannelAvatarStack
 import io.github.aedev.flow.ui.components.shared.LocalDpadNavigation
 import io.github.aedev.flow.ui.components.shared.videoMetadataLine
 import io.github.aedev.flow.ui.theme.cardTitle
-import io.github.aedev.flow.ui.theme.cardTitleSmall
 
 /**
  * The thumbnail across the full width with the details beneath: feeds and grids. A dense card has no
@@ -57,55 +57,23 @@ internal fun VideoCardStacked(
             isUpcoming = video.isUpcoming,
             shape = stackedThumbnailShape(dense, fullBleed),
             modifier = Modifier.fillMaxWidth(),
+            onMoreClick = { state.sheets.showQuickActions = true },
+            sourceLabel = rememberAiListLabel(video) ?: reason,
         )
 
-        if (dense) {
-            StackedCardText(
-                video = video,
-                state = state,
-                showChannel = showChannel,
-                reason = reason,
-                dense = true,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = DenseDetailsTopPadding, bottom = DenseDetailsBottomPadding),
-            )
-        } else {
-            // The avatar's 48 dp target overhangs its 40 dp image by 4 dp, so the row gives those 4 dp back
-            // and the avatar still lines up where it always has.
-            CardDetailsRow(
-                spacing = if (showChannel) 8.dp else 12.dp,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(start = if (showChannel) 8.dp else 12.dp, top = 12.dp, bottom = 12.dp),
-                avatar = {
-                    if (showChannel) {
-                        ChannelAvatarStack(
-                            urls = state.avatarUrls,
-                            contentDescription = state.channelName,
-                            avatarSize = VideoCardDefaults.AvatarSize,
-                            modifier =
-                                Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .clip(CircleShape)
-                                    .videoCardChannelClickable(state),
-                        )
-                    }
-                },
-                actions = {
-                    VideoCardSideActions(
-                        state = state,
-                        showWatched = false,
-                        onWatched = actions.onWatched,
-                        alignTo = 12.dp,
-                    )
-                },
-            ) {
-                StackedCardText(video = video, state = state, showChannel = showChannel, reason = reason, dense = false)
-            }
-        }
+        StackedCardText(
+            video = video,
+            state = state,
+            showChannel = showChannel,
+            dense = dense,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        top = if (dense) DenseDetailsTopPadding else RegularDetailsTopPadding,
+                        bottom = if (dense) DenseDetailsBottomPadding else RegularDetailsBottomPadding,
+                    ),
+        )
 
         if (!dense && !LocalDpadNavigation.current && (cardPreferences.actionsEnabled || cardPreferences.markWatchedEnabled)) {
             VideoCardFeedback(
@@ -130,7 +98,6 @@ private fun StackedCardText(
     video: Video,
     state: VideoCardState,
     showChannel: Boolean,
-    reason: String?,
     dense: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -140,33 +107,128 @@ private fun StackedCardText(
     ) {
         Text(
             text = state.title,
-            style = if (dense) MaterialTheme.typography.cardTitleSmall else MaterialTheme.typography.cardTitle,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-
-        Text(
-            text =
-                videoMetadataLine(
-                    video = video,
-                    isUpcoming = video.isUpcoming,
-                    channelName = state.channelName,
-                    includeChannel = showChannel,
-                ),
-            style = MaterialTheme.typography.bodySmall,
-            color =
-                if (video.isUpcoming) {
-                    MaterialTheme.colorScheme.primary
+            style =
+                if (dense) {
+                    // 流光双列: serif title only, 14sp/1.25, full card width, two lines exactly so
+                    // neighbouring cards stay the same height whatever the title length.
+                    MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp, lineHeight = 17.5.sp, letterSpacing = 0.sp)
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    MaterialTheme.typography.cardTitle
                 },
-            maxLines = if (dense) 1 else 2,
+            color = MaterialTheme.colorScheme.onSurface,
+            minLines = if (dense) 2 else 1,
+            maxLines = 2,
+            modifier = Modifier.fillMaxWidth(),
             overflow = TextOverflow.Ellipsis,
         )
 
-        MembersOnlyLabel(video)
-        (rememberAiListLabel(video) ?: reason)?.let { CardReasonLabel(it) }
+        // 元数据:双列频道名独占一行完整显示;宽卡单行频道名可省略保尾段。
+        val metadataTail =
+            videoMetadataLine(
+                video = video,
+                isUpcoming = video.isUpcoming,
+                channelName = state.channelName,
+                includeChannel = false,
+                compactViews = dense,
+            )
+        val metadataStyle =
+            if (dense) {
+                MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.sp)
+            } else {
+                MaterialTheme.typography.bodySmall
+            }
+        val metadataColor =
+            if (video.isUpcoming) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+        // 双列窄卡:频道名优先完整显示独占一行,播放·时间换到第二行,
+        // 不再 TES…/林… 截断频道名保尾段(Tanaka 20:32)。
+        if (dense && showChannel && state.channelName.isNotBlank()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+            ) {
+                if (state.avatarUrls.isNotEmpty()) {
+                    ChannelAvatarStack(
+                        urls = state.avatarUrls,
+                        contentDescription = state.channelName,
+                        avatarSize = MetadataAvatarSize,
+                        modifier = Modifier.size(MetadataAvatarSize).videoCardChannelClickable(state),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = state.channelName,
+                        style = metadataStyle,
+                        color = metadataColor,
+                        minLines = 1,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        text = listOf(metadataTail, video.membersOnlyText)
+                            .filter { !it.isNullOrBlank() }
+                            .joinToString(" \u00b7 "),
+                        style = metadataStyle,
+                        color = metadataColor,
+                        minLines = 1,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Clip,
+                    )
+                }
+            }
+            return@Column
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (showChannel && state.avatarUrls.isNotEmpty()) {
+                ChannelAvatarStack(
+                    urls = state.avatarUrls,
+                    contentDescription = state.channelName,
+                    avatarSize = MetadataAvatarSize,
+                    modifier = Modifier.size(MetadataAvatarSize).videoCardChannelClickable(state),
+                )
+                Spacer(Modifier.width(6.dp))
+            }
+            if (showChannel && state.channelName.isNotBlank()) {
+                Text(
+                    text = state.channelName,
+                    style = metadataStyle,
+                    color = metadataColor,
+                    minLines = 1,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (metadataTail.isNotBlank()) {
+                    Text(
+                        text = " \u00b7 ",
+                        style = metadataStyle,
+                        color = metadataColor,
+                        maxLines = 1,
+                    )
+                }
+            }
+            Text(
+                text =
+                    listOf(metadataTail, video.membersOnlyText)
+                        .filter { !it.isNullOrBlank() }
+                        .joinToString(" \u00b7 "),
+                style = metadataStyle,
+                color = metadataColor,
+                minLines = 1,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+            )
+        }
     }
 }
 
@@ -184,6 +246,9 @@ internal fun stackedThumbnailShape(
 private val DenseTextSpacing = 2.dp
 private val DenseDetailsTopPadding = 6.dp
 private val DenseDetailsBottomPadding = 8.dp
+private val RegularDetailsTopPadding = 10.dp
+private val RegularDetailsBottomPadding = 12.dp
+private val MetadataAvatarSize = 20.dp
 
 /** Whether [width] holds the avatar, the menu and a title of at least [minTitleWidth] side by side. */
 internal fun showsAvatarBesideTitle(
@@ -193,48 +258,3 @@ internal fun showsAvatarBesideTitle(
     gap: Int,
     minTitleWidth: Int,
 ): Boolean = avatarWidth > 0 && width - actionsWidth - gap - avatarWidth - gap >= minTitleWidth
-
-/** Narrower than this, a title beside the avatar wraps to a few letters a line. */
-private val MinTitleWidth = 80.dp
-
-/**
- * The details under the thumbnail: avatar, text, then the menu. A card too narrow for a readable
- * title beside the avatar, such as three cards across a phone, leaves the avatar out; the channel
- * name is still in the line under the title.
- */
-@Composable
-private fun CardDetailsRow(
-    spacing: Dp,
-    avatar: @Composable () -> Unit,
-    actions: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    text: @Composable () -> Unit,
-) {
-    Layout(
-        contents = listOf(avatar, text, actions),
-        modifier = modifier,
-    ) { (avatarMeasurables, textMeasurables, actionMeasurables), constraints ->
-        val width = constraints.maxWidth
-        val gap = spacing.roundToPx()
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val actionPlaceables = actionMeasurables.map { it.measure(loose) }
-        val actionsWidth = actionPlaceables.maxOfOrNull { it.width } ?: 0
-        val avatarPlaceables = avatarMeasurables.map { it.measure(loose) }
-        val avatarWidth = avatarPlaceables.maxOfOrNull { it.width } ?: 0
-        val showAvatar = showsAvatarBesideTitle(width, avatarWidth, actionsWidth, gap, MinTitleWidth.roundToPx())
-        val textX = if (showAvatar) avatarWidth + gap else 0
-        val textWidth = (width - actionsWidth - gap - textX).coerceAtLeast(0)
-        val textPlaceables = textMeasurables.map { it.measure(loose.copy(minWidth = textWidth, maxWidth = textWidth)) }
-        val height =
-            maxOf(
-                textPlaceables.maxOfOrNull { it.height } ?: 0,
-                if (showAvatar) avatarPlaceables.maxOfOrNull { it.height } ?: 0 else 0,
-                actionPlaceables.maxOfOrNull { it.height } ?: 0,
-            ).coerceIn(constraints.minHeight, constraints.maxHeight)
-        layout(width, height) {
-            if (showAvatar) avatarPlaceables.forEach { it.placeRelative(0, 0) }
-            textPlaceables.forEach { it.placeRelative(textX, 0) }
-            actionPlaceables.forEach { it.placeRelative(width - actionsWidth, 0) }
-        }
-    }
-}

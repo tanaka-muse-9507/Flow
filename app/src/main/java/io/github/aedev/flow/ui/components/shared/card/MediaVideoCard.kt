@@ -20,8 +20,8 @@ enum class VideoCardDensity {
     Regular,
 
     /**
-     * Three cards across a phone: a stacked card drops the avatar and the ⋮ button, whose menu the
-     * long press still opens, and gives the title the full width. A row keeps its look and takes
+     * Two or more cards across a phone: a stacked card drops the avatar, moves the ⋮ button onto
+     * the thumbnail corner, and gives the title the full width. A row keeps its look and takes
      * only the narrower inset, so it lines up with the dense cards above it.
      */
     Dense,

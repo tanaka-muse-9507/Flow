@@ -1,6 +1,9 @@
 package io.github.aedev.flow.ui.screens.home
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import android.util.Log
+import io.github.aedev.flow.data.liuguang.HomeRssSupply
 import io.github.aedev.flow.data.local.HomeFeedCacheRepository
 import io.github.aedev.flow.data.local.SubscriptionRepository
 import io.github.aedev.flow.data.model.Video
@@ -31,6 +34,7 @@ internal class HomeLateMerges(
     private val neighbourChannels: NeighbourChannelsRepository,
     private val feedSources: HomeFeedSources,
     private val persistentHomeFeedCache: HomeFeedCacheRepository,
+    private val homeRssSupply: HomeRssSupply,
 ) {
     private companion object {
         const val MAX_SAVED_SEEDS = 5
@@ -46,6 +50,7 @@ internal class HomeLateMerges(
     private val uiState = session.uiState
     private var subsTopUpJob: Job? = null
     private var channelMemoryJob: Job? = null
+    private var liuguangJob: Job? = null
     private var neighbourJob: Job? = null
     private var savedInterestJob: Job? = null
     private var laterRelatedJob: Job? = null
@@ -53,6 +58,7 @@ internal class HomeLateMerges(
     fun cancelStoreRefreshes() {
         subsTopUpJob?.cancel()
         channelMemoryJob?.cancel()
+        liuguangJob?.cancel()
     }
 
     fun cancelSavedInterest() {
@@ -134,6 +140,93 @@ internal class HomeLateMerges(
             persistentHomeFeedCache.saveLastFeed(it, uiState.value.origins)
             Log.d(HOME_LOG_TAG, "Subscription top-up added $added uploads below the viewport")
         }
+    }
+
+    /**
+     * 流光预制池 RSS 供给:首屏后取一轮中英 5/5、最新优先的种子池新片,
+     * 以 1:1 密度插到视口下方,不动已看的卡,也不占原有 lane 配额。
+     */
+    fun startLiuguangRssSupply() {
+        if (liuguangJob?.isActive == true) return
+        liuguangJob =
+            scope.launch(PerformanceDispatcher.networkIO) {
+                val result =
+                    try {
+                        homeRssSupply.supply()
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: Exception) {
+                        Log.d(HOME_LOG_TAG, "Liuguang RSS supply failed: ${error.message}")
+                        io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.homeSupplySettled.value = true
+                        return@launch
+                    }
+                io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.diagSupplyCount = result.videos.size
+                fun logResult(added: Int) {
+                    Log.d(
+                        HOME_LOG_TAG,
+                        "Liuguang RSS attempted=${result.attemptedChannels} fetched=${result.fetchedChannels} " +
+                            "failed=${result.failedChannels} candidates=${result.candidateCount} " +
+                            "zh=${result.zhCount} en=${result.enCount} added=$added",
+                    )
+                }
+                if (result.videos.isEmpty()) {
+                    logResult(0)
+                    io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.homeSupplySettled.value = true
+                    return@launch
+                }
+                val exclusions = session.feedExclusions()
+                val onScreen = uiState.value.videos.mapTo(HashSet()) { it.id }
+                // RSS 无时长(duration=0),不能走要求 duration>0 的 filterValid。
+                val late =
+                    result.videos
+                        .filterNot(exclusions::hidesFromRecommendations)
+                        .filterWatched(session.watchedVideoIds.value)
+                        .filterNot { it.id in onScreen }
+                if (late.isEmpty()) {
+                    logResult(0)
+                    io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.homeSupplySettled.value = true
+                    return@launch
+                }
+                var merged: List<Video>? = null
+                var added = 0
+                uiState.update { state ->
+                    added = 0
+                    // 首页为空时预制供给必须能上屏（旧守卫把供给整批丢弃）；仅 wave1 加载中等待合并。
+                    // step13:缓存已上屏且 wave1 加载中也合并种子,不整批丢弃。
+                    // At the top the seed pool must reach the first screen (5:5), not hide below
+                    // the viewport; deeper in the feed keep the no-shift below-viewport merge.
+                    val updated =
+                        if (session.lastVisibleVideoIndex <= LATE_SUBS_MIN_INDEX) {
+                            // Step4: seed pool leads the first screen; recommendations only fill
+                            // in after the seeds, never interleaved ahead of them.
+                            val existing = state.videos.mapTo(HashSet()) { it.id }
+                            val seeds = late.filterNot { it.id in existing }.distinctBy { it.id }
+                            val seedIds = seeds.mapTo(HashSet()) { it.id }
+                            val cachedSeeds =
+                                state.videos.filter {
+                                    !it.isShortLike() && it.id !in seedIds &&
+                                        state.origins[it.id]?.kind == HomeCardOrigin.Kind.LIUGUANG_SEED
+                                }
+                            val cachedSeedIds = cachedSeeds.mapTo(HashSet()) { it.id }
+                            seeds + cachedSeeds +
+                                state.videos.filterNot { it.isShortLike() || it.id in seedIds || it.id in cachedSeedIds }
+                        } else {
+                            val below = session.lastVisibleVideoIndex.coerceAtLeast(LATE_SUBS_MIN_INDEX)
+                            insertBelowViewport(state.videos, late, below, spacing = 1)
+                        }
+                    val existingIds = state.videos.mapTo(HashSet()) { it.id }
+                    val addedIds = updated.map { it.id }.filterNot { it in existingIds }.toSet()
+                    if (addedIds.isEmpty()) return@update state
+                    added = addedIds.size
+                    merged = updated
+                    HomeFeedCache.update(updated, state.shorts)
+                    val joined = addedIds.associateWith { HomeCardOrigin.liuguangSeed }.entered(HomeCardOrigin.Entry.LATER)
+                    state.copy(videos = updated, origins = state.origins + joined)
+                }
+                merged?.let { persistentHomeFeedCache.saveLastFeed(it, uiState.value.origins) }
+                io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.homeSupplySettled.value = true
+                logResult(added)
+            }
     }
 
     /**

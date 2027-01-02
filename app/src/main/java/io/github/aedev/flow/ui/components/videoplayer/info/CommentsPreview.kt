@@ -35,17 +35,29 @@ internal fun CommentsPreview(
     totalText: String? = null,
     showPreviewText: Boolean = true,
     isDisabled: Boolean = false,
+    glass: Boolean = false,
 ) {
     val disabledContent = MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_CONTENT_ALPHA)
     Surface(
         onClick = onClick,
         enabled = !isDisabled,
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        shape = if (glass) DetailGlassShape else RoundedCornerShape(12.dp),
+        color =
+            if (glass) {
+                detailGlassContainerColor(MaterialTheme.colorScheme, DetailGlassTier.Comments)
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            },
+        border =
+            if (glass) {
+                detailGlassBorder(MaterialTheme.colorScheme, DetailGlassTier.Comments)
+            } else {
+                null
+            },
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = DetailGlassOuterPadding, vertical = if (glass) 4.dp else 8.dp),
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

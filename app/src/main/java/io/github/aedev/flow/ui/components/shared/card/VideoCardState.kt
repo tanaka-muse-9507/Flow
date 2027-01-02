@@ -33,6 +33,7 @@ import io.github.aedev.flow.ui.components.LocalDeArrow
 import io.github.aedev.flow.ui.components.layout.navigation.MediaNavigator
 import io.github.aedev.flow.ui.components.rememberDeArrowLookup
 import io.github.aedev.flow.ui.components.shared.LocalArtworkColors
+import io.github.aedev.flow.ui.components.shared.rememberChineseText
 import io.github.aedev.flow.ui.components.shared.LocalThumbnailQuality
 import io.github.aedev.flow.ui.components.shared.LocalYouTubeFramesOnly
 import io.github.aedev.flow.ui.components.shared.quickactions.QuickActionsViewModel
@@ -321,7 +322,7 @@ internal fun rememberVideoCardState(video: Video): VideoCardState {
     val channelName = rememberCollaboratorChannelDisplayName(video.channelName, collaborators)
     val watchProgress = rememberWatchProgress(video.id)
     val sheets = remember { VideoCardSheetState() }
-    val title = deArrow?.title ?: originalTitle ?: video.title
+    val title = rememberChineseText(deArrow?.title ?: originalTitle ?: video.title)
     val deArrowTitle = deArrow?.title != null
     val deArrowFrameUrl = deArrow?.thumbnailUrl
     val showReminderBadge = if (video.isUpcoming) rememberHasReminder(video.id) else false

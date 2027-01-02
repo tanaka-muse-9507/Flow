@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Flow</string>
-    <string name="app_launcher_name" translatable="false">Flow</string>
-    <string name="subscriptions_search_placeholder">Search subscriptions ...</string>
+    <string name="app_name">流光</string>
+    <string name="liuguang_slogan">Videos, as easy as listening to music.</string>
+    <string name="app_launcher_name" translatable="false">流光</string>
+    <string name="subscriptions_search_placeholder">Search following ...</string>
     <string name="subscriptions_sort_label">Sort channels</string>
     <string name="subscriptions_sort_default">Default</string>
     <string name="subscriptions_sort_name">Name (A–Z)</string>
@@ -12,12 +13,12 @@
     <string name="subscriptions_unpin_channel">Unpin</string>
     <string name="subscriptions_open_channel">Open channel</string>
     <string name="subscriptions_pinned_section">Pinned</string>
-    <string name="top_bar_subscriptions_title">Subscriptions</string>
+    <string name="top_bar_subscriptions_title">Recommendations</string>
     <string name="top_bar_close_search">Close search</string>
     <string name="view_all_button_label">All</string>
-    <string name="subscribed">Subscribed</string>
-    <string name="no_subscriptions_yet">No Subscriptions Yet</string>
-    <string name="empty_subscriptions_body">Subscribe to channels to see their latest videos here</string>
+    <string name="subscribed">Following</string>
+    <string name="no_subscriptions_yet">No Following Yet</string>
+    <string name="empty_subscriptions_body">Follow to channels to see their latest videos here</string>
     <string name="home_refresh_feed">Refresh Feed</string>
     <string name="home_load_more_failed">Couldn\'t load more videos</string>
     <string name="home_load_more_failed_body">Check your connection</string>
@@ -28,8 +29,8 @@
         <item quantity="other">Refreshing %1$d of %2$d channels</item>
     </plurals>
     <plurals name="subscriptions_refresh_checks_template">
-        <item quantity="one">Checking %1$d of %2$d channel for Shorts and live</item>
-        <item quantity="other">Checking %1$d of %2$d channels for Shorts and live</item>
+        <item quantity="one">Checking %1$d of %2$d channel for  live</item>
+        <item quantity="other">Checking %1$d of %2$d channels for  live</item>
     </plurals>
     <plurals name="subscriptions_last_refreshed_template">
         <item quantity="one">Last refreshed %1$s - %2$d video checked</item>
@@ -42,7 +43,7 @@
     </plurals>
     <string name="subscriptions_failed_channels_copy_logs">Copy logs</string>
     <string name="content_settings_channel_group_badge_title">Show group on channel avatars</string>
-    <string name="content_settings_channel_group_badge_subtitle">Label avatars with their subscription group</string>
+    <string name="content_settings_channel_group_badge_subtitle">Label avatars with their following group</string>
     <string name="channel_add_to_group">Add to group</string>
     <string name="channel_groups_sheet_title">Channel groups</string>
     <string name="channel_groups_empty">No groups yet</string>
@@ -52,10 +53,10 @@
     <string name="copy_logs">Copy logs</string>
     <string name="logs_copied">Logs copied</string>
     <string name="logs_copy_failed">Couldn\'t copy logs</string>
-    <string name="channel_error_log_clip_label">Flow channel error log</string>
-    <string name="shorts">Shorts</string>
+    <string name="channel_error_log_clip_label">流光 channel error log</string>
+    <string name="shorts">Videos</string>
     <string name="failed_to_load_channel">Failed to load channel</string>
-    <string name="subscribers">Subscribers</string>
+    <string name="subscribers">Followers</string>
     <string name="collaborators">Collaborators</string>
     <string name="collaborator">Collaborator</string>
     <string name="conjunction_and">and</string>
@@ -72,7 +73,7 @@
     <string name="library_music_playlists_label">Music Playlists</string>
     <string name="library_music_playlists_subtitle">Your music collections</string>
     <string name="library_liked_videos_label">Likes</string>
-    <string name="library_saved_shorts_label">Saved Shorts</string>
+    <string name="library_saved_shorts_label">Saved videos</string>
     <string name="library_watch_later_label">Watch Later</string>
     <string name="library_downloads_label">Downloads</string>
     <string name="library_local_media_label">Local media</string>
@@ -84,7 +85,7 @@
     <string name="local_media_empty_title">No %1$s found</string>
     <string name="local_media_empty_body">Videos and music stored on this device will appear here.</string>
     <string name="local_media_permission_title">Permission needed</string>
-    <string name="local_media_permission_body">Allow access to your media so Flow can find and play local videos and music.</string>
+    <string name="local_media_permission_body">Allow access to your media so 流光 can find and play local videos and music.</string>
     <string name="local_media_grant">Grant access</string>
     <string name="library_settings_data_header"><![CDATA[Settings & Data]]></string>
     <string name="library_manage_data_label">Manage Data</string>
@@ -105,7 +106,7 @@
     <string name="history_no_results">No matching history</string>
     <string name="history_no_results_body">Try a different search or filter</string>
     <string name="history_tab_videos">Videos</string>
-    <string name="history_tab_shorts">Shorts</string>
+    <string name="history_tab_shorts">Videos</string>
     <string name="history_tab_local_videos">Local videos</string>
     <string name="history_tab_local_music">Local music</string>
     <string name="history_tab_unfinished">Unfinished</string>
@@ -323,7 +324,7 @@
     <string name="cover_shape_soft_burst">Soft burst</string>
     <string name="cover_shape_boom">Boom</string>
     <string name="cover_shape_soft_boom">Soft boom</string>
-    <string name="cover_shape_flower">Flower</string>
+    <string name="cover_shape_flower">流光er</string>
     <string name="cover_shape_puffy">Puffy</string>
     <string name="cover_shape_puffy_diamond">Puffy diamond</string>
     <string name="cover_shape_pixel_circle">Pixel circle</string>
@@ -478,14 +479,14 @@
     <string name="audio_info_not_available">Audio stream information not available yet.</string>
     <string name="undo">Undo</string>
     <string name="video_bar_closed">Video closed</string>
-    <string name="subscribed_to">Subscribed to %s</string>
-    <string name="unsubscribed_from">Unsubscribed from %s</string>
-    <string name="unsubscribe">Unsubscribe</string>
+    <string name="subscribed_to">Following %s</string>
+    <string name="unsubscribed_from">Unfollowed %s</string>
+    <string name="unsubscribe">Unfollow</string>
     <string name="share_video">Share video</string>
     <string name="check_out_video_template">Check out this video: %1$s\nhttps://youtube.com/watch?v=%2$s</string>
     <string name="share_link_only_template">https://youtube.com/watch?v=%1$s</string>
-    <string name="check_out_short_template">Check out this short: %1$s\nhttps://youtube.com/shorts/%2$s</string>
-    <string name="link_not_supported">Flow can\'t open this kind of link</string>
+    <string name="check_out_short_template">Check out this short: %1$s\nhttps://youtube.com/videos/%2$s</string>
+    <string name="link_not_supported">流光 can\'t open this kind of link</string>
     <string name="content_settings_share_without_text_title">Share links without text</string>
     <string name="content_settings_share_without_text_subtitle">Share just the video link, without the “Check out this video” message</string>
     <string name="related_videos">Related Videos</string>
@@ -495,9 +496,9 @@
     <string name="video_marked_not_interested">Video marked as not interested</string>
     <string name="play_mode_suggestion_title">Play Mode Suggestion</string>
     <string name="play_mode_suggestion_body">This video is less than 2 minutes long. Would you like to switch to a specialized player?</string>
-    <string name="shorts_player">Shorts Player</string>
+    <string name="shorts_player">Videos Player</string>
     <string name="music_player">Music Player</string>
-    <string name="music_service_disabled">Music can\'t play. Flow\'s music service is turned off on this device.</string>
+    <string name="music_service_disabled">Music can\'t play. 流光\'s music service is turned off on this device.</string>
     <plurals name="channels_count">
         <item quantity="one">%d channel</item>
         <item quantity="other">%d channels</item>
@@ -590,11 +591,11 @@
     <string name="copied_to_clipboard">Copied %1$s</string>
     <string name="unknown">Unknown</string>
     <string name="subscriptions_quick_access_title">Quick access</string>
-    <string name="subscriptions_compact_header">Jump into your latest subscribed channels.</string>
+    <string name="subscriptions_compact_header">Jump into your latest followed channels.</string>
     <string name="subscriptions_compact_header_with_music">Music channels are marked inline so the feed stays compact.</string>
     <string name="subscriptions_music_chip_label">Music</string>
-    <string name="subscriptions_music_badge_cd">Music subscription</string>
-    <string name="no_subscriptions_found">No subscriptions found</string>
+    <string name="subscriptions_music_badge_cd">Music channel</string>
+    <string name="no_subscriptions_found">No following found</string>
     <!-- Live chat -->
     <string name="live_chat">Live chat</string>
     <string name="chat_replay">Chat replay</string>
@@ -682,13 +683,15 @@
     <string name="new_update_available">New Update Available</string>
     <string name="update_available_template">%1$s is now available</string>
     <string name="release_notes">RELEASE NOTES</string>
-    <string name="update_flow">Update Flow</string>
+    <string name="update_flow">Update 流光</string>
     <string name="maybe_later">Maybe later</string>
     <!-- Navigation -->
     <string name="nav_home">Home</string>
-    <string name="nav_shorts">Shorts</string>
+    <string name="nav_shorts">Videos</string>
+    <string name="nav_hot">Hot</string>
+    <string name="hot_empty">热门暂时没有内容，下拉重试</string>
     <string name="nav_music">Music</string>
-    <string name="nav_subs">Subs</string>
+    <string name="nav_subs">Recommended</string>
     <string name="nav_library">Library</string>
     <string name="notifications">Notifications</string>
     <string name="subscription_bell_alerts_off">Alerts for new videos are off</string>
@@ -763,7 +766,7 @@
     <string name="channel_links">Links</string>
     <string name="artist">Artist</string>
     <string name="playlist">Playlist</string>
-    <string name="app_name_uppercase">FLOW</string>
+    <string name="app_name_uppercase">流光</string>
     <string name="notification_badge_9_plus">9+</string>
     <string name="personalized_feed">Your personalized feed</string>
     <plurals name="videos_curated_template">
@@ -771,8 +774,8 @@
         <item quantity="other">%1$d videos curated just for you</item>
     </plurals>
     <string name="import_newpipe_backup">Import NewPipe Backup</string>
-    <string name="importing_from_backup">Importing subscriptions from NewPipe backup...</string>
-    <string name="search_subscriptions">Search Subscriptions</string>
+    <string name="importing_from_backup">Importing following from NewPipe backup...</string>
+    <string name="search_subscriptions">Search Following</string>
     <!-- Subscription Groups -->
     <string name="group_all">All</string>
     <string name="group_ungrouped">Ungrouped</string>
@@ -788,9 +791,9 @@
     <string name="group_show_in_all_hidden">Hidden groups stay out of All</string>
     <string name="search_channels_hint">Search channels…</string>
     <string name="toggle_view_mode">Toggle View Mode</string>
-    <string name="unsubscribed_from_template">Unsubscribed from %1$s</string>
-    <string name="hide_channel_shorts">Hide Shorts from this channel</string>
-    <string name="show_channel_shorts">Show Shorts from this channel</string>
+    <string name="unsubscribed_from_template">Unfollowed %1$s</string>
+    <string name="hide_channel_shorts">Hide videos from this channel</string>
+    <string name="show_channel_shorts">Show videos from this channel</string>
     <plurals name="course_lessons_count">
         <item quantity="one">Course · %d lesson</item>
         <item quantity="other">Course · %d lessons</item>
@@ -809,7 +812,7 @@
     </plurals>
     <plurals name="shorts_count_template">
         <item quantity="one">%1$d Short</item>
-        <item quantity="other">%1$d Shorts</item>
+        <item quantity="other">%1$d videos</item>
     </plurals>
     <!-- Library section counts that mix videos and music, e.g. history and likes -->
     <plurals name="library_items_count">
@@ -823,11 +826,11 @@
     <string name="you">You</string>
     <string name="empty_downloads">No downloads yet</string>
     <string name="downloads_recover_title">Find downloads from an earlier install</string>
-    <string name="downloads_recover_body">Flow saves downloads in Download/Flow and Music/Flow. To list the files an earlier install saved there, allow access to videos and audio.</string>
+    <string name="downloads_recover_body">流光 saves downloads in Download/流光 and Music/流光. To list the files an earlier install saved there, allow access to videos and audio.</string>
     <string name="downloads_recover_allow">Allow access</string>
     <string name="downloads_recover_dismiss">Not now</string>
     <string name="downloads_folder_lost_title">Choose your download folder again</string>
-    <string name="downloads_folder_lost_body">Flow lost access to the folder you picked for downloads, as happens after a reinstall. Choose it again to find your earlier downloads and keep saving there.</string>
+    <string name="downloads_folder_lost_body">流光 lost access to the folder you picked for downloads, as happens after a reinstall. Choose it again to find your earlier downloads and keep saving there.</string>
     <string name="downloads_folder_lost_choose">Choose folder</string>
     <plurals name="downloads_recovered_count">
         <item quantity="one">Found %d download from an earlier install</item>
@@ -955,7 +958,7 @@
         <item quantity="other">%d notes deleted</item>
     </plurals>
     <string name="notes_empty_title">No notes yet</string>
-    <string name="notes_empty_body">Add one from a video\'s Note button or a channel\'s subscribe menu. Times like 12:34 become links.</string>
+    <string name="notes_empty_body">Add one from a video\'s Note button or a channel\'s follow menu. Times like 12:34 become links.</string>
     <string name="notes_no_match_title">No notes match</string>
     <string name="notes_no_match_body">Try other words or another filter</string>
     <string name="notes_pick_title">Pick a note to read it here</string>
@@ -981,9 +984,9 @@
     <string name="channel_post_image_count">%1$d / %2$d</string>
     <string name="channel_post_poll_votes">%1$s</string>
     <string name="channel_avatar">Channel avatar</string>
-    <string name="subscribe">Subscribe</string>
+    <string name="subscribe">Follow</string>
     <string name="unlike">Unlike</string>
-    <string name="tab_shorts">Shorts</string>
+    <string name="tab_shorts">Videos</string>
     <string name="tab_live">Live</string>
     <string name="tab_playlists">Playlists</string>
     <string name="tab_about">About</string>
@@ -998,9 +1001,9 @@
     <string name="post_load_failed">Couldn\'t load this post</string>
     <string name="end_of_queue">End of queue</string>
     <string name="no_videos_found">No videos found</string>
-    <string name="no_shorts_found">No shorts found</string>
+    <string name="no_shorts_found">No videos found</string>
     <string name="no_playlists_found">No playlists found</string>
-    <string name="subscribers_count_template">%1$s subscribers</string>
+    <string name="subscribers_count_template">%1$s followers</string>
     <string name="views_count_short_template">%1$s views</string>
     <string name="live_watching_short_template">%1$s watching</string>
     <!-- Channel Search -->
@@ -1049,18 +1052,18 @@
     <string name="delete">Delete</string>
     <string name="dismiss">Dismiss</string>
     <string name="peace_and_quiet">Peace and quiet</string>
-    <string name="notifications_empty_body">You\'re all caught up! New updates from your subscriptions will appear here.</string>
+    <string name="notifications_empty_body">You\'re all caught up! New updates from your following will appear here.</string>
     <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
-    <string name="settings_flow_engine_header">Flow Engine</string>
+    <string name="settings_flow_engine_header">流光 engine</string>
     <string name="settings_active_learning">ACTIVE LEARNING</string>
-    <string name="settings_reset_brain_title">Reset Flow Personality?</string>
-    <string name="settings_reset_brain_body">This erases your Flow Brain profile.\n\n• Learned topics are forgotten.\n• Personality traits reset.\n• Recommendations go back to default.\n\nThis cannot be undone.</string>
+    <string name="settings_reset_brain_title">Reset 流光 Personality?</string>
+    <string name="settings_reset_brain_body">This erases your 流光 profile profile.\n\n• Learned topics are forgotten.\n• Personality traits reset.\n• Recommendations go back to default.\n\nThis cannot be undone.</string>
     <string name="settings_reset_everything">Reset Everything</string>
     <string name="settings_analyzing_interactions">Analyzing your interactions...</string>
     <string name="settings_view_analytics">View Analytics</string>
     <!-- Deep Flow Mode -->
-    <string name="deep_flow_mode_title">Deep Flow Mode</string>
+    <string name="deep_flow_mode_title">Deep Focus mode</string>
     <string name="deep_flow_mode_subtitle">Pause learning and search history</string>
     <string name="deep_flow_learning_paused">LEARNING PAUSED</string>
     <string name="deep_flow_expires_in">Expires in %s</string>
@@ -1068,18 +1071,18 @@
     <string name="deep_flow_expire_duration_subtitle">Learning resumes automatically after %s</string>
     <string name="deep_flow_save_history_title">Save to watch history</string>
     <string name="deep_flow_save_history_subtitle">Keep watch history without teaching recommendations</string>
-    <string name="deep_flow_scrobble_title">Scrobble during Deep Flow</string>
-    <string name="taste_learning_paused">Deep Flow is on, learning is paused</string>
+    <string name="deep_flow_scrobble_title">Scrobble during Deep Focus</string>
+    <string name="taste_learning_paused">Deep Focus is on, learning is paused</string>
     <string name="deep_flow_scrobble_subtitle">Keep sending listens to Last.fm, Libre.fm and ListenBrainz</string>
     <string name="deep_flow_on_search_title">Show on search</string>
-    <string name="deep_flow_on_search_subtitle">A Deep Flow switch above recent searches</string>
-    <string name="deep_flow_long_press_hint">Long-press the Flow logo or name on Home to switch Deep Flow</string>
+    <string name="deep_flow_on_search_subtitle">A Deep Focus switch above recent searches</string>
+    <string name="deep_flow_long_press_hint">Long-press the 流光 logo or name on Home to switch Deep Focus</string>
     <string name="deep_flow_dialog_title">Pause Duration</string>
     <string name="deep_flow_dialog_body">How long should learning stay paused?</string>
-    <string name="deep_flow_enabled_message">Deep Flow enabled</string>
-    <string name="deep_flow_disabled_message">Deep Flow disabled</string>
-    <string name="deep_flow_expired_message">Deep Flow timer ended</string>
-    <string name="deep_flow_active_until_disabled">Deep Flow stays active until you turn it off</string>
+    <string name="deep_flow_enabled_message">Deep Focus enabled</string>
+    <string name="deep_flow_disabled_message">Deep Focus disabled</string>
+    <string name="deep_flow_expired_message">Deep Focus timer ended</string>
+    <string name="deep_flow_active_until_disabled">Deep Focus stays active until you turn it off</string>
     <string name="deep_flow_duration_never">Never</string>
     <string name="deep_flow_duration_1h">1 hour</string>
     <string name="deep_flow_duration_2h">2 hours</string>
@@ -1098,16 +1101,16 @@
     <string name="settings_header_about">About</string>
     <string name="settings_header_notifications">Notifications</string>
     <string name="settings_item_notifications">Notification Preferences</string>
-    <string name="settings_item_notifications_subtitle">Control which notifications Flow can send</string>
+    <string name="settings_item_notifications_subtitle">Control which notifications 流光 can send</string>
     <string name="notif_settings_title">Notification Preferences</string>
     <string name="notif_type_new_videos">New Videos</string>
-    <string name="notif_type_new_videos_subtitle">Notify when subscribed channels upload new videos</string>
+    <string name="notif_type_new_videos_subtitle">Notify when followed channels upload new videos</string>
     <string name="notif_inbox_title">Inbox</string>
-    <string name="notif_inbox_all">All subscriptions</string>
+    <string name="notif_inbox_all">All following</string>
     <string name="notif_inbox_belled">Channels with the bell on</string>
     <string name="notif_inbox_dialog_body">Phone notifications still follow each channel\'s bell.</string>
-    <string name="notif_type_shorts">Shorts</string>
-    <string name="notif_type_shorts_subtitle">Include Shorts in new-video alerts from subscriptions</string>
+    <string name="notif_type_shorts">Videos</string>
+    <string name="notif_type_shorts_subtitle">Include videos in new-video alerts from following</string>
     <string name="notif_type_scheduled">Scheduled streams and premieres</string>
     <string name="notif_type_scheduled_subtitle">When off, you only get an alert when they start</string>
     <string name="notif_type_downloads">Download Notifications</string>
@@ -1115,22 +1118,22 @@
     <string name="notif_type_reminders">Screen Time Reminders</string>
     <string name="notif_type_reminders_subtitle">Bedtime and break reminders from Time Management</string>
     <string name="notif_type_updates">App Updates</string>
-    <string name="notif_type_updates_subtitle">Get notified when a new version of Flow is available</string>
+    <string name="notif_type_updates_subtitle">Get notified when a new version of 流光 is available</string>
     <string name="notif_type_general">General Notifications</string>
     <string name="notif_type_general_subtitle">Miscellaneous app alerts and announcements</string>
     <string name="notif_system_settings">System Notification Settings</string>
     <string name="notif_system_settings_subtitle">Open Android settings to manage per-channel permissions</string>
     <string name="notif_check_interval_section_header">Feed Check Schedule</string>
     <string name="notif_master_toggle">Enable notifications</string>
-    <string name="notif_master_toggle_subtitle">Let Flow check for new videos in the background</string>
+    <string name="notif_master_toggle_subtitle">Let 流光 check for new videos in the background</string>
     <string name="notif_background_restricted_title">Background checks are restricted</string>
-    <string name="notif_background_restricted_subtitle">Android blocks checks while Flow is closed. Tap to allow background activity.</string>
+    <string name="notif_background_restricted_subtitle">Android blocks checks while 流光 is closed. Tap to allow background activity.</string>
     <string name="notif_check_interval">New Video Check Interval</string>
     <string name="notif_check_interval_subtitle_template">Check every %s</string>
     <string name="notif_check_interval_disabled">Background notification checks are disabled</string>
     <string name="notif_check_interval_off_new_videos">Off while New Videos is off</string>
     <string name="notif_check_interval_dialog_title">Check Interval</string>
-    <string name="notif_check_interval_dialog_body">How often Flow checks your subscriptions for new videos.</string>
+    <string name="notif_check_interval_dialog_body">How often 流光 checks your following for new videos.</string>
     <string name="notif_interval_15m">15 minutes</string>
     <string name="notif_interval_30m">30 minutes</string>
     <string name="notif_interval_1h">1 hour</string>
@@ -1141,7 +1144,7 @@
     <string name="notif_interval_24h">24 hours</string>
     <string name="settings_item_theme">Theme</string>
     <string name="settings_item_app_icon">App Icon</string>
-    <string name="settings_item_app_icon_subtitle">Customize your launcher icon</string>
+    <string name="settings_item_app_icon_subtitle">流光</string>
     <string name="settings_item_content_prefs">Content Preferences</string>
     <string name="settings_item_content_prefs_subtitle">Block topics you don\'t want to see</string>
     <string name="settings_item_player">Player Settings</string>
@@ -1167,10 +1170,10 @@
     <string name="settings_item_export_data_subtitle">Backup your data</string>
     <string name="settings_item_import_data">Import Data</string>
     <string name="settings_item_import_data_subtitle">Restore from backup or import from other apps</string>
-    <string name="settings_item_about_flow">About Flow</string>
+    <string name="settings_item_about_flow">About 流光</string>
     <string name="settings_item_about_flow_subtitle">Version, License, Contributors</string>
-    <string name="settings_item_support">Support &amp; Donations</string>
-    <string name="settings_item_support_subtitle">Help support the development of Flow</string>
+    <string name="settings_item_support">Support 流光</string>
+    <string name="settings_item_support_subtitle">流光 is a personal-use app</string>
     <string name="settings_region_dialog_title">Select Region</string>
     <string name="settings_language_dialog_title">Select App Language</string>
     <string name="settings_language_system_default">System default</string>
@@ -1178,7 +1181,7 @@
     <string name="settings_export_failed">Export failed: %1$s</string>
     <!-- Appearance Screen -->
     <string name="appearance_title">Appearance</string>
-    <string name="appearance_subtitle">Personalize your Flow experience</string>
+    <string name="appearance_subtitle">Personalize your 流光 experience</string>
     <string name="appearance_current_theme">CURRENT THEME</string>
     <string name="appearance_category_all">All</string>
     <string name="appearance_category_light">Light</string>
@@ -1250,11 +1253,11 @@
     <string name="appearance_system_dark_theme">Dark mode theme</string>
     <!-- App Icon Picker -->
     <string name="app_icon_picker_subtitle">Choose a launcher icon style. The change takes effect immediately and the launcher will briefly refresh.</string>
-    <string name="app_icon_picker_warning">Changing the icon may remove Flow from your home screen for a moment. Add it back from the app drawer if needed.</string>
+    <string name="app_icon_picker_warning">Changing the icon may remove 流光 from your home screen for a moment. Add it back from the app drawer if needed.</string>
     <string name="app_icon_apply_toast">Icon updated - your launcher will refresh</string>
-    <string name="icon_name_flow_red">Flow Red</string>
-    <string name="icon_name_flow_light">Flow Light</string>
-    <string name="icon_name_flow_play">Flow Play</string>
+    <string name="icon_name_flow_red">流光</string>
+    <string name="icon_name_flow_light">流光 Light</string>
+    <string name="icon_name_flow_play">流光 Play</string>
     <string name="icon_name_amoled">AMOLED Dark</string>
     <string name="icon_name_monochrome">Monochrome</string>
     <string name="icon_name_ghost">Ghost</string>
@@ -1265,7 +1268,7 @@
     <string name="icon_name_expressive_segmented">Segmented F</string>
     <string name="icon_name_expressive_play">Sunny Play</string>
     <string name="icon_name_expressive_sky">Sky Clover</string>
-    <string name="icon_name_expressive_mint">Mint Flower</string>
+    <string name="icon_name_expressive_mint">Mint 流光er</string>
     <string name="icon_name_expressive_cookie">Night Cookie</string>
     <string name="icon_name_expressive_oval">Oval</string>
     <string name="icon_name_expressive_pill">Pill</string>
@@ -1307,8 +1310,8 @@
     <string name="gesture_overlay_style_horizontal">Bar</string>
     <string name="gesture_overlay_style_minimal">Minimal</string>
     <string name="gesture_overlay_style_slim">Slim</string>
-    <string name="player_appearance_shorts_ui_title">Shorts player UI</string>
-    <string name="player_appearance_shorts_ui_subtitle">Choose how much of the Shorts overlay stays visible</string>
+    <string name="player_appearance_shorts_ui_title">Videos player UI</string>
+    <string name="player_appearance_shorts_ui_subtitle">Choose how much of the videos overlay stays visible</string>
     <string name="shorts_player_ui_default">Default</string>
     <string name="shorts_player_ui_simple">Simple</string>
     <string name="shorts_player_ui_impressive">Impressive</string>
@@ -1321,15 +1324,15 @@
     <string name="post_image_save">Save image</string>
     <string name="post_images_save_all">Save all images</string>
     <plurals name="post_images_saved">
-        <item quantity="one">Image saved to Pictures/Flow/Posts</item>
-        <item quantity="other">%d images saved to Pictures/Flow/Posts</item>
+        <item quantity="one">Image saved to Pictures/流光/Posts</item>
+        <item quantity="other">%d images saved to Pictures/流光/Posts</item>
     </plurals>
     <plurals name="post_images_save_failed">
         <item quantity="one">Couldn\'t save the image</item>
         <item quantity="other">Couldn\'t save some of the images</item>
     </plurals>
     <string name="player_frame_save">Save frame</string>
-    <string name="player_frame_saved">Frame saved to Pictures/Flow</string>
+    <string name="player_frame_saved">Frame saved to Pictures/流光</string>
     <string name="player_frame_save_failed">Couldn\'t save the frame</string>
     <string name="player_frame_not_ready">No frame to capture yet</string>
     <string name="stats_copy">Copy</string>
@@ -1346,9 +1349,9 @@
     <string name="stats_dropped_frames">Dropped frames</string>
     <string name="stats_speed">Speed</string>
     <string name="stats_skip_silence">Skip silence</string>
-    <string name="shorts_saved">Short saved</string>
-    <string name="shorts_unsaved">Short unsaved</string>
-    <string name="remove_from_saved_shorts">Remove from Saved Shorts</string>
+    <string name="shorts_saved">Video saved</string>
+    <string name="shorts_unsaved">Video unsaved</string>
+    <string name="remove_from_saved_shorts">Remove from Saved videos</string>
     <string name="shorts_showing_more_like_this">We\'ll show more like this</string>
     <string name="shorts_showing_less_like_this">Got it, showing less of this</string>
     <string name="settings_item_player_appearance">Player Appearance</string>
@@ -1514,8 +1517,8 @@
     <string name="theme_desc_sky_blue">A light, airy palette with open sky blues.</string>
     <string name="theme_name_cream_paper">Cream Paper</string>
     <string name="theme_desc_cream_paper">Warm paper tones for cosy daytime reading.</string>
-    <string name="theme_name_classic_dark">Flow Default</string>
-    <string name="theme_desc_classic_dark">The original Flow palette with the YouTube red accent.</string>
+    <string name="theme_name_classic_dark">流光 Default</string>
+    <string name="theme_desc_classic_dark">The original 流光 palette with the YouTube red accent.</string>
     <string name="theme_name_true_black">True Black</string>
     <string name="theme_desc_true_black">Pure OLED</string>
     <string name="theme_name_monochrome">Monochrome</string>
@@ -1612,9 +1615,9 @@
     <string name="content_settings_dynamic_components">Dynamic Components</string>
     <string name="settings_show_related_videos_title">Show related videos</string>
     <string name="settings_show_related_videos_subtitle">Display related videos below the video player</string>
-    <string name="settings_related_collections_title">Playlists and Shorts in related</string>
-    <string name="settings_related_collections_subtitle">Show playlists, Mixes and Shorts among related videos</string>
-    <string name="settings_keywords_related_collections">mix, mixes, playlist, shorts, shelf, up next</string>
+    <string name="settings_related_collections_title">Playlists and videos in related</string>
+    <string name="settings_related_collections_subtitle">Show playlists, Mixes and videos among related videos</string>
+    <string name="settings_keywords_related_collections">mix, mixes, playlist, videos, shelf, up next</string>
     <!-- Home Feed -->
     <string name="content_settings_header_home_feed">Home Feed</string>
     <string name="content_settings_home_feed_title">Enable Home Feed</string>
@@ -1664,23 +1667,23 @@
     <string name="content_settings_video_card_mark_watched_subtitle">An eye button on cards to mark videos as watched</string>
     <string name="content_settings_video_card_progress_title">Show watch progress</string>
     <string name="content_settings_video_card_progress_subtitle">A bar on thumbnails showing how much you watched</string>
-    <string name="content_settings_home_subscriptions_title">Subscriptions on Home</string>
+    <string name="content_settings_home_subscriptions_title">Recommendations on Home</string>
     <string name="content_settings_home_subscriptions_subtitle">Mix videos from channels you follow into Home</string>
     <string name="settings_section_watch_history">Watch history</string>
     <string name="pause_watch_history_title">Pause watch history</string>
-    <string name="pause_watch_history_subtitle">Stop saving what you watch. Deep Flow also pauses learning</string>
+    <string name="pause_watch_history_subtitle">Stop saving what you watch. Deep Focus also pauses learning</string>
     <string name="content_settings_show_app_logo_title">Show app logo icon</string>
-    <string name="content_settings_show_app_logo_subtitle">Show the Flow logo in the Home top bar</string>
+    <string name="content_settings_show_app_logo_subtitle">Show the 流光 logo in the Home top bar</string>
     <string name="settings_top_bar_profile_title">Profile in the top bar</string>
     <string name="settings_top_bar_profile_summary">Switch profiles from every main tab</string>
-    <string name="settings_profile_menu_settings_title">Settings in the profile menu</string>
-    <string name="settings_profile_menu_settings_summary">Hide the settings icon and open Settings from your profile</string>
+    <string name="settings_profile_menu_settings_title">Settings in the momo menu</string>
+    <string name="settings_profile_menu_settings_summary">Hide the settings icon and open Settings from momo</string>
     <string name="settings_top_bar_profile_keywords">profile, avatar, account, top bar, settings icon, gear</string>
     <string name="settings_top_bar_notifications_title">Notifications button</string>
     <string name="settings_top_bar_notifications_summary">Show the bell in the top bar</string>
     <string name="settings_top_bar_notifications_keywords">notifications, bell, inbox, top bar, hide</string>
     <string name="settings_top_bar_hide_on_scroll_title">Hide top bar on scroll</string>
-    <string name="settings_top_bar_hide_on_scroll_summary">On Home, Subscriptions and Music</string>
+    <string name="settings_top_bar_hide_on_scroll_summary">On Home, Recommendations and Music</string>
     <string name="settings_top_bar_hide_on_scroll_keywords">top bar, header, chips, scroll, hide, status bar</string>
     <string name="settings_video_card_style_title">Card style</string>
     <string name="settings_video_card_style_summary">Full width takes the corners off video thumbnails</string>
@@ -1688,21 +1691,21 @@
     <string name="settings_video_card_style_rounded">Rounded</string>
     <string name="settings_video_card_style_full_width">Full width</string>
     <string name="settings_thumbnail_size_title">Thumbnail size</string>
-    <string name="settings_thumbnail_size_summary">Smaller list rows and Shorts</string>
-    <string name="settings_thumbnail_size_keywords">thumbnail, size, small, smaller, compact, shorts, list, rows</string>
+    <string name="settings_thumbnail_size_summary">Smaller list rows and videos</string>
+    <string name="settings_thumbnail_size_keywords">thumbnail, size, small, smaller, compact, videos, list, rows</string>
     <string name="settings_thumbnail_size_default">Default</string>
     <string name="settings_thumbnail_size_small">Small</string>
-    <string name="content_settings_header_shorts">Shorts</string>
-    <string name="content_settings_shorts_content_title">Show Shorts</string>
-    <string name="content_settings_shorts_content_subtitle">Hide Shorts everywhere. Saved Shorts and history are kept.</string>
-    <string name="content_settings_channel_shorts_tab_title">Shorts tab on channels</string>
-    <string name="content_settings_channel_shorts_tab_subtitle">Keep a channel\'s Shorts tab while Shorts are hidden</string>
-    <string name="content_settings_search_shorts_title">Shorts in search</string>
-    <string name="content_settings_search_shorts_subtitle">Keep the Shorts chip in search while Shorts are hidden</string>
+    <string name="content_settings_header_shorts">Videos</string>
+    <string name="content_settings_shorts_content_title">Show videos</string>
+    <string name="content_settings_shorts_content_subtitle">Hide videos everywhere. Saved  history are kept.</string>
+    <string name="content_settings_channel_shorts_tab_title">Videos tab on channels</string>
+    <string name="content_settings_channel_shorts_tab_subtitle">Keep a channel\'s videos tab while videos are hidden</string>
+    <string name="content_settings_search_shorts_title">Videos in search</string>
+    <string name="content_settings_search_shorts_subtitle">Keep the videos chip in search while videos are hidden</string>
     <string name="content_settings_channel_videos_tab_title">Open channels on Videos</string>
     <string name="content_settings_channel_videos_tab_subtitle">Start on Videos instead of Home</string>
-    <string name="content_settings_hide_watched_shorts_title">Hide watched Shorts</string>
-    <string name="content_settings_hide_watched_shorts_subtitle">Keep Shorts you finished out of shelves and the Shorts feed</string>
+    <string name="content_settings_hide_watched_shorts_title">Hide watched videos</string>
+    <string name="content_settings_hide_watched_shorts_subtitle">Keep videos you finished out of shelves and the videos feed</string>
     <string name="content_settings_hide_watched_suggestions_title">Hide watched videos from suggestions</string>
     <string name="content_settings_hide_watched_suggestions_subtitle">Keep them out of Up next and autoplay</string>
     <string name="content_settings_header_content_components">Content Components</string>
@@ -1712,9 +1715,9 @@
     <string name="settings_open_music_player_on_play_summary">Off keeps a new song in the mini player</string>
     <string name="content_settings_hide_watched_home_title">Hide Watched Videos from Home</string>
     <string name="content_settings_hide_watched_home_subtitle">Hide videos you\'ve watched from Home</string>
-    <string name="content_settings_hide_watched_subscriptions_title">Hide Watched Videos from Subscriptions</string>
-    <string name="content_settings_hide_watched_subscriptions_subtitle">Hide videos you\'ve watched from Subscriptions</string>
-    <string name="content_settings_hide_unplayable_subscriptions_title">Hide Unplayable Videos from Subscriptions</string>
+    <string name="content_settings_hide_watched_subscriptions_title">Hide Watched Videos from Recommendations</string>
+    <string name="content_settings_hide_watched_subscriptions_subtitle">Hide videos you\'ve watched from Recommendations</string>
+    <string name="content_settings_hide_unplayable_subscriptions_title">Hide Unplayable Videos from Recommendations</string>
     <string name="content_settings_hide_unplayable_subscriptions_subtitle">Hide private, removed and restricted videos that fail to play</string>
     <string name="content_settings_watched_threshold_title">Mark as watched when</string>
     <string name="content_settings_count_imported_watched_title">Count imported history as watched</string>
@@ -1737,10 +1740,10 @@
     <string name="content_settings_navbar_show_on_other_pages_subtitle">Keep the bar on channels, playlists and other pages</string>
     <string name="settings_nav_tap_goes_back_title">Tap the open tab to go back</string>
     <string name="settings_nav_tap_goes_back_summary">From a page, return to the tab\'s first screen</string>
-    <string name="content_settings_disable_shorts_player_title">Disable Shorts Player</string>
-    <string name="content_settings_disable_shorts_player_subtitle">Play Shorts in the regular video player</string>
-    <string name="content_settings_shorts_player_prompt_title">Shorts player suggestion</string>
-    <string name="content_settings_shorts_player_prompt_subtitle">Ask before opening videos under 2 minutes as Shorts</string>
+    <string name="content_settings_disable_shorts_player_title">Disable videos Player</string>
+    <string name="content_settings_disable_shorts_player_subtitle">Play videos in the regular video player</string>
+    <string name="content_settings_shorts_player_prompt_title">Videos player suggestion</string>
+    <string name="content_settings_shorts_player_prompt_subtitle">Ask before opening videos under 2 minutes as videos</string>
     <string name="categories_region_picker_desc">Change trending region (current: %1$s)</string>
     <string name="content_settings_header_nav_tabs">Navigation Tabs</string>
     <string name="settings_home_nav_tab_title">Home tab</string>
@@ -1749,7 +1752,7 @@
     <string name="content_settings_comments_enabled_subtitle">Show comments under videos</string>
     <string name="content_settings_comments_preview_title">Comments preview</string>
     <string name="content_settings_comments_preview_subtitle">Show the latest comment inside the comments card</string>
-    <string name="settings_comment_profile_tap_title">Open profiles from comments</string>
+    <string name="settings_comment_profile_tap_title">Open channels from comments</string>
     <string name="settings_comment_profile_tap_single">Tap the name</string>
     <string name="settings_comment_profile_tap_double">Double tap the name</string>
     <string name="settings_comment_profile_tap_off">Off</string>
@@ -1763,8 +1766,8 @@
     <string name="content_settings_live_chat_enabled_subtitle">Show chat on live streams and their replays</string>
     <string name="content_settings_live_chat_background_title">Keep live chat loading</string>
     <string name="content_settings_live_chat_background_subtitle">Load new messages while the chat is closed. Uses more data</string>
-    <string name="content_settings_subs_startup_refresh_title">Refresh subscriptions at startup</string>
-    <string name="content_settings_subs_startup_refresh_subtitle">Check your subscription feed when the app opens</string>
+    <string name="content_settings_subs_startup_refresh_title">Refresh following at startup</string>
+    <string name="content_settings_subs_startup_refresh_subtitle">Check your recommendation feed when the app opens</string>
     <string name="content_settings_subs_refresh_when_opened_title">Refresh when opened</string>
     <string name="content_settings_subs_refresh_when_opened_subtitle">Off: only a pull or a tab tap refreshes</string>
     <string name="content_settings_subs_show_checked_count_title">Checked video count</string>
@@ -1773,11 +1776,11 @@
     <string name="content_settings_subs_search_global_subtitle">The search button opens app search</string>
     <string name="settings_nav_hide_top_search_title">Hide search button in top bars</string>
     <string name="settings_nav_hide_top_search_summary">The Search tab replaces it</string>
-    <string name="content_settings_subs_show_videos_title">Subscription videos</string>
-    <string name="content_settings_subs_show_videos_subtitle">Show regular videos in the subscription feed</string>
-    <string name="content_settings_subs_show_shorts_title">Subscription shorts</string>
-    <string name="content_settings_subs_show_shorts_subtitle">Show Shorts in the subscription feed</string>
-    <string name="content_settings_subs_show_live_title">Subscription live streams</string>
+    <string name="content_settings_subs_show_videos_title">Following videos</string>
+    <string name="content_settings_subs_show_videos_subtitle">Show regular videos in the recommendation feed</string>
+    <string name="content_settings_subs_show_shorts_title">Following videos</string>
+    <string name="content_settings_subs_show_shorts_subtitle">Show videos in the recommendation feed</string>
+    <string name="content_settings_subs_show_live_title">Following live streams</string>
     <string name="content_settings_subs_show_live_subtitle">Show live and recent streams in the feed</string>
     <string name="content_settings_subs_show_upcoming_title">Upcoming videos</string>
     <string name="content_settings_subs_show_upcoming_subtitle">Show premieres and scheduled streams</string>
@@ -1786,19 +1789,19 @@
     <string name="content_settings_subs_posts_chip_title">Posts chip</string>
     <string name="content_settings_subs_posts_chip_subtitle">Show the Posts chip above the feed</string>
     <string name="content_settings_subs_groups_title">Channel groups</string>
-    <string name="content_settings_subs_groups_subtitle">Off hides groups from Subscriptions and shows every channel</string>
+    <string name="content_settings_subs_groups_subtitle">Off hides groups from Recommendations and shows every channel</string>
     <string name="content_settings_subs_all_chip_title">All chip</string>
     <string name="content_settings_subs_all_chip_subtitle">Off opens the feed on your first group</string>
     <string name="content_settings_subs_ungrouped_title">Ungrouped group</string>
     <string name="content_settings_subs_ungrouped_subtitle">A chip for channels in no group</string>
     <string name="content_settings_nav_order_title">Tab order and default</string>
-    <string name="content_settings_nav_order_subtitle">Drag to reorder. Choose the tab Flow opens on.</string>
-    <string name="settings_subs_shorts_shelf_title">Subscriptions shorts shelf</string>
-    <string name="settings_subs_shorts_shelf_subtitle">Show a Shorts shelf in the subscription feed</string>
-    <string name="settings_home_shorts_shelf_title">Home screen shorts shelf</string>
-    <string name="settings_home_shorts_shelf_subtitle">Show the horizontal shorts shelf on the home screen.</string>
-    <string name="settings_shorts_nav_tab_title">Shorts tab in navigation</string>
-    <string name="settings_shorts_nav_tab_subtitle">Show the Shorts tab in the bottom navigation bar.</string>
+    <string name="content_settings_nav_order_subtitle">Drag to reorder. Choose the tab 流光 opens on.</string>
+    <string name="settings_subs_shorts_shelf_title">Following videos shelf</string>
+    <string name="settings_subs_shorts_shelf_subtitle">Show a videos shelf in the recommendation feed</string>
+    <string name="settings_home_shorts_shelf_title">Home screen videos shelf</string>
+    <string name="settings_home_shorts_shelf_subtitle">Show the horizontal videos shelf on the home screen.</string>
+    <string name="settings_shorts_nav_tab_title">Videos tab in navigation</string>
+    <string name="settings_shorts_nav_tab_subtitle">Show the videos tab in the bottom navigation bar.</string>
     <string name="settings_music_nav_tab_title">Music tab in navigation</string>
     <string name="settings_music_nav_tab_subtitle">Show the Music tab in the bottom navigation bar.</string>
     <string name="settings_search_nav_tab_title">Search tab in navigation</string>
@@ -1880,15 +1883,15 @@
     <string name="player_settings_background_play">Background Play</string>
     <string name="pip_listen_in_background">Listen in background</string>
     <string name="player_settings_background_play_subtitle">Continue playing when app is in background</string>
-    <string name="player_settings_keep_playing_after_swipe">Keep playing after closing Flow</string>
-    <string name="player_settings_keep_playing_after_swipe_subtitle">Playback continues when you swipe Flow away from recent apps</string>
-    <string name="player_settings_shorts_background_play">Shorts Background Play</string>
-    <string name="player_settings_shorts_background_play_subtitle">Continue playing Shorts when app is in background</string>
-    <string name="player_settings_shorts_pip">Shorts Picture-in-Picture</string>
-    <string name="player_settings_shorts_pip_subtitle">Keep the Short in a floating window when you leave</string>
+    <string name="player_settings_keep_playing_after_swipe">Keep playing after closing 流光</string>
+    <string name="player_settings_keep_playing_after_swipe_subtitle">Playback continues when you swipe 流光 away from recent apps</string>
+    <string name="player_settings_shorts_background_play">Videos Background Play</string>
+    <string name="player_settings_shorts_background_play_subtitle">Continue playing videos when app is in background</string>
+    <string name="player_settings_shorts_pip">Videos Picture-in-Picture</string>
+    <string name="player_settings_shorts_pip_subtitle">Keep the video in a floating window when you leave</string>
     <string name="player_settings_shorts_continue_into_feed">Continue with recommendations</string>
-    <string name="player_settings_shorts_continue_into_feed_subtitle">Keep playing recommended Shorts when a queue ends</string>
-    <string name="player_settings_shorts_playback_mode_title">Shorts Playback Mode</string>
+    <string name="player_settings_shorts_continue_into_feed_subtitle">Keep playing recommended videos when a queue ends</string>
+    <string name="player_settings_shorts_playback_mode_title">Videos Playback Mode</string>
     <string name="shorts_playback_mode">Playback mode</string>
     <string name="player_settings_shorts_playback_mode_loop">Loop (repeat current short)</string>
     <string name="player_settings_shorts_playback_mode_once">Play once (stop at the end)</string>
@@ -1898,8 +1901,8 @@
         <item quantity="one">Auto-scroll every %1$d second</item>
         <item quantity="other">Auto-scroll every %1$d seconds</item>
     </plurals>
-    <string name="player_settings_shorts_playback_mode_dialog_title">Shorts Playback Mode</string>
-    <string name="player_settings_shorts_playback_mode_dialog_body">What happens when a Short ends:</string>
+    <string name="player_settings_shorts_playback_mode_dialog_title">Videos Playback Mode</string>
+    <string name="player_settings_shorts_playback_mode_dialog_body">What happens when a video ends:</string>
     <plurals name="player_settings_shorts_auto_scroll_seconds_template">
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d seconds</item>
@@ -2078,15 +2081,17 @@
     <string name="player_settings_audio_original_desc">Uses the video\'s native audio track</string>
     <string name="player_settings_subtitle_language">Preferred Subtitle Language</string>
     <string name="player_settings_subtitle_language_dialog_title">Subtitle Language</string>
-    <string name="player_settings_subtitle_language_dialog_body">Captions open in this language when available. Otherwise Flow translates an existing track.</string>
+    <string name="player_settings_subtitle_language_dialog_body">Captions open in this language when available. Otherwise 流光 translates an existing track.</string>
     <string name="player_settings_subtitle_language_none">No preference</string>
     <string name="player_settings_subtitle_language_none_desc">Use the first caption track the video offers</string>
     <string name="player_settings_auto_enable_subtitles">Turn Captions On Automatically</string>
     <string name="player_settings_auto_enable_subtitles_subtitle">Turn on captions in your preferred language</string>
+    <string name="player_settings_translate_subtitles">Translate Captions to Chinese</string>
+    <string name="player_settings_translate_subtitles_subtitle">Via Bilibili Index-Translate (2B, then 35B); no key needed</string>
     <string name="player_settings_video_codec">Default Video Codec</string>
     <string name="quality_codec_av1_no_hardware">%1$s. No hardware AV1 here, so another codec plays</string>
     <string name="player_settings_video_codec_dialog_title">Default Video Codec</string>
-    <string name="player_settings_video_codec_dialog_body">The codec Flow picks first. You can still choose any codec from the quality menu. H.264 plays smoothest on most devices. AV1 and VP9 use less data but need more power.</string>
+    <string name="player_settings_video_codec_dialog_body">The codec 流光 picks first. You can still choose any codec from the quality menu. H.264 plays smoothest on most devices. AV1 and VP9 use less data but need more power.</string>
     <string name="player_settings_video_codec_auto_desc">Let the app choose (prefers H.264)</string>
     <string name="player_settings_video_codec_fallback">Fallback Codec</string>
     <string name="player_settings_video_codec_fallback_auto">Automatic</string>
@@ -2160,7 +2165,7 @@
     <!-- Buffer Settings -->
     <string name="buffer_settings_title">Buffer Settings</string>
     <string name="buffer_settings_desc">Tune video buffering for your connection.</string>
-    <string name="buffer_settings_header_profile">Performance Profile</string>
+    <string name="buffer_settings_header_profile">Performance preset</string>
     <string name="buffer_settings_header_custom">Manual Configuration</string>
     <string name="buffer_profile_stable">Stable (Default)</string>
     <string name="buffer_profile_aggressive">Fast Start / Aggressive</string>
@@ -2213,7 +2218,7 @@
     <string name="cache_videos_size_title">Video cache size</string>
     <string name="cache_songs_size_title">Song cache size</string>
     <string name="cache_artwork_size_title">Artwork cache size</string>
-    <string name="cache_size_applies_on_restart">Applies the next time Flow starts.</string>
+    <string name="cache_size_applies_on_restart">Applies the next time 流光 starts.</string>
     <string name="cache_size_custom">Custom…</string>
     <string name="cache_size_custom_field">Size</string>
     <string name="cache_size_custom_range">From 50 MB to 50 GB</string>
@@ -2222,12 +2227,12 @@
     <string name="cache_size_mb_value">%1$s MB</string>
     <string name="cache_size_gb_value">%1$s GB</string>
     <string name="buffer_cache_size_link">Cache size</string>
-    <string name="buffer_cache_size_link_summary">How much video and music Flow keeps on disk</string>
+    <string name="buffer_cache_size_link_summary">How much video and music 流光 keeps on disk</string>
     <string name="btn_back">Back</string>
     <string name="back">Back</string>
     <string name="btn_close">Close</string>
     <!-- Shorts Screen -->
-    <string name="loading_shorts">Loading shorts…</string>
+    <string name="loading_shorts">Loading videos…</string>
     <string name="error_short_load">An error occurred</string>
     <string name="speed_2x">2x Speed</string>
     <string name="cd_liked">Liked</string>
@@ -2246,7 +2251,7 @@
     <string name="action_save">Save</string>
     <string name="action_share">Share</string>
     <string name="action_description">Description</string>
-    <string name="action_subscribe">Subscribe</string>
+    <string name="action_subscribe">Follow</string>
     <string name="action_search">Search</string>
     <!-- User Preferences Screen -->
     <string name="content_preferences_title">Content Preferences</string>
@@ -2293,7 +2298,7 @@
     <!-- Time Management Screen -->
     <string name="time_management_title">Time management</string>
     <string name="time_management_subtitle">Track and control your screen time</string>
-    <string name="stats_disclaimer">Based on your watch history in Flow. Actual use may differ.</string>
+    <string name="stats_disclaimer">Based on your watch history in 流光. Actual use may differ.</string>
     <string name="tools_to_manage_time">Tools to manage your time</string>
     <string name="remind_bedtime">Remind me when it\'s bedtime</string>
     <string name="start_time">Start time</string>
@@ -2325,7 +2330,7 @@
     <string name="daily_limit_time_description">How long videos can play each day</string>
     <string name="daily_limit_music_title">Count music too</string>
     <string name="daily_limit_music_subtitle">Music counts toward the limit and pauses with it</string>
-    <string name="daily_limit_footer">Counts the time videos play, Shorts, picture-in-picture and background play included. Nothing pauses while Android Auto is connected.</string>
+    <string name="daily_limit_footer">Counts the time videos play, picture-in-picture and background play included. Nothing pauses while Android Auto is connected.</string>
     <string name="daily_limit_warning_title">5 minutes left today</string>
     <string name="daily_limit_warning_body">Your daily limit is almost up.</string>
     <string name="daily_limit_reached_title">Time\'s up</string>
@@ -2409,16 +2414,16 @@
     </plurals>
     <!-- Import Data Screen -->
     <string name="import_data_title">Import Data</string>
-    <string name="import_flow_backup_success">Flow backup imported successfully</string>
-    <string name="import_flow_backup_failed_template">Failed to import Flow backup: %1$s</string>
+    <string name="import_flow_backup_success">流光 backup imported successfully</string>
+    <string name="import_flow_backup_failed_template">Failed to import 流光 backup: %1$s</string>
     <string name="import_newpipe_failed_template">Failed to import NewPipe backup: %1$s</string>
     <string name="import_youtube_failed_template">Failed to import YouTube backup: %1$s</string>
-    <string name="import_flow_backup_item_title">Import Flow Backup</string>
-    <string name="import_flow_backup_desc">Restore your history, settings, and subscriptions from a Flow backup file.</string>
+    <string name="import_flow_backup_item_title">Import 流光 Backup</string>
+    <string name="import_flow_backup_desc">Restore your history, settings, and following from a 流光 backup file.</string>
     <string name="import_from_newpipe">Import from NewPipe</string>
-    <string name="import_from_newpipe_desc">Import subscriptions from a NewPipe export file (JSON).</string>
+    <string name="import_from_newpipe_desc">Import following from a NewPipe export file (JSON).</string>
     <string name="import_from_libretube">Import from LibreTube</string>
-    <string name="import_from_libretube_desc">Import subscriptions from a LibreTube backup file (JSON).</string>
+    <string name="import_from_libretube_desc">Import following from a LibreTube backup file (JSON).</string>
     <string name="import_playlists_section_title">Playlists</string>
     <string name="import_playlists_section_subtitle">Import video playlists from other apps</string>
     <string name="import_newpipe_playlists">Import NewPipe Playlists</string>
@@ -2428,7 +2433,7 @@
     <string name="import_libretube_playlists">Import LibreTube Playlists</string>
     <string name="import_libretube_playlists_desc">Import your LibreTube local playlists from a backup JSON file.</string>
     <string name="import_yt_takeout_all">Import from Google Takeout</string>
-    <string name="import_yt_takeout_all_desc">Subscriptions, history, searches, playlists, likes and your YouTube Music library from Google Takeout. Pick every ZIP of the export.</string>
+    <string name="import_yt_takeout_all_desc">Following, history, searches, playlists, likes and your YouTube Music library from Google Takeout. Pick every ZIP of the export.</string>
     <!-- Music Apps Import -->
     <string name="import_music_apps_section_title">Music Apps</string>
     <string name="import_music_apps_section_subtitle">Import your music library from other players</string>
@@ -2456,14 +2461,14 @@
     <string name="import_report_song_source">%1$s · %2$s</string>
     <string name="import_report_search">Search for %1$s</string>
     <string name="import_from_youtube">Import from YouTube</string>
-    <string name="import_from_youtube_desc">Import subscriptions from YouTube Takeout (CSV).</string>
-    <string name="import_label_newpipe_subscriptions">NewPipe subscriptions</string>
-    <string name="import_label_youtube_subscriptions">YouTube subscriptions</string>
+    <string name="import_from_youtube_desc">Import following from YouTube Takeout (CSV).</string>
+    <string name="import_label_newpipe_subscriptions">NewPipe following</string>
+    <string name="import_label_youtube_subscriptions">YouTube following</string>
     <string name="import_label_youtube_watch_history">YouTube watch history</string>
     <string name="import_label_youtube_likes">YouTube likes</string>
     <string name="import_label_freetube_watch_history">FreeTube watch history</string>
     <string name="import_label_newpipe_watch_history">NewPipe watch history</string>
-    <string name="import_label_libretube_subscriptions">LibreTube subscriptions</string>
+    <string name="import_label_libretube_subscriptions">LibreTube following</string>
     <string name="import_label_metrolist_playlists">Metrolist music playlists</string>
     <string name="import_label_newpipe_playlists">NewPipe playlists</string>
     <string name="import_label_libretube_watch_history">LibreTube watch history</string>
@@ -2484,11 +2489,11 @@
     <string name="import_yt_likes_desc">Import liked videos from a Google Takeout My Activity export (JSON).</string>
     <string name="import_takeout_part_likes">%1$d likes</string>
     <string name="import_takeout_step_history">Watch history</string>
-    <string name="import_takeout_step_subscriptions">Subscriptions</string>
+    <string name="import_takeout_step_subscriptions">Following</string>
     <string name="import_takeout_step_activity">Likes and searches</string>
     <plurals name="import_takeout_part_subscriptions">
-        <item quantity="one">%d subscription</item>
-        <item quantity="other">%d subscriptions</item>
+        <item quantity="one">%d following</item>
+        <item quantity="other">%d following</item>
     </plurals>
     <plurals name="import_takeout_part_history">
         <item quantity="one">%d history entry</item>
@@ -2571,10 +2576,10 @@
     <string name="location_dialog_subtitle">Choose where downloaded files are saved on your device.</string>
     <string name="location_preset_header">Preset Locations</string>
     <string name="location_custom_header">Custom Location</string>
-    <string name="location_downloads_label">Downloads / Flow</string>
-    <string name="location_movies_label">Movies / Flow</string>
+    <string name="location_downloads_label">Downloads / 流光</string>
+    <string name="location_movies_label">Movies / 流光</string>
     <string name="location_internal_app_label">Internal App Storage</string>
-    <string name="location_internal_app_desc">Private to Flow. Removed if you uninstall.</string>
+    <string name="location_internal_app_desc">Private to 流光. Removed if you uninstall.</string>
     <string name="location_custom_saf_label">Browse…</string>
     <string name="backup_no_file_picker">This TV has no file picker, so backups can\'t be saved or restored here.</string>
     <string name="backup_no_picker_app">No app on this device can open the picker this needs. If the system Files app is turned off, turn it back on.</string>
@@ -2594,17 +2599,17 @@
         <item quantity="other">%1$d threads</item>
     </plurals>
     <!-- Donations Screen -->
-    <string name="support_donations_title">Support &amp; Donations</string>
-    <string name="support_flow_dev_title">Support Flow Development</string>
-    <string name="support_flow_dev_desc">If Flow is useful to you, you can support it on Open Collective, Patreon or with crypto below. Thank you!</string>
-    <string name="support_flow_open_collective">Support Flow on Open Collective</string>
-    <string name="support_flow_patreon">Support Flow on Patreon</string>
+    <string name="support_donations_title">Support 流光</string>
+    <string name="support_flow_dev_title">Support 流光 Development</string>
+    <string name="support_flow_dev_desc">If 流光 is useful to you, you can support it on Open Collective, Patreon or with crypto below. Thank you!</string>
+    <string name="support_flow_open_collective">Support 流光 on Open Collective</string>
+    <string name="support_flow_patreon">Support 流光 on Patreon</string>
     <string name="thank_you_support_message">Thank you for your support! ❤️</string>
     <string name="address_copied_toast">Address copied to clipboard</string>
-    <string name="donation_address_clip_label">Donation Address</string>
+    <string name="donation_address_clip_label">Support Address</string>
     <!-- One-time support prompt -->
-    <string name="donation_prompt_title">Enjoying Flow?</string>
-    <string name="donation_prompt_message">Flow is free, open source and ad-free. If it earned a spot on your phone, a little support keeps it going.</string>
+    <string name="donation_prompt_title">Enjoying 流光?</string>
+    <string name="donation_prompt_message">流光 is free, open source and ad-free. If it earned a spot on your phone, a little support keeps it going.</string>
     <string name="donation_method_open_collective" translatable="false">Open Collective</string>
     <string name="donation_method_patreon" translatable="false">Patreon</string>
     <string name="donation_prompt_methods">Open Collective · Patreon · Bitcoin · Ethereum · Solana · USDT · Monero</string>
@@ -2615,9 +2620,9 @@
     <string name="about_creator">Creator</string>
     <string name="about_creator_name">A-EDev</string>
     <string name="about_website">Website</string>
-    <string name="about_website_address">flow-tube.org</string>
+    <string name="about_website_address">流光</string>
     <string name="about_reddit">Reddit</string>
-    <string name="about_reddit_subtitle">r/Flow_Official</string>
+    <string name="about_reddit_subtitle">r/流光_Official</string>
     <string name="github_subtitle">Source code &amp; Issues</string>
     <string name="newpipe_extractor_title">NewPipe Extractor</string>
     <string name="newpipe_extractor_credit">Where Flow\'s YouTube extraction began</string>
@@ -2626,7 +2631,7 @@
     <string name="about_notices_summary">Word lists and code from other projects</string>
     <string name="about_license_name">GNU GPL v3</string>
     <string name="about_changelog">Changelog</string>
-    <string name="whats_new_in_flow">What\'s new in Flow</string>
+    <string name="whats_new_in_flow">What\'s new in 流光</string>
     <string name="about_device_info">Device Info</string>
     <string name="gnu_license_full_title">GNU General Public License</string>
     <string name="loading_ellipsis">Loading...</string>
@@ -2647,7 +2652,7 @@
     <string name="section_contact">Contact</string>
     <string name="section_legal">Legal</string>
     <string name="section_device">Device</string>
-    <string name="donate_item_title">Donate</string>
+    <string name="donate_item_title">Support</string>
     <string name="support_dev_subtitle">Support development</string>
     <string name="btn_ok">OK</string>
     <string name="btn_copy">Copy</string>
@@ -2683,14 +2688,14 @@
     <string name="remove_selected_playlist_text">They will be removed from this playlist.</string>
     <string name="remove_selected_watch_later_text">They will be removed from Watch later.</string>
     <!-- Onboarding -->
-    <string name="welcome_to_flow">Welcome to Flow</string>
+    <string name="welcome_to_flow">Welcome to 流光</string>
     <string name="onboarding_subtitle">Tell us what you\'re interested in</string>
     <string name="onboarding_instructions">Select at least 3 topics to personalize your experience</string>
     <string name="onboarding_interests_title">What do you enjoy?</string>
     <string name="onboarding_interests_hint">Pick at least %1$d topics to personalise your feed. %2$d more to go.</string>
     <string name="onboarding_interests_ready">Great selection. You can always update this later in settings.</string>
     <string name="onboarding_channels_title">Find channels</string>
-    <string name="onboarding_channels_subtitle">Search for channels you already follow and subscribe in one tap.</string>
+    <string name="onboarding_channels_subtitle">Search for channels you already follow and follow in one tap.</string>
     <string name="onboarding_channels_search_placeholder">Search channels…</string>
     <string name="onboarding_channels_empty_prompt">Type a channel name to search</string>
     <string name="onboarding_channels_no_results">No channels found for \"%1$s\"</string>
@@ -2698,13 +2703,13 @@
         <item quantity="one">%1$d channel added</item>
         <item quantity="other">%1$d channels added</item>
     </plurals>
-    <string name="onboarding_channels_subscribers">%1$s subscribers</string>
-    <string name="onboarding_channels_subscribed">Subscribed</string>
-    <string name="onboarding_channels_subscribe">Subscribe</string>
+    <string name="onboarding_channels_subscribers">%1$s followers</string>
+    <string name="onboarding_channels_subscribed">Following</string>
+    <string name="onboarding_channels_subscribe">Follow</string>
     <string name="onboarding_channels_results_header">Channels</string>
     <string name="onboarding_import_title">Import your data</string>
-    <string name="onboarding_import_subtitle">Bring your subscriptions and history from other apps. Everything is optional.</string>
-    <string name="onboarding_import_subtitle_profile">Bring subscriptions and history into %1$s from other apps. Everything is optional.</string>
+    <string name="onboarding_import_subtitle">Bring your following and history from other apps. Everything is optional.</string>
+    <string name="onboarding_import_subtitle_profile">Bring following and history into %1$s from other apps. Everything is optional.</string>
     <string name="onboarding_import_master_profile">Restores every profile in the backup</string>
     <string name="master_restore_confirm_title">Restore backup?</string>
     <string name="auto_backup_type_all_profiles">With more than one profile, automatic backups are master backups, so every profile is included</string>
@@ -2722,7 +2727,7 @@
     <string name="onboarding_step_interests">Interests</string>
     <string name="onboarding_step_channels">Channels</string>
     <string name="onboarding_step_import">Import</string>
-    <string name="onboarding_import_source_flow">Flow backup</string>
+    <string name="onboarding_import_source_flow">流光 backup</string>
     <string name="onboarding_import_source_youtube">YouTube</string>
     <string name="onboarding_import_footnote">Everything here is optional. Settings has the same imports.</string>
     <string name="onboarding_import_done">Imported</string>
@@ -2746,7 +2751,7 @@
         <item quantity="one">Pick %d more</item>
         <item quantity="other">Pick %d more</item>
     </plurals>
-    <string name="onboarding_welcome_title">Make Flow yours</string>
+    <string name="onboarding_welcome_title">Make 流光 yours</string>
     <string name="onboarding_welcome_subtitle">Videos and music around what you love. Setup takes a minute.</string>
     <string name="onboarding_alerts_title">Never miss an upload</string>
     <string name="onboarding_alerts_subtitle">Get a heads up when your channels post.</string>
@@ -2754,7 +2759,7 @@
     <string name="onboarding_alerts_allow_summary">Android asks you once</string>
     <string name="onboarding_alerts_allowed">Allowed</string>
     <string name="onboarding_alerts_new_videos">New video alerts</string>
-    <string name="onboarding_alerts_new_videos_summary">From channels you subscribe to</string>
+    <string name="onboarding_alerts_new_videos_summary">From channels you follow to</string>
     <string name="onboarding_alerts_background">Check in the background</string>
     <string name="onboarding_alerts_background_summary">Lets alerts arrive on time</string>
     <string name="onboarding_alerts_footnote">You can change these any time in Settings.</string>
@@ -2786,7 +2791,7 @@
     <string name="category_science_nature">Science &amp; Nature</string>
     <string name="category_news_current_events">News &amp; Current Events</string>
     <!-- Flow Personality Screen -->
-    <string name="flow_control_center">Flow Control Center</string>
+    <string name="flow_control_center">流光 Control Center</string>
     <string name="action_refresh">Refresh</string>
     <string name="loading_neural_matrix">Loading Neural Matrix...</string>
     <string name="neural_interest_map_subtitle">Your neural interest map</string>
@@ -2801,7 +2806,7 @@
     <string name="persona_initiate_title">The Initiate</string>
     <string name="persona_initiate_description">Just getting started. Your profile is still forming.</string>
     <string name="persona_audiophile_title">The Audiophile</string>
-    <string name="persona_audiophile_description">You use Flow mostly for Music. The vibe is everything.</string>
+    <string name="persona_audiophile_description">You use 流光 mostly for Music. The vibe is everything.</string>
     <string name="persona_livewire_title">The Livewire</string>
     <string name="persona_livewire_description">You love the raw energy of Livestreams and premieres.</string>
     <string name="persona_night_owl_title">The Night Owl</string>
@@ -2830,7 +2835,7 @@
     <string name="stats_topics">Topics</string>
     <string name="empty_bubble_cloud_message">Watch some videos to populate your interest nebula!</string>
     <string name="export_profile_data">Export Profile Data</string>
-    <string name="flow_neural_profile_export_subject">Flow Neural Profile Export</string>
+    <string name="flow_neural_profile_export_subject">流光 Neural Profile Export</string>
     <!-- Music Playlists Screen -->
     <string name="screen_title_music_library">Music Library</string>
     <string name="header_your_collection">Your Collection</string>
@@ -2959,7 +2964,7 @@
     <string name="settings_notification_buttons_pair">%1$s, %2$s</string>
     <string name="settings_keywords_notification_buttons">notification, media card, close, repeat, shuffle, like</string>
     <string name="playback_background_restricted_title">Background activity is restricted</string>
-    <string name="playback_background_restricted_subtitle">Your phone may stop Flow when you swipe it away. Tap to allow it.</string>
+    <string name="playback_background_restricted_subtitle">Your phone may stop 流光 when you swipe it away. Tap to allow it.</string>
     <string name="settings_music_side_swipes_title">Speed and volume swipes</string>
     <string name="settings_music_side_swipes_summary">Swipe the left side for speed, the right for volume</string>
     <string name="settings_music_speed_swipe_title">Speed swipe</string>
@@ -2993,7 +2998,7 @@
     <string name="player_appearance_animated_artwork_source_music_video_desc">Clips of the song\'s official music video</string>
     <string name="player_appearance_music_video_artwork_quality_title">Music video artwork quality</string>
     <string name="player_appearance_music_video_artwork_length_title">Music video artwork</string>
-    <string name="player_appearance_music_video_artwork_short_clips">Short clips</string>
+    <string name="player_appearance_music_video_artwork_short_clips">Clips</string>
     <string name="player_appearance_music_video_artwork_full_video">Full video</string>
     <string name="player_appearance_music_video_artwork_full_video_cost">Downloads the whole video, about 25 to 35 MB a song</string>
     <string name="player_appearance_animated_artwork_quality_title">Animated artwork quality</string>
@@ -3176,7 +3181,7 @@
     <string name="eq_spatial_high">High</string>
     <string name="eq_edit">Edit equalizer</string>
     <string name="eq_system">System equalizer</string>
-    <string name="eq_system_desc">Adds to Flow\'s own equalizer</string>
+    <string name="eq_system_desc">Adds to 流光\'s own equalizer</string>
     <string name="eq_graph_description">Response curve, %1$d bands. Drag a point to change it.</string>
     <string name="eq_graph_hint">Tap the curve to add a band</string>
     <string name="eq_name">Name</string>
@@ -3263,7 +3268,7 @@
     <!-- Player Controls -->
     <string name="btn_minimize">Minimize</string>
     <string name="captions">Captions</string>
-    <string name="shorts_no_captions">This Short has no captions</string>
+    <string name="shorts_no_captions">This video has no captions</string>
     <string name="pip_mode">Picture-in-Picture</string>
     <string name="previous_frame">Previous frame</string>
     <string name="next_frame">Next frame</string>
@@ -3280,18 +3285,18 @@
     <string name="player_seek_release_to_cancel">Release to cancel</string>
     <!-- Shorts Player Features -->
     <string name="shorts_audio_track">Audio Track</string>
-    <string name="shorts_settings_this_short">This Short</string>
+    <string name="shorts_settings_this_short">This video</string>
     <string name="shorts_auto_scroll_active_template">Auto %1$ds</string>
     <string name="shorts_quality">Quality</string>
     <string name="shorts_no_audio_tracks">No audio tracks available</string>
     <string name="shorts_audio_original">Original</string>
     <string name="shorts_audio_dubbed">Dubbed</string>
     <!-- Shorts Quality Settings -->
-    <string name="shorts_quality_settings_title">Shorts Video Quality</string>
-    <string name="shorts_quality_settings_subtitle">Quality when watching Shorts</string>
+    <string name="shorts_quality_settings_title">Videos Video Quality</string>
+    <string name="shorts_quality_settings_subtitle">Quality when watching videos</string>
     <string name="shorts_quality_warning">Higher quality uses more data.</string>
-    <string name="shorts_quality_wifi_header">Shorts Wi-Fi Quality</string>
-    <string name="shorts_quality_cellular_header">Shorts Cellular Quality</string>
+    <string name="shorts_quality_wifi_header">Videos Wi-Fi Quality</string>
+    <string name="shorts_quality_cellular_header">Videos Cellular Quality</string>
     <!-- Video Queue / Play Next -->
     <string name="play_next_video">Play next</string>
     <string name="play_next_video_desc">Plays after the current video</string>
@@ -3328,7 +3333,7 @@
     <string name="download_menu_style_compact_desc">Editable title, dropdowns and thread count</string>
     <string name="download_ask_every_time_title">Ask every time</string>
     <string name="download_ask_every_time_summary">When off, Download uses your download quality</string>
-    <string name="share_download_with_flow">Download with Flow</string>
+    <string name="share_download_with_flow">Download with 流光</string>
     <string name="share_download_not_a_video">Only videos can be downloaded from a shared link</string>
     <string name="downloads_storage_card_title">Storage summary</string>
     <string name="downloads_storage_card_summary">Show the space used and free at the top of Downloads</string>
@@ -3406,7 +3411,7 @@
     <string name="subtitle_timing_step_template">%1$s s</string>
     <string name="download_subtitle_file">Subtitle file</string>
     <string name="download_subtitle_file_subtitle">Save captions in your subtitle language beside videos downloaded without the menu</string>
-    <string name="subtitle_add_file_failed">Flow can’t read that file as subtitles</string>
+    <string name="subtitle_add_file_failed">流光 can’t read that file as subtitles</string>
     <string name="off">Off</string>
     <string name="on">On</string>
     <string name="player_settings">Player Settings</string>
@@ -3472,14 +3477,14 @@
     <string name="check_for_updates">Check for Updates</string>
     <string name="check_for_updates_subtitle">Tap to check for the latest version</string>
     <string name="checking_for_updates">Checking for updates…</string>
-    <string name="flow_is_up_to_date">Flow is up to date!</string>
+    <string name="flow_is_up_to_date">流光 is up to date!</string>
     <string name="update_check_failed">Couldn\'t check for updates. Check your connection.</string>
     <!-- Export / Import Flow Engine data (Settings + ImportDataScreen) -->
     <string name="export_engine_data">Export Engine Profile</string>
     <string name="export_engine_data_subtitle">Back up your AI personality &amp; learning data</string>
     <string name="export_engine_success">Engine profile exported successfully</string>
     <string name="export_engine_failed">Failed to export engine profile</string>
-    <string name="import_engine_data">Import Flow Engine Data</string>
+    <string name="import_engine_data">Import 流光 Engine Data</string>
     <string name="import_engine_data_desc">Restore your AI personality profile from a backup file</string>
     <string name="import_engine_success">Engine profile restored successfully</string>
     <string name="import_engine_failed">Failed to import engine profile</string>
@@ -3531,16 +3536,16 @@
     <string name="linked_consent_allowed">Allowed</string>
     <string name="linked_consent_declined">Not allowed</string>
     <string name="linked_create_title">Create a group</string>
-    <string name="linked_create_body">Start linking on a Flow sync server, in a WebDAV folder, or on this network</string>
+    <string name="linked_create_body">Start linking on a 流光 sync server, in a WebDAV folder, or on this network</string>
     <string name="linked_where_title">Where should your devices sync?</string>
     <string name="linked_restore_where_title">Where is the group?</string>
-    <string name="linked_where_server">A Flow sync server</string>
+    <string name="linked_where_server">A 流光 sync server</string>
     <string name="linked_where_server_body">Your own server: live updates and the fastest sync. Needs its address and admin token</string>
     <string name="linked_where_webdav">A WebDAV folder</string>
     <string name="linked_where_webdav_body">Nextcloud or another WebDAV server. Needs the folder\'s address, user name and password</string>
-    <string name="linked_webdav_body">Use an empty folder just for Flow. The login is kept only in this device\'s secure storage, and is handed to devices you link.</string>
+    <string name="linked_webdav_body">Use an empty folder just for 流光. The login is kept only in this device\'s secure storage, and is handed to devices you link.</string>
     <string name="linked_webdav_url">Folder address</string>
-    <string name="linked_webdav_url_hint">https://cloud.example.org/remote.php/dav/files/you/flow-sync/</string>
+    <string name="linked_webdav_url_hint">https://cloud.example.org/remote.php/dav/files/you/liuguang-sync/</string>
     <string name="linked_webdav_user">User name</string>
     <string name="linked_webdav_password">Password</string>
     <string name="linked_webdav_password_hint">An app password if your server offers one</string>
@@ -3612,7 +3617,7 @@
     <string name="linked_recovery_notice_not_mine">It wasn\'t me</string>
     <string name="linked_recovery_due_title">Make new recovery words</string>
     <string name="linked_recovery_due_body">The device that set your recovery key has left the group. Until you make new words on one of your devices, this one receives changes but doesn\'t send any.</string>
-    <string name="linked_error_restore_unfinished">The restore isn\'t finished yet. Flow will finish it on the next sync.</string>
+    <string name="linked_error_restore_unfinished">The restore isn\'t finished yet. 流光 will finish it on the next sync.</string>
     <string name="linked_error_recovery_due">Make new recovery words first. The device that set them has left the group.</string>
     <string name="linked_leave_stops_others">This device set your current recovery words, so your other devices will stop sending changes until you make new words on one of them.</string>
     <string name="linked_remove_also">%1$s added these devices. Tick any you don\'t recognise to remove them too.</string>
@@ -3634,7 +3639,7 @@
     <string name="linked_intro_title">Keep your devices in sync</string>
     <string name="linked_intro_body">History, playlists, likes and settings stay the same on your phone, TV and computer. End-to-end encrypted.</string>
     <string name="linked_other_ways">Other ways in</string>
-    <string name="linked_store_server">Flow sync server</string>
+    <string name="linked_store_server">流光 sync server</string>
     <string name="linked_store_webdav">WebDAV folder</string>
     <string name="linked_store_lan">This network</string>
     <string name="linked_synced_at">Synced %1$s</string>
@@ -3671,7 +3676,7 @@
     <string name="linked_replace_words">Replace recovery words</string>
     <string name="linked_replace_words_hint">Get new words if the old ones were lost or someone else saw them</string>
     <string name="linked_replace_words_title">Replace your recovery words?</string>
-    <string name="linked_replace_words_body">Flow makes new recovery words and new encryption keys for your devices. The old words stop working: they can\'t restore this group or read anything synced from now on. Write the new words down when they appear.</string>
+    <string name="linked_replace_words_body">流光 makes new recovery words and new encryption keys for your devices. The old words stop working: they can\'t restore this group or read anything synced from now on. Write the new words down when they appear.</string>
     <string name="linked_replace">Replace</string>
     <string name="linked_words_title">Write down your recovery words</string>
     <string name="linked_words_body">They are the only way back in if you lose every device. They are shown once; keep them somewhere safe and offline.</string>
@@ -3748,7 +3753,7 @@
     <string name="linked_profile_add_body">A new profile on this device syncs with it.</string>
     <string name="linked_profile_add">Add</string>
     <string name="linked_profile_limit">This device already has %1$d profiles.</string>
-    <string name="linked_profile_switch_body">Only the profile in use can start syncing, so Flow restarts in it first. Then turn on syncing there.</string>
+    <string name="linked_profile_switch_body">Only the profile in use can start syncing, so 流光 restarts in it first. Then turn on syncing there.</string>
     <string name="linked_profile_switch">Switch to sync</string>
     <string name="sync_default_only_title">Switch to %1$s to sync</string>
     <string name="sync_devices_summary">Keep library, history &amp; profile in sync across your devices, end-to-end encrypted</string>
@@ -3758,8 +3763,8 @@
     <string name="sync_collection_playlists">Playlists</string>
     <string name="sync_collection_watch_history">Watch history</string>
     <string name="sync_collection_likes">Likes</string>
-    <string name="sync_collection_subscriptions">Subscriptions</string>
-    <string name="sync_collection_subscription_groups">Subscription groups</string>
+    <string name="sync_collection_subscriptions">Following</string>
+    <string name="sync_collection_subscription_groups">Following groups</string>
     <string name="sync_collection_subscription_groups_body">The folders you sort your channels into.</string>
     <string name="sync_collection_settings">Settings</string>
     <string name="sync_collection_recommendation_profile">Recommendation profile</string>
@@ -3819,12 +3824,12 @@
     <string name="sync_error_peer_also_receive">The other device is also set to Receive. Set it to Send, then try again.</string>
     <string name="sync_error_qr_expired">This code has expired. Ask the other device to create a fresh one. If codes keep expiring right away, check that the date and time are correct on both devices.</string>
     <string name="sync_error_qr_wrong_version">Incompatible app version on the other device.</string>
-    <string name="sync_error_qr_not_flow">That doesn\'t look like valid Flow connection data.</string>
+    <string name="sync_error_qr_not_flow">That doesn\'t look like valid 流光 connection data.</string>
     <string name="sync_error_qr_bad_address">The connection data is missing a valid network address.</string>
-    <string name="sync_error_qr_not_local">This code points outside your local network, so Flow won\'t connect to it. Only use codes shown by your own devices.</string>
+    <string name="sync_error_qr_not_local">This code points outside your local network, so 流光 won\'t connect to it. Only use codes shown by your own devices.</string>
     <string name="sync_error_no_peer">No device connected before the code expired. Check that both devices are on the same Wi-Fi, then try again.</string>
     <string name="sync_error_unreachable">Couldn\'t reach the other device. Check that both devices are on the same Wi-Fi and that a VPN or firewall isn\'t blocking the connection.</string>
-    <string name="sync_error_timeout">The other device stopped responding. Keep Flow open on both devices and try again.</string>
+    <string name="sync_error_timeout">The other device stopped responding. Keep 流光 open on both devices and try again.</string>
     <string name="sync_error_peer_closed">The other device closed the connection. Check it for a message, then try again.</string>
     <string name="sync_error_corrupted">The data was damaged on the way. Try again.</string>
     <string name="sync_error_apply_failed">The data arrived but couldn\'t be saved. Nothing on this device was changed.</string>
@@ -3832,7 +3837,7 @@
     <string name="sync_error_code_not_confirmed">The verification codes weren\'t confirmed, so nothing was transferred.</string>
     <string name="sync_error_code_rejected">The other device didn\'t confirm the verification code, so nothing was transferred.</string>
     <string name="sync_error_declined">The merge was declined. Nothing was transferred.</string>
-    <string name="sync_error_protocol">The two devices couldn\'t agree on the sync steps. Update Flow on both devices and try again.</string>
+    <string name="sync_error_protocol">The two devices couldn\'t agree on the sync steps. Update 流光 on both devices and try again.</string>
     <string name="sync_error_peer">The other device reported a problem: %1$s</string>
     <string name="sync_step_title_send">Send</string>
     <string name="sync_step_title_receive">Receive</string>
@@ -3856,8 +3861,8 @@
     <string name="sync_collection_likes_body">Liked and disliked videos and music.</string>
     <string name="sync_collection_subscriptions_body">The channels you follow.</string>
     <string name="sync_collection_settings_body">Playback, appearance and download preferences.</string>
-    <string name="sync_collection_recommendation_profile_body">What Flow has learned about what you watch.</string>
-    <string name="sync_collection_music_profile_body">What Flow has learned about what you listen to.</string>
+    <string name="sync_collection_recommendation_profile_body">What 流光 has learned about what you watch.</string>
+    <string name="sync_collection_music_profile_body">What 流光 has learned about what you listen to.</string>
     <string name="sync_waiting_for_peer">Waiting for the other device to connect…</string>
     <string name="sync_cancel_session">Cancel sync</string>
     <string name="sync_expires_label">QR code expires</string>
@@ -3893,17 +3898,17 @@
     <string name="export_data_screen_title">Export Data</string>
     <string name="export_data_section_header">Choose Export Type</string>
     <string name="export_data_section_subtitle">Select what you want to export and save to your device</string>
-    <string name="export_newpipe_subs_title">Export subscriptions (NewPipe format)</string>
+    <string name="export_newpipe_subs_title">Export following (NewPipe format)</string>
     <string name="export_newpipe_subs_desc">A NewPipe JSON file. In NewPipe, use Import from previous export.</string>
-    <string name="export_newpipe_subs_success">NewPipe subscriptions exported successfully</string>
-    <string name="export_newpipe_subs_failed">Failed to export NewPipe subscriptions</string>
+    <string name="export_newpipe_subs_success">NewPipe following exported successfully</string>
+    <string name="export_newpipe_subs_failed">Failed to export NewPipe following</string>
     <plurals name="export_newpipe_subs_skipped">
         <item quantity="one">Exported, but %1$d channel without a channel ID was left out</item>
         <item quantity="other">Exported, but %1$d channels without a channel ID were left out</item>
     </plurals>
     <string name="backup_busy">Another import or export is still running</string>
     <string name="export_app_data_title">App Data Backup</string>
-    <string name="export_app_data_desc">Export your subscriptions, watch history, playlists, and settings</string>
+    <string name="export_app_data_desc">Export your following, watch history, playlists, and settings</string>
     <!-- Video Player Errors -->
     <string name="error_age_restricted">Age-restricted content</string>
     <string name="error_age_restricted_hint">This video is only available to signed-in users who have verified their age.</string>
@@ -3929,7 +3934,7 @@
     <string name="error_rate_limited">YouTube is limiting this network</string>
     <string name="error_rate_limited_hint">Wait a while and try again, or switch networks.</string>
     <string name="error_yt_music_premium">YouTube Music Premium content</string>
-    <string name="error_yt_music_premium_hint">This track is only available to YouTube Music Premium subscribers.</string>
+    <string name="error_yt_music_premium_hint">This track is only available to YouTube Music Premium followers.</string>
     <string name="error_channel_terminated">Channel has been terminated</string>
     <string name="error_channel_terminated_hint">This channel no longer exists on YouTube.</string>
     <string name="error_captcha">YouTube CAPTCHA required</string>
@@ -3946,7 +3951,7 @@
     <string name="error_not_available">Video not available</string>
     <string name="error_not_available_hint">This video may have been deleted, made private, or removed by YouTube.</string>
     <string name="error_not_supported">Content type not supported</string>
-    <string name="error_not_supported_hint">This format or content type cannot be played in Flow.</string>
+    <string name="error_not_supported_hint">This format or content type cannot be played in 流光.</string>
     <string name="error_no_internet">No internet connection</string>
     <string name="error_no_internet_hint">Check your Wi-Fi or mobile data and try again.</string>
     <string name="error_timeout">Connection timed out</string>
@@ -3964,7 +3969,7 @@
     <string name="error_playback_failed">Playback failed</string>
     <string name="error_playback_failed_hint">An unexpected player error occurred. Please try again.</string>
     <string name="error_extraction_failed">Failed to parse video data</string>
-    <string name="error_extraction_failed_hint">YouTube may have updated its format. Flow will be updated soon — please try again later.</string>
+    <string name="error_extraction_failed_hint">YouTube may have updated its format. 流光 will be updated soon — please try again later.</string>
     <string name="error_generic">Failed to load video</string>
     <string name="error_generic_hint">An unknown error occurred. Please try again.</string>
     <string name="music_playback_warning_forbidden">Music stream access was denied. YouTube may be limiting this IP; try reloading or switching network/VPN.</string>
@@ -4008,7 +4013,7 @@
     <string name="player_settings_overlay_sleep_timer">Sleep Timer Button</string>
     <string name="player_settings_overlay_sleep_timer_subtitle">Show sleep timer button on the video player overlay</string>
     <string name="player_settings_overlay_save_frame">Save frame button</string>
-    <string name="player_settings_overlay_save_frame_subtitle">Save the current picture to Pictures/Flow with one tap</string>
+    <string name="player_settings_overlay_save_frame_subtitle">Save the current picture to Pictures/流光 with one tap</string>
     <string name="settings_keywords_save_frame">screenshot, capture, picture, image</string>
     <string name="player_settings_overlay_lock_mode">Lock Mode Button</string>
     <string name="player_settings_overlay_lock_mode_subtitle">Show a player lock button to block accidental touches</string>
@@ -4053,7 +4058,7 @@
     <string name="settings_item_diagnostics">Diagnostics</string>
     <string name="settings_item_diagnostics_subtitle">View error logs and crash reports</string>
     <string name="diagnostics_title">Diagnostics</string>
-    <string name="diagnostics_report_subject">Flow Diagnostics Report</string>
+    <string name="diagnostics_report_subject">流光 Diagnostics Report</string>
     <string name="diagnostics_tab_session">Session Logs</string>
     <string name="diagnostics_tab_crashes">Crash Reports</string>
     <string name="diagnostics_copy">Copy report</string>
@@ -4063,16 +4068,16 @@
     <string name="diagnostics_clear_confirm_body">All saved crash reports will be deleted. This cannot be undone.</string>
     <string name="diagnostics_reset_session">Reset YouTube session</string>
     <string name="diagnostics_reset_session_confirm_title">Reset YouTube session?</string>
-    <string name="diagnostics_reset_session_confirm_body">Flow will build a new playback identity. Try this if videos stop after a minute or won\'t play.\n\nPlayback may be rough for a minute or two. Your saved data is not affected.</string>
+    <string name="diagnostics_reset_session_confirm_body">流光 will build a new playback identity. Try this if videos stop after a minute or won\'t play.\n\nPlayback may be rough for a minute or two. Your saved data is not affected.</string>
     <string name="diagnostics_reset_session_done">YouTube session reset. Reopen the video to try again.</string>
-    <string name="diagnostics_profiles_section">Profiles (debug)</string>
+    <string name="diagnostics_profiles_section">momo (debug)</string>
     <string name="diagnostics_profiles_footer">Debug builds only. Switching restarts the app.</string>
     <string name="diagnostics_profile_running">In use</string>
     <string name="diagnostics_profile_switch">Switch to this profile</string>
     <string name="diagnostics_profile_add">Add profile</string>
     <string name="diagnostics_profile_add_copy">Add a copy of this profile</string>
     <string name="diagnostics_profile_photo">Use a photo for this profile</string>
-    <string name="diagnostics_profile_add_copy_summary">Settings, subscriptions and recommendations</string>
+    <string name="diagnostics_profile_add_copy_summary">Settings, following and recommendations</string>
     <string name="diagnostics_profile_new_name">Profile %1$d</string>
     <string name="diagnostics_profile_delete">Delete profile</string>
     <string name="diagnostics_profile_delete_title">Delete %1$s?</string>
@@ -4113,7 +4118,7 @@
     <string name="profiles_delete_running">Switch to another profile to delete this one</string>
     <string name="profiles_delete_main">The main profile can\'t be deleted</string>
     <string name="profiles_delete_title">Delete %1$s?</string>
-    <string name="profiles_delete_body">Its history, subscriptions, playlists, notes and recommendations are removed from this device. Downloads stay. This can\'t be undone.</string>
+    <string name="profiles_delete_body">Its history, following, playlists, notes and recommendations are removed from this device. Downloads stay. This can\'t be undone.</string>
     <string name="profiles_deleted">Profile deleted</string>
     <string name="profiles_name">Name</string>
     <string name="profiles_name_taken">Another profile already has this name</string>
@@ -4135,10 +4140,10 @@
     <string name="profiles_copy_from">Copy from %1$s</string>
     <string name="profiles_copy_settings">Settings</string>
     <string name="profiles_copy_settings_summary">Theme, playback and app preferences</string>
-    <string name="profiles_copy_subscriptions">Subscriptions</string>
+    <string name="profiles_copy_subscriptions">Following</string>
     <string name="profiles_copy_subscriptions_summary">Channels and channel groups</string>
     <string name="profiles_copy_recommendations">Recommendations</string>
-    <string name="profiles_copy_recommendations_summary">What Flow has learned about your taste</string>
+    <string name="profiles_copy_recommendations_summary">What 流光 has learned about your taste</string>
     <string name="profiles_create_and_switch">Create and switch</string>
     <string name="profiles_create">Create profile</string>
     <string name="profiles_save">Save</string>
@@ -4267,7 +4272,7 @@
     <string name="discovery_query_memory_detail">recent token sets</string>
     <string name="discovery_rejections">Rejections</string>
     <string name="discovery_rejections_detail">topic patterns</string>
-    <string name="discovery_shorts_seen">Shorts Seen</string>
+    <string name="discovery_shorts_seen">Videos Seen</string>
     <string name="discovery_shorts_seen_detail">repeat guard</string>
     <!-- Blocked Content Section -->
     <string name="blocked_content_title">Filters</string>
@@ -4325,13 +4330,13 @@
     <string name="speed_normal">Normal</string>
     <!-- Export / delete watch history (#507) -->
     <string name="export_watch_history_title">Watch history</string>
-    <string name="export_watch_history_desc">Export as YouTube-history JSON (imports into LibreTube and Flow)</string>
+    <string name="export_watch_history_desc">Export as YouTube-history JSON (imports into LibreTube and 流光)</string>
     <string name="export_playlists_title">Playlists</string>
-    <string name="export_playlists_desc">Your playlists, Watch later, likes and Saved Shorts in one file Flow can import</string>
+    <string name="export_playlists_desc">Your playlists, Watch later, likes and Saved videos in one file 流光 can import</string>
     <string name="history_export_failed">Failed to export watch history</string>
-    <string name="history_delete_shorts">Delete Shorts from history</string>
-    <string name="history_delete_shorts_title">Delete Shorts?</string>
-    <string name="history_delete_shorts_body">This removes all Shorts from your watch history. Other videos are kept.</string>
+    <string name="history_delete_shorts">Delete videos from history</string>
+    <string name="history_delete_shorts_title">Delete videos?</string>
+    <string name="history_delete_shorts_body">This removes all videos from your watch history. Other videos are kept.</string>
     <!-- Music recognition (Shazam) -->
     <string name="recognize_music">Recognize music</string>
     <string name="recognition_history">Recognition history</string>
@@ -4343,9 +4348,9 @@
     <string name="no_match_found">No match found</string>
     <string name="recognition_error">Recognition failed</string>
     <string name="try_again">Try again</string>
-    <string name="search_in_flow">Search in Flow</string>
+    <string name="search_in_flow">Search in 流光</string>
     <string name="recognition_from_file">From a file</string>
-    <string name="recognition_file_unreadable">This file has no audio Flow can read.</string>
+    <string name="recognition_file_unreadable">This file has no audio 流光 can read.</string>
     <string name="recognition_no_match_hint">No match. Try closer to the speaker.</string>
     <string name="recognition_file_no_match">No match found in this file.</string>
     <string name="recognition_open_in_shazam">Open in Shazam</string>
@@ -4381,15 +4386,15 @@
     <string name="discord_presence_account">Discord account</string>
     <string name="discord_presence_privacy_section">Privacy and account risk</string>
     <string name="discord_presence_privacy_title">Privacy</string>
-    <string name="discord_presence_privacy_body">Flow shares the title, creator, artwork and progress of what you play. Off by default. Your Discord token is encrypted and never logged.</string>
+    <string name="discord_presence_privacy_body">流光 shares the title, creator, artwork and progress of what you play. Off by default. Your Discord token is encrypted and never logged.</string>
     <string name="discord_presence_gateway_warning">This signs in with your Discord token instead of an official login. It breaks Discord\'s Terms of Service and can get your account limited or banned.</string>
     <string name="discord_presence_risk_dialog_title">Accept Discord account risk?</string>
-    <string name="discord_presence_risk_dialog_body">Connecting gives Flow your Discord token. It stays encrypted on this device and is only sent to Discord. This method breaks Discord\'s Terms of Service, so your account could be limited or banned.</string>
+    <string name="discord_presence_risk_dialog_body">Connecting gives 流光 your Discord token. It stays encrypted on this device and is only sent to Discord. This method breaks Discord\'s Terms of Service, so your account could be limited or banned.</string>
     <string name="discord_presence_risk_accept">I understand, connect</string>
     <string name="discord_error_not_initialized">Discord Rich Presence has not initialized.</string>
     <string name="discord_error_enable_before_connect">Enable Discord Rich Presence before connecting an account.</string>
     <string name="discord_error_unavailable">Discord Rich Presence is unavailable in this build.</string>
-    <string name="discord_error_open_flow">Open Flow before connecting Discord.</string>
+    <string name="discord_error_open_flow">Open 流光 before connecting Discord.</string>
     <string name="discord_error_connection_in_progress">A Discord connection is already in progress.</string>
     <string name="discord_error_login_timeout">Discord sign-in timed out.</string>
     <string name="discord_error_login_cancelled">Discord connection was cancelled.</string>
@@ -4403,7 +4408,7 @@
     <string name="discord_error_heartbeat_unacknowledged">Discord Gateway heartbeat was not acknowledged.</string>
     <string name="discord_error_heartbeat_failed">Discord Gateway heartbeat failed.</string>
     <string name="discord_account_fallback">Discord user</string>
-    <string name="discord_presence_playing_fallback">Playing in Flow</string>
+    <string name="discord_presence_playing_fallback">Playing in 流光</string>
     <string name="discord_presence_by_creator">by %1$s</string>
     <string name="discord_customize_title">Customize status</string>
     <string name="discord_customize_summary">Activity type, text and buttons</string>
@@ -4415,7 +4420,7 @@
     <string name="discord_activity_playing">Playing</string>
     <string name="discord_activity_competing">Competing</string>
     <string name="discord_status_text">Status text</string>
-    <string name="discord_status_text_footer">Leave a line empty to keep Flow\'s own text. {title}, {artist}, {album} and {url} fill in from what is playing.</string>
+    <string name="discord_status_text_footer">Leave a line empty to keep 流光\'s own text. {title}, {artist}, {album} and {url} fill in from what is playing.</string>
     <string name="discord_template_name">Activity name</string>
     <string name="discord_template_details">First line</string>
     <string name="discord_template_state">Second line</string>
@@ -4445,7 +4450,7 @@
     <string name="interface_mode_tv_summary">Always use the remote-friendly television interface</string>
     <string name="tv_player_queue">Queue</string>
     <string name="tv_remote_guide_title">Remote &amp; keypad guide</string>
-    <string name="tv_remote_guide_subtitle">A quick reference for navigating Flow from the couch</string>
+    <string name="tv_remote_guide_subtitle">A quick reference for navigating 流光 from the couch</string>
     <string name="tv_guide_navigation_title">Navigation</string>
     <string name="tv_guide_search_title">Search &amp; browse</string>
     <string name="tv_guide_playback_title">Playback</string>
@@ -4481,9 +4486,9 @@
     <string name="tv_rail_playing_on_description">Playing on %1$s: %2$s</string>
     <!-- Home-screen widgets -->
     <string name="widget_now_playing_label">Now Playing</string>
-    <string name="widget_now_playing_description">Control the music that\'s playing in Flow</string>
+    <string name="widget_now_playing_description">Control the music that\'s playing in 流光</string>
     <string name="widget_quick_actions_label">Quick actions</string>
-    <string name="widget_quick_actions_description">Search Flow and jump to downloads, history, or recognition</string>
+    <string name="widget_quick_actions_description">Search 流光 and jump to downloads, history, or recognition</string>
     <string name="widget_recognize_label">Recognize music</string>
     <string name="widget_recognize_description">Identify the song playing around you with one tap</string>
     <string name="widget_turntable_label">Turntable</string>
@@ -4511,7 +4516,7 @@
     <string name="widget_no_downloads">Your downloads will appear here</string>
     <string name="widget_unlike">Remove from liked</string>
     <string name="widget_open_player">Open player</string>
-    <string name="widget_short_badge">Short</string>
+    <string name="widget_short_badge">Video</string>
     <plurals name="widget_minutes_left">
         <item quantity="one">%d min left</item>
         <item quantity="other">%d min left</item>
@@ -4545,7 +4550,7 @@
     <string name="widget_week_title">Last 7 days</string>
     <string name="widget_week_top_artist">Top artist this month</string>
     <string name="settings_widgets_title">Widgets</string>
-    <string name="settings_widgets_summary">Put Flow on your home screen</string>
+    <string name="settings_widgets_summary">Put 流光 on your home screen</string>
     <string name="settings_widgets_add_header">Add to home screen</string>
     <string name="settings_widgets_footer">Tap one to place it, or long-press your home screen.</string>
     <string name="settings_widgets_unsupported">Your launcher can\'t add widgets for apps. Long-press your home screen to add one.</string>
@@ -4562,7 +4567,7 @@
     <string name="ui_navigate">Navigate</string>
     <string name="ui_options">Options</string>
     <string name="ui_selected">Selected</string>
-    <string name="ui_flow_logo">Flow logo</string>
+    <string name="ui_flow_logo">流光 logo</string>
     <string name="ui_list_view">List view</string>
     <string name="ui_grid_view">Grid view</string>
     <string name="ui_back">Back</string>
@@ -4585,7 +4590,7 @@
     <string name="ui_no_crash_logs">No crash logs</string>
     <string name="ui_copy_log">Copy Log</string>
     <string name="ui_clear_and_continue">Clear &amp; Continue</string>
-    <string name="crash_title">Flow closed unexpectedly</string>
+    <string name="crash_title">流光 closed unexpectedly</string>
     <string name="crash_subtitle">This report stays on your device until you share it.</string>
     <string name="crash_summary_error">Error</string>
     <string name="crash_summary_message">Message</string>
@@ -4598,7 +4603,7 @@
     <string name="crash_report">Report</string>
     <string name="crash_continue">Continue</string>
     <string name="crash_report_copied">Full report copied. Paste it into the Logs field.</string>
-    <string name="ui_crashed_last_session">Flow crashed last session</string>
+    <string name="ui_crashed_last_session">流光 crashed last session</string>
     <string name="ui_copy_log_description">Copy the log below and paste it into a GitHub issue so it can be fixed.</string>
     <string name="ui_search_settings">Search settings…</string>
     <string name="ui_custom_interest_title">Add Custom Interest</string>
@@ -4606,7 +4611,7 @@
     <string name="ui_custom_interest_hint">Custom interest (e.g. Jazz, Astrophysics)</string>
     <string name="ui_add_interest">Add interest</string>
     <string name="ui_version">Version %1$s</string>
-    <string name="update_download_prompt">A new version of Flow is available (%1$s). Download the latest APK?</string>
+    <string name="update_download_prompt">A new version of 流光 is available (%1$s). Download the latest APK?</string>
     <string name="ui_instrumental">I N S T R U M E N T A L</string>
     <string name="ui_playlist_empty">Playlist is empty</string>
     <plurals name="ui_downloading_videos">
@@ -4632,8 +4637,8 @@
     <string name="ui_started_download">Started download: %1$s</string>
     <string name="ui_download_start_failed">Download failed to start: %1$s</string>
     <!-- Localization follow-up: toasts and feedback (#738) -->
-    <string name="toast_unsubscribed_from">Unsubscribed from %1$s</string>
-    <string name="toast_subscribed_to">Subscribed to %1$s</string>
+    <string name="toast_unsubscribed_from">Unfollowed %1$s</string>
+    <string name="toast_subscribed_to">Following %1$s</string>
     <string name="toast_removed_from_watch_later">Removed from Watch Later</string>
     <string name="toast_added_to_watch_later">Added to Watch Later</string>
     <string name="toast_fetching_download_links">Fetching download links…</string>
@@ -4676,7 +4681,7 @@
     <string name="notification_downloading">Downloading: %1$s</string>
     <string name="notification_download_complete">Download complete</string>
     <string name="notification_download_failed">Download failed</string>
-    <string name="notification_channel_downloads_name">Flow Downloads</string>
+    <string name="notification_channel_downloads_name">流光 Downloads</string>
     <!-- Download notification subtitle while paused; %1$s is the reason or a hint -->
     <string name="notification_download_paused">Paused — %1$s</string>
     <string name="notification_download_paused_hint">tap to resume</string>
@@ -4698,15 +4703,15 @@
     <string name="notification_new_video_premiere">Premiere at %1$s: %2$s</string>
     <string name="notification_new_video_upcoming_stream">Upcoming live stream: %1$s</string>
     <plurals name="notification_new_videos_from_subscriptions">
-        <item quantity="one">%1$d new video from your subscriptions</item>
-        <item quantity="other">%1$d new videos from your subscriptions</item>
+        <item quantity="one">%1$d new video from your following</item>
+        <item quantity="other">%1$d new videos from your following</item>
     </plurals>
     <string name="notification_update_available">Update Available: %1$s</string>
     <string name="notification_tap_to_update">Tap to update to the latest version.</string>
-    <string name="update_downloading_notification">Downloading Flow %1$s</string>
-    <string name="update_ready_notification">Flow %1$s is ready</string>
+    <string name="update_downloading_notification">Downloading 流光 %1$s</string>
+    <string name="update_ready_notification">流光 %1$s is ready</string>
     <string name="update_ready_notification_text">Verified. Tap to install.</string>
-    <string name="update_title">Flow %1$s is here</string>
+    <string name="update_title">流光 %1$s is here</string>
     <string name="update_version_change">%1$s → %2$s</string>
     <string name="update_not_now">Not now</string>
     <string name="update_skip_version">Skip this version</string>
@@ -4723,14 +4728,14 @@
     <string name="update_action_install">Install update</string>
     <string name="update_action_installing">Installing</string>
     <string name="update_action_finish">Finish installing</string>
-    <string name="update_permission_notice">Allow Flow to install updates. Android asks for this once.</string>
+    <string name="update_permission_notice">Allow 流光 to install updates. Android asks for this once.</string>
     <string name="update_failed_network">The download stopped. Check your connection and try again.</string>
     <string name="update_failed_storage">There is not enough space for the update.</string>
     <string name="update_failed_checksum">The file did not match the release, so it was deleted. Try again.</string>
-    <string name="update_failed_package">The file was not a Flow update, so it was deleted.</string>
+    <string name="update_failed_package">The file was not a 流光 update, so it was deleted.</string>
     <string name="update_failed_install">Android could not install the update. Try again.</string>
-    <string name="update_failed_signature">This update is signed with a different key than your copy of Flow, so Android cannot install it over it. Back up your data, uninstall this copy, then install the update from the release page.</string>
-    <string name="update_failed_conflict">Android refused the update because it conflicts with your copy of Flow, usually because they are signed with different keys.</string>
+    <string name="update_failed_signature">This update is signed with a different key than your copy of 流光, so Android cannot install it over it. Back up your data, uninstall this copy, then install the update from the release page.</string>
+    <string name="update_failed_conflict">Android refused the update because it conflicts with your copy of 流光, usually because they are signed with different keys.</string>
     <string name="update_failed_incompatible">This update does not support your device.</string>
     <string name="update_failed_blocked">Installing was blocked on this device, for example by a device policy or a security scan.</string>
     <string name="update_confirm_notice">Android is waiting for you to confirm the update.</string>
@@ -4738,14 +4743,14 @@
     <string name="notification_video_live">Video is live</string>
     <string name="notification_channel_live">%1$s is now live: %2$s</string>
     <string name="notification_channel_downloads_description">Shows download progress and completion</string>
-    <string name="notification_channel_new_videos_description">Notifications when subscribed channels upload new videos</string>
+    <string name="notification_channel_new_videos_description">Notifications when followed channels upload new videos</string>
     <string name="notification_channel_video_playback_description">Video playback controls</string>
     <string name="notification_channel_music_playback_description">Music playback controls</string>
     <string name="notification_download_progress_description">Video and audio download progress</string>
     <string name="notification_channel_general_description">General app notifications</string>
     <string name="notification_channel_break_reminders_description">Bedtime and break reminders</string>
     <string name="notification_channel_updates_description">App update notifications</string>
-    <string name="notification_channel_import_description">Shows progress while importing subscriptions or watch history</string>
+    <string name="notification_channel_import_description">Shows progress while importing following or watch history</string>
     <string name="notification_channel_downloads">Downloads</string>
     <string name="notification_channel_new_videos">New Videos</string>
     <string name="notification_channel_video_playback">Video Playback</string>
@@ -4754,7 +4759,7 @@
     <string name="notification_channel_reminders">Reminders</string>
     <string name="notification_channel_updates">App Updates</string>
     <string name="notification_channel_new_version">New versions</string>
-    <string name="notification_channel_new_version_description">Tells you when a new version of Flow is out</string>
+    <string name="notification_channel_new_version_description">Tells you when a new version of 流光 is out</string>
     <string name="notification_channel_imports">Data Import</string>
     <!-- Localization follow-up: errors and import screens (#738) -->
     <string name="error_no_internet_found">No internet connection found</string>
@@ -4765,15 +4770,15 @@
     <string name="error_channel_loading_timed_out">Channel loading timed out</string>
     <string name="error_failed_to_load_feed">Failed to load feed</string>
     <string name="error_failed_to_load_channel">Failed to load channel</string>
-    <string name="error_failed_to_load_shorts">Failed to load shorts</string>
-    <string name="error_failed_to_load_more_shorts">Failed to load more shorts</string>
+    <string name="error_failed_to_load_shorts">Failed to load videos</string>
+    <string name="error_failed_to_load_more_shorts">Failed to load more videos</string>
     <string name="error_search_timed_out">Search timed out</string>
     <string name="error_filter_search_timed_out">Filter search timed out</string>
     <string name="error_failed_to_load_playlist">Failed to load playlist</string>
     <string name="error_failed_to_load_artist">Couldn\'t load this artist</string>
     <string name="error_failed_to_load_content">Failed to load content</string>
     <string name="error_no_videos_found">No videos found</string>
-    <string name="error_no_shorts_found">No Shorts found</string>
+    <string name="error_no_shorts_found">No videos found</string>
     <string name="error_no_live_videos_found">No live videos found</string>
     <string name="error_no_playlists_found">No playlists found</string>
     <string name="error_unable_to_load_next_video">Unable to load next video</string>
@@ -4816,7 +4821,7 @@
         <item quantity="other">%1$d files hidden</item>
     </plurals>
     <string name="local_manage">Manage</string>
-    <string name="local_partial_access_title">Flow can see only the videos you picked</string>
+    <string name="local_partial_access_title">流光 can see only the videos you picked</string>
     <string name="local_partial_access_body">Allow access to all videos to see the rest.</string>
     <string name="local_open_settings">Open settings</string>
     <string name="local_permission_denied_body">Allow access to videos and music in the app settings to see them here.</string>
@@ -4902,7 +4907,7 @@
     <string name="downloads_sort_largest">Largest</string>
     <string name="downloads_sort_title">Title</string>
     <string name="downloads_sort_channel">Channel</string>
-    <string name="downloads_storage_used">%1$s in Flow</string>
+    <string name="downloads_storage_used">%1$s in 流光</string>
     <string name="downloads_storage_free">%1$s free</string>
     <string name="downloads_storage_videos">Videos %1$s</string>
     <string name="downloads_storage_images">Images %1$s</string>
@@ -4965,9 +4970,9 @@
     <string name="download_failed_audio_length">Failed to get audio content length</string>
     <string name="download_workers_failed">One or more workers failed</string>
     <string name="download_block_failed">Block %1$s failed: %2$s</string>
-    <string name="import_migrate_description">Migrate your subscriptions and history from other platforms to Flow seamlessly.</string>
+    <string name="import_migrate_description">Migrate your following and history from other platforms to 流光 seamlessly.</string>
     <string name="import_backup_restore">Backup &amp; Restore</string>
-    <string name="import_manage_backups">Manage your Flow backups</string>
+    <string name="import_manage_backups">Manage your 流光 backups</string>
     <string name="import_external_services">External Services</string>
     <string name="import_other_youtube_clients">Import from other YouTube clients</string>
     <string name="imported_successfully">%1$s imported successfully</string>
@@ -4976,7 +4981,7 @@
     <string name="imported_playlist_fallback">Imported Playlist</string>
     <!-- Localization follow-up: fallback labels (#738) -->
     <string name="fallback_playing">Playing…</string>
-    <string name="empty_saved_shorts">No saved shorts yet</string>
+    <string name="empty_saved_shorts">No saved videos yet</string>
     <string name="settings_search_no_results">No settings found for "%1$s"</string>
     <string name="settings_lyrics_provider_order_description">Tried from top to bottom. Drag to reorder.</string>
     <string name="import_running_background">You can leave this screen. The import keeps running.</string>
@@ -5005,7 +5010,7 @@
     <string name="fallback_unknown_video">Unknown Video</string>
     <string name="fallback_local_video">Local video</string>
     <string name="fallback_local_audio">Local audio</string>
-    <string name="fallback_your_saved_shorts">Your saved shorts</string>
+    <string name="fallback_your_saved_shorts">Your saved videos</string>
     <string name="fallback_your_watch_later_list">Your watch later list</string>
     <string name="fallback_downloaded_locally">Downloaded locally</string>
     <string name="fallback_more_results">More results</string>
@@ -5048,8 +5053,8 @@
     <string name="settings_appearance_summary">Theme, app icon, layout and navigation bar</string>
     <string name="settings_language_region_summary">App language, content language and country</string>
     <string name="settings_playback_summary">Autoplay, gestures, captions and player buttons</string>
-    <string name="settings_quality_summary">Video, Shorts and music quality</string>
-    <string name="settings_content_summary">Home, subscriptions, Shorts and notes</string>
+    <string name="settings_quality_summary">Video and music quality</string>
+    <string name="settings_content_summary">Home, Recommendations and notes</string>
     <string name="settings_topics_summary">Topics you follow and topics you hide</string>
     <string name="settings_integrations_summary">SponsorBlock, DeArrow, dislikes and more</string>
     <string name="settings_backup_summary">Export, import and automatic backups</string>
@@ -5060,7 +5065,7 @@
     <string name="settings_about_summary">Version, licence and links</string>
     <string name="settings_theme_summary">Palette and light or dark style</string>
     <string name="settings_font_title">Font</string>
-    <string name="settings_font_summary">The typeface used across Flow</string>
+    <string name="settings_font_summary">The typeface used across 流光</string>
     <string name="settings_keywords_font">typeface, text, letters, ttf, otf</string>
     <string name="font_system_default">System default</string>
     <string name="font_condensed">Condensed</string>
@@ -5165,7 +5170,7 @@
     <string name="settings_custom_group_outline">Outline and scrim</string>
     <string name="settings_color_hex">Hex colour</string>
     <string name="settings_value_pair">%1$s · %2$s</string>
-    <string name="settings_shorts_tab_disabled_summary">Shorts are turned off in Feeds &amp; content</string>
+    <string name="settings_shorts_tab_disabled_summary">Videos are turned off in Feeds &amp; content</string>
     <string name="settings_section_seek_bar">Seek bar</string>
     <string name="settings_section_music_player">Music player</string>
     <string name="settings_section_video_player">Video player</string>
@@ -5187,7 +5192,7 @@
     <string name="translation_server_title">Translation server</string>
     <string name="settings_translation_server_summary">Not set</string>
     <string name="translation_server_value">%1$s · %2$s</string>
-    <string name="translation_server_dialog_body">Flow sends the text you translate to this server. Flow has no server of its own.</string>
+    <string name="translation_server_dialog_body">流光 sends the text you translate to this server. 流光 has no server of its own.</string>
     <string name="translation_server_libretranslate">LibreTranslate</string>
     <string name="translation_server_lingva">Lingva</string>
     <string name="translation_server_url_hint">Server address</string>
@@ -5203,7 +5208,7 @@
     <string name="settings_section_pip">Picture-in-picture and mini player</string>
     <string name="settings_section_language_captions">Language and captions</string>
     <string name="settings_section_watch_page">Watch page</string>
-    <string name="settings_section_shorts_player">Shorts player</string>
+    <string name="settings_section_shorts_player">Videos player</string>
     <string name="settings_section_music">Music</string>
     <string name="settings_section_advanced">Advanced</string>
     <string name="settings_keywords_autoplay">next video, up next, continuous play</string>
@@ -5221,7 +5226,7 @@
     <string name="settings_buffer_max">Maximum buffer</string>
     <string name="settings_buffer_start">Buffer before playback starts</string>
     <string name="settings_buffer_rebuffer">Buffer after a stall</string>
-    <string name="settings_buffer_profiles">Profile</string>
+    <string name="settings_buffer_profiles">Preset</string>
     <string name="settings_buffer_range">%1$s s to %2$s s</string>
     <string name="settings_seconds_value">%1$s s</string>
     <string name="settings_crossfade_title">Crossfade</string>
@@ -5261,10 +5266,10 @@
     <string name="crossfade_chart_outgoing">Current song</string>
     <string name="crossfade_chart_incoming">Next song</string>
     <string name="crossfade_pause">Pause crossfade</string>
-    <string name="crossfade_pause_desc">Until Flow restarts</string>
+    <string name="crossfade_pause_desc">Until 流光 restarts</string>
     <string name="crossfade_resume">Resume crossfade</string>
     <string name="settings_quality_tab_video">Video</string>
-    <string name="settings_quality_tab_shorts">Shorts</string>
+    <string name="settings_quality_tab_shorts">Videos</string>
     <string name="settings_quality_tab_music">Music</string>
     <string name="settings_section_thumbnails">Thumbnails</string>
     <string name="thumbnail_quality_high">High</string>
@@ -5275,7 +5280,7 @@
     <string name="thumbnail_quality_low_desc">Least data, softer on large cards</string>
     <string name="thumbnail_quality_off">Off</string>
     <string name="thumbnail_quality_off_desc">Loads none, except for downloads and device files</string>
-    <string name="thumbnail_quality_notice">Lower quality or Off saves data on every feed and on Shorts. Downloads and device files keep their covers.</string>
+    <string name="thumbnail_quality_notice">Lower quality or Off saves data on every feed and on videos. Downloads and device files keep their covers.</string>
     <string name="settings_keywords_thumbnails">thumbnail, images, data saver, data usage, hide thumbnails, no images</string>
     <string name="settings_quality_wifi">On Wi-Fi</string>
     <string name="settings_quality_mobile">On mobile data</string>
@@ -5283,7 +5288,7 @@
     <string name="settings_section_codec">Codec</string>
     <string name="settings_section_audio">Audio</string>
     <string name="settings_quality_video_audio">Video audio quality</string>
-    <string name="settings_quality_video_audio_body">Lower quality uses less data. Shorts, live streams and downloads are not affected.</string>
+    <string name="settings_quality_video_audio_body">Lower quality uses less data. videos, live streams and downloads are not affected.</string>
     <string name="settings_music_quality_auto_summary">High on Wi-Fi, medium on mobile data</string>
     <string name="settings_keywords_quality">resolution, 1080p, 4k, hd, data usage</string>
     <string name="settings_keywords_codec">h264, avc, vp9, av1, hardware decoding</string>
@@ -5304,7 +5309,7 @@
     <string name="quality_stream_online">Stream online</string>
     <string name="quality_stream_online_summary">Plays from YouTube instead of the download, with every quality</string>
     <string name="settings_section_home">Home</string>
-    <string name="settings_section_subscriptions">Subscriptions</string>
+    <string name="settings_section_subscriptions">Following</string>
     <string name="settings_section_watched">Watched videos</string>
     <string name="settings_section_everywhere">Everywhere</string>
     <string name="content_settings_hide_members_only_title">Hide members-only videos</string>
@@ -5312,14 +5317,14 @@
     <string name="settings_section_sharing">Sharing</string>
     <string name="settings_section_links">Links</string>
     <string name="settings_section_channels">Channels</string>
-    <string name="content_settings_open_links_title">Open YouTube links in Flow</string>
+    <string name="content_settings_open_links_title">Open YouTube links in 流光</string>
     <string name="content_settings_open_links_subtitle">Choose which links open here</string>
     <string name="content_settings_open_links_all">On for every YouTube address</string>
     <string name="content_settings_open_links_some">On for %1$d of %2$d addresses</string>
     <string name="content_settings_open_links_off">Off. Links open in another app</string>
     <string name="content_settings_open_links_system_asks">Android asks which app to use</string>
     <string name="content_settings_shared_links_title">Shared links</string>
-    <string name="content_settings_shared_links_subtitle">What a video shared to Flow does</string>
+    <string name="content_settings_shared_links_subtitle">What a video shared to 流光 does</string>
     <string name="content_settings_search_keyboard_title">Open keyboard on search</string>
     <string name="content_settings_search_keyboard_subtitle">Focus the search field as soon as search opens</string>
     <string name="content_settings_explore_start_title">Open Explore on</string>
@@ -5361,7 +5366,7 @@
     <string name="settings_backup_tab_auto">Automatic</string>
     <string name="settings_backup_full">Full backup</string>
     <string name="settings_backup_individual">Individual exports</string>
-    <string name="settings_backup_restore_flow">Restore from Flow</string>
+    <string name="settings_backup_restore_flow">Restore from 流光</string>
     <string name="settings_backup_source_youtube">YouTube and Google Takeout</string>
     <string name="settings_backup_source_newpipe">NewPipe</string>
     <string name="settings_backup_source_libretube">LibreTube</string>
@@ -5385,28 +5390,28 @@
     <string name="settings_storage_access_summary">Also lets Local media list files saved by other apps</string>
     <string name="settings_storage_usage">%1$s free of %2$s</string>
     <string name="settings_location_default">Default</string>
-    <string name="settings_music_folder_label">Music / Flow</string>
+    <string name="settings_music_folder_label">Music / 流光</string>
     <string name="settings_keywords_downloads">save offline, folder, storage, sd card</string>
     <string name="settings_keywords_cache">cache size, cache limit, media cache, storage, disk space</string>
     <string name="settings_section_notification_types">Notify me about</string>
-    <string name="settings_keywords_notifications">alerts, push, new uploads, background checks, shorts, live, upcoming</string>
+    <string name="settings_keywords_notifications">alerts, push, new uploads, background checks, videos, live, upcoming</string>
     <string name="settings_section_proxy_server">Server</string>
     <string name="settings_section_proxy_sign_in">Sign-in</string>
     <string name="settings_keywords_network">proxy, socks, http, vpn, connection</string>
     <string name="settings_keywords_stream_client">stream client, player client, visionos, web, tv, android vr, buffering, playback</string>
     <string name="settings_section_stream_client">Video streams</string>
     <string name="settings_stream_client">Stream client</string>
-    <string name="settings_stream_client_footer">If this client fails, Flow tries the others in its usual order</string>
-    <string name="settings_stream_client_dialog_body">Flow asks this client for videos first. Shorts, music and downloads skip the web clients, which they cannot play.</string>
+    <string name="settings_stream_client_footer">If this client fails, 流光 tries the others in its usual order</string>
+    <string name="settings_stream_client_dialog_body">流光 asks this client for videos first. videos, music and downloads skip the web clients, which they cannot play.</string>
     <string name="settings_keywords_video_instance">invidious, piped, instance, server, blocked network, private, front end</string>
     <string name="settings_section_video_instance">Your own server</string>
     <string name="video_instance_title">Invidious or Piped server</string>
     <string name="video_instance_not_set">Not set</string>
-    <string name="video_instance_footer">Plays videos, Shorts, music and downloads through this server when YouTube blocks your network. Its owner can see what you play through it.</string>
+    <string name="video_instance_footer">Plays videos, music and downloads through this server when YouTube blocks your network. Its owner can see what you play through it.</string>
     <string name="video_instance_use">Use it</string>
     <string name="video_instance_use_fallback">If YouTube fails</string>
     <string name="video_instance_use_first">Always first</string>
-    <string name="video_instance_dialog_body">Enter a server you run or trust. Many public ones block apps, so Flow tries a video first.</string>
+    <string name="video_instance_dialog_body">Enter a server you run or trust. Many public ones block apps, so 流光 tries a video first.</string>
     <string name="video_instance_invidious">Invidious</string>
     <string name="video_instance_piped">Piped</string>
     <string name="video_instance_address">Address</string>
@@ -5422,9 +5427,9 @@
     <string name="video_instance_problem_no_streams">This server answers but gives no video. Invidious needs its companion service for that.</string>
     <string name="video_instance_problem_not_relaying">This server lists videos but doesn\'t pass them on</string>
     <string name="stream_client_automatic">Automatic</string>
-    <string name="stream_client_automatic_desc">Flow\'s own order, best for most people</string>
+    <string name="stream_client_automatic_desc">流光\'s own order, best for most people</string>
     <string name="stream_client_visionos">visionOS</string>
-    <string name="stream_client_visionos_desc">The client Flow already asks first</string>
+    <string name="stream_client_visionos_desc">The client 流光 already asks first</string>
     <string name="stream_client_visionos_experimental">visionOS Experimental</string>
     <string name="stream_client_visionos_experimental_desc">A newer visionOS build</string>
     <string name="stream_client_mobile_web">Mobile web</string>
@@ -5436,7 +5441,7 @@
     <string name="stream_client_tv_simply">TV Simply</string>
     <string name="stream_client_tv_simply_desc">A games console TV client</string>
     <string name="stream_client_android_vr">Android VR</string>
-    <string name="stream_client_android_vr_desc">Often stops a minute in, then Flow switches client</string>
+    <string name="stream_client_android_vr_desc">Often stops a minute in, then 流光 switches client</string>
     <string name="settings_show_password">Show password</string>
     <string name="settings_hide_password">Hide password</string>
     <string name="settings_proxy_unsaved">You have unsaved changes</string>
@@ -5459,17 +5464,17 @@
     <string name="settings_diagnostics_reset_summary">Try this if videos stop or won\'t play</string>
     <string name="settings_section_home_snapshots">Home snapshots</string>
     <string name="diagnostics_record_home_snapshots">Record Home snapshots</string>
-    <string name="settings_diagnostics_record_snapshots_summary">Keeps your last 3 Home loads and the Shorts you see on this device, with Shorts sources mixed evenly</string>
+    <string name="settings_diagnostics_record_snapshots_summary">Keeps your last 3 Home loads and the videos you see on this device, with videos sources mixed evenly</string>
     <string name="diagnostics_export_home_snapshot">Export latest snapshot</string>
     <string name="settings_diagnostics_export_snapshot_summary">Contains titles from your watch history</string>
     <string name="diagnostics_title_phrases">Read watched titles</string>
     <string name="settings_diagnostics_title_phrases_summary">Home searches by your watched titles and leaves out subjects you moved on from</string>
     <string name="diagnostics_no_home_snapshot">Open Home with recording on first</string>
-    <string name="diagnostics_export_shorts_log">Export Shorts log</string>
-    <string name="settings_diagnostics_export_shorts_log_summary">Contains the Shorts you saw and how long you watched them</string>
-    <string name="diagnostics_no_shorts_log">Watch Shorts with recording on first</string>
-    <string name="diagnostics_shorts_log_exported">Shorts log exported</string>
-    <string name="diagnostics_shorts_log_export_failed">Couldn\'t export the Shorts log</string>
+    <string name="diagnostics_export_shorts_log">Export videos log</string>
+    <string name="settings_diagnostics_export_shorts_log_summary">Contains the videos you saw and how long you watched them</string>
+    <string name="diagnostics_no_shorts_log">Watch videos with recording on first</string>
+    <string name="diagnostics_shorts_log_exported">Videos log exported</string>
+    <string name="diagnostics_shorts_log_export_failed">Couldn\'t export the videos log</string>
     <string name="diagnostics_snapshot_exported">Snapshot exported</string>
     <string name="diagnostics_snapshot_export_failed">Couldn\'t export the snapshot</string>
     <string name="settings_keywords_diagnostics">logs, crash, bug report, debug, support, logcat</string>
@@ -5485,7 +5490,7 @@
     <string name="settings_changelog_all_releases">All releases on GitHub</string>
     <string name="settings_changelog_expand">Show changes</string>
     <string name="settings_changelog_collapse">Hide changes</string>
-    <string name="settings_creator_role">Creator and developer of Flow</string>
+    <string name="settings_creator_role">Creator and developer of 流光</string>
     <string name="device_info_section_device">Device</string>
     <string name="device_info_section_system">System</string>
     <string name="device_info_section_display">Display</string>
@@ -5537,7 +5542,7 @@
     <string name="settings_custom_theme_start_from">Start from</string>
     <string name="settings_custom_theme_count">%1$d of %2$d themes</string>
     <string name="settings_custom_theme_empty">No custom themes yet</string>
-    <string name="settings_custom_theme_empty_body">Start from any palette, or import one made in Flow Desktop.</string>
+    <string name="settings_custom_theme_empty_body">Start from any palette, or import one made in 流光 Desktop.</string>
     <string name="settings_custom_theme_import_failed">No valid themes in that file</string>
     <string name="settings_custom_theme_limit">You can keep up to %1$d themes</string>
     <string name="settings_custom_theme_exported">Theme exported</string>
@@ -5570,10 +5575,10 @@
     <string name="settings_custom_theme_export_failed">The theme could not be saved</string>
     <!-- Your taste -->
     <string name="taste_title">Your taste</string>
-    <string name="taste_summary">How Flow sees you, and what shapes your feed</string>
+    <string name="taste_summary">How 流光 sees you, and what shapes your feed</string>
     <string name="taste_keywords">persona, profile, algorithm, recommendations, interests, brain, engine, control center</string>
-    <string name="taste_card_hint">See how Flow sees you</string>
-    <string name="taste_card_loading">Reading your profile</string>
+    <string name="taste_card_hint">See how 流光 sees you</string>
+    <string name="taste_card_loading">Reading momo</string>
     <string name="taste_shape_header">Taste shape</string>
     <string name="taste_shape_description">Your profile against what you watch at this time of day</string>
     <string name="taste_interests_header">Interests</string>
@@ -5589,7 +5594,7 @@
     <string name="taste_narrow_summary">Fewer loosely related videos and fewer new finds</string>
     <string name="taste_narrow_keywords">narrow, tighten, focus, strict, broad, loosely related, exploration, discovery</string>
     <string name="taste_all_interests_title">All interests</string>
-    <string name="taste_all_interests_summary">Every group Flow learned, to open and clean up</string>
+    <string name="taste_all_interests_summary">Every group 流光 learned, to open and clean up</string>
     <string name="taste_all_interests_empty_title">No interests yet</string>
     <string name="taste_all_interests_footer">Open a group to boost, remove or block what is in it.</string>
     <plurals name="taste_group_topics">
@@ -5603,8 +5608,8 @@
     <string name="taste_group_remove">Remove this group</string>
     <string name="taste_group_remove_title">Remove this group?</string>
     <plurals name="taste_group_remove_body">
-        <item quantity="one">Flow forgets %d topic. Videos about it can still show, and watching one brings it back.</item>
-        <item quantity="other">Flow forgets %d topics. Videos about them can still show, and watching one brings them back.</item>
+        <item quantity="one">流光 forgets %d topic. Videos about it can still show, and watching one brings it back.</item>
+        <item quantity="other">流光 forgets %d topics. Videos about them can still show, and watching one brings them back.</item>
     </plurals>
     <string name="taste_interests_rebuilding">Reading your watch history to learn your interests again</string>
     <string name="taste_topic_boosted">Boosted</string>
@@ -5645,17 +5650,17 @@
     <string name="taste_export_music">Export music profile</string>
     <string name="taste_import_music">Import music profile</string>
     <string name="taste_reset_music">Reset music profile</string>
-    <string name="taste_reset_video_body">Flow forgets what it learned from your videos and searches. History, likes, playlists and hidden items stay, and Home still uses them.</string>
+    <string name="taste_reset_video_body">流光 forgets what it learned from your videos and searches. History, likes, playlists and hidden items stay, and Home still uses them.</string>
     <string name="taste_reset_music_title">Reset music profile?</string>
-    <string name="taste_reset_music_body">This clears what Flow learned from your music and starts again from zero. Your recap stays.</string>
+    <string name="taste_reset_music_body">This clears what 流光 learned from your music and starts again from zero. Your recap stays.</string>
     <string name="taste_trait_now">Now %1$s</string>
     <string name="taste_reset_done">Profile reset</string>
     <string name="diagnostics_engine_header">Engine details</string>
     <string name="diagnostics_engine_queries_none">None yet</string>
     <string name="taste_starter_searches">Starter searches</string>
-    <string name="taste_starter_searches_detail">%1$s. Used until Flow learns what you watch.</string>
+    <string name="taste_starter_searches_detail">%1$s. Used until 流光 learns what you watch.</string>
     <!-- Flow Recap -->
-    <string name="recap_title">Flow Recap</string>
+    <string name="recap_title">流光 Recap</string>
     <string name="recap_summary">What you watched and listened to, month by month</string>
     <string name="recap_keywords">wrapped, stats, statistics, recap, year in review, watch time, listening time, most watched, top artists</string>
     <string name="recap_period_month">Month</string>
@@ -5664,7 +5669,7 @@
     <string name="recap_source_all">Everything</string>
     <string name="recap_source_video">Videos</string>
     <string name="recap_source_music">Music</string>
-    <string name="recap_total_time">Time in Flow</string>
+    <string name="recap_total_time">Time in 流光</string>
     <string name="recap_other_devices_time">Includes %1$s from your other devices</string>
     <string name="recap_delta_up">%1$s more than the time before</string>
     <string name="recap_delta_down">%1$s less than the time before</string>
@@ -5706,7 +5711,7 @@
     <string name="recap_topics_new">New to you: %1$s</string>
     <string name="recap_formats_title">How you watch</string>
     <string name="recap_format_long">Videos</string>
-    <string name="recap_format_shorts">Shorts</string>
+    <string name="recap_format_shorts">Videos</string>
     <string name="recap_format_live">Live</string>
     <string name="recap_format_music">Music</string>
     <string name="recap_format_share">%1$s · %2$s</string>
@@ -5743,7 +5748,7 @@
         <item quantity="other">%d videos</item>
     </plurals>
     <string name="recap_empty_title">Your recap starts now</string>
-    <string name="recap_empty_body">Flow keeps these stats on this device only. Watch and listen for a while and they fill in.</string>
+    <string name="recap_empty_body">流光 keeps these stats on this device only. Watch and listen for a while and they fill in.</string>
     <string name="recap_period_empty">Nothing recorded for this period</string>
     <string name="recap_insights_title">What stood out</string>
     <string name="recap_insight_night_owl">Night owl</string>
@@ -5765,7 +5770,7 @@
     <string name="recap_ready_body">See what you watched and listened to, and share it if you like</string>
     <string name="recap_ready_open">Open</string>
     <string name="recap_ready_dismiss">Not now</string>
-    <string name="recap_story_intro">Your %1$s in Flow</string>
+    <string name="recap_story_intro">Your %1$s in 流光</string>
     <plurals name="recap_story_intro_body">
         <item quantity="one">Spread over %d day</item>
         <item quantity="other">Spread over %d days</item>
@@ -5788,12 +5793,12 @@
     <string name="recap_story_summary">Your %1$s, in one card</string>
     <string name="recap_story_share">Share</string>
     <string name="recap_story_share_title">Share your recap</string>
-    <string name="recap_story_share_text">My %1$s in Flow: %2$s</string>
+    <string name="recap_story_share_text">My %1$s in 流光: %2$s</string>
     <string name="recap_story_close">Close</string>
     <string name="recap_story_next">Next</string>
     <string name="recap_story_previous">Previous</string>
     <string name="recap_story_page">Page %1$d of %2$d</string>
-    <string name="recap_story_made_with">Made with Flow</string>
+    <string name="recap_story_made_with">Made with 流光</string>
     <string name="recap_story_pause">Pause</string>
     <string name="recap_story_play">Play</string>
     <string name="recap_summary_top_channel">Top channel</string>
@@ -5832,8 +5837,8 @@
     <string name="playlist_cover_image">Choose an image</string>
     <string name="playlist_cover_image_supporting">From your device</string>
     <string name="playlist_cover_image_failed">Couldn\'t use that image</string>
-    <string name="playlist_import_not_a_playlist">This file isn\'t a Flow playlist</string>
-    <string name="playlist_import_too_new">This playlist needs a newer version of Flow</string>
+    <string name="playlist_import_not_a_playlist">This file isn\'t a 流光 playlist</string>
+    <string name="playlist_import_too_new">This playlist needs a newer version of 流光</string>
     <string name="playlist_import_empty">This playlist has no videos to import</string>
     <string name="playlist_import_unreadable">Couldn\'t read this file</string>
     <plurals name="playlist_imported">
@@ -5911,14 +5916,17 @@
     <string name="home_origin_channel_memory">From a channel you often watch</string>
     <string name="home_origin_neighbour">A channel like %1$s</string>
     <string name="home_origin_neighbour_unnamed">A channel like the ones you follow</string>
+    <string name="home_origin_liuguang_seed">From the Liuguang seed pool</string>
+    <string name="home_reason_liuguang_seed">精选频道</string>
+    <string name="home_reason_recommendation">YouTube 推荐</string>
     <string name="home_origin_neighbour_pair">%1$s and %2$s</string>
     <string name="home_origin_entry_first_page">On the first page</string>
     <string name="home_origin_entry_later">Added after the first page</string>
     <string name="home_origin_entry_kept">Kept from your last visit</string>
     <string name="home_origin_titles_on">Read watched titles is on</string>
     <string name="taste_remembered_header">Channels you keep watching</string>
-    <string name="taste_remembered_footer">New uploads from these channels show up on Home now and then. Subscribing to a channel or removing it takes it off this list.</string>
-    <string name="taste_remembered_empty">Watch a channel a few times without subscribing and it shows up here.</string>
+    <string name="taste_remembered_footer">New uploads from these channels show up on Home now and then. Following a channel or removing it takes it off this list.</string>
+    <string name="taste_remembered_empty">Watch a channel a few times without following and it shows up here.</string>
     <string name="taste_remembered_remove">Remove</string>
     <string name="taste_remembered_remove_item">Remove %1$s</string>
     <string name="taste_remembered_clear">Clear channel memory</string>
@@ -5984,9 +5992,15 @@
     <string name="favourite_artists_title">Favourite artists</string>
     <string name="favourite_artists_summary">Pick artists to shape your music</string>
     <string name="discover_channels_title">Discover channels</string>
-    <string name="discover_channels_summary">Search channels and subscribe, as at setup</string>
-    <string name="discover_channels_suggested_footer">Channels you have watched a few times without subscribing.</string>
+    <string name="discover_channels_summary">Search channels and follow, as at setup</string>
+    <string name="discover_channels_suggested_footer">Channels you have watched a few times without following.</string>
     <string name="discover_channels_like_yours">Channels like yours</string>
+    <string name="growth_candidates_title">New faces</string>
+    <string name="growth_referenced_by">New channel referenced by %1$s</string>
+    <string name="growth_observe_seed">New discovery</string>
+    <string name="growth_observe_pending">No channel page yet</string>
+    <string name="library_shelves_title">Downloads and playlists</string>
+    <string name="history_tab_continue">Continue watching</string>
     <string name="discover_channels_like_yours_footer">Channels YouTube lists next to several of the ones you follow or watch.</string>
     <string name="favourite_artists_search">Search artists</string>
     <string name="favourite_artists_picked">Your picks</string>
@@ -6006,13 +6020,13 @@
     <string name="auto_download_queued">Saving for offline</string>
     <string name="channel_auto_download_title">New uploads from channels</string>
     <string name="channel_auto_download_summary">Download new videos from channels you choose</string>
-    <string name="channel_auto_download_keywords">automatic, auto download, subscriptions, new videos, channels, uploads</string>
+    <string name="channel_auto_download_keywords">automatic, auto download, following, new videos, channels, uploads</string>
     <string name="channel_auto_download_enabled">Download new uploads</string>
     <string name="channel_auto_download_enabled_summary">From the channels below, as they appear</string>
     <string name="channel_auto_download_quality">Quality</string>
     <string name="channel_auto_download_quality_same">Same as download quality</string>
-    <string name="channel_auto_download_shorts">Include Shorts</string>
-    <string name="channel_auto_download_shorts_summary">Also download new Shorts</string>
+    <string name="channel_auto_download_shorts">Include videos</string>
+    <string name="channel_auto_download_shorts_summary">Also download new videos</string>
     <string name="channel_auto_download_wifi_only">Only on Wi-Fi</string>
     <string name="channel_auto_download_wifi_only_summary">Waits for Wi-Fi before downloading</string>
     <string name="channel_auto_download_interval">Check every</string>
@@ -6020,7 +6034,7 @@
     <string name="channel_auto_download_check_now">Check now</string>
     <string name="channel_auto_download_channels">Channels</string>
     <string name="channel_auto_download_channels_count">Channels, %1$d of %2$d</string>
-    <string name="channel_auto_download_no_channels">Subscribe to a channel to choose it here</string>
+    <string name="channel_auto_download_no_channels">Follow to a channel to choose it here</string>
     <plurals name="channel_auto_download_channel_count">
         <item quantity="one">%d channel</item>
         <item quantity="other">%d channels</item>
@@ -6028,7 +6042,7 @@
     <string name="subscribe_menu_download_new_uploads">Download new uploads</string>
     <string name="subscribe_menu_live_streams">Live streams</string>
     <string name="recap_top_albums">Top albums</string>
-    <string name="music_home_your_subscriptions">Your subscriptions</string>
+    <string name="music_home_your_subscriptions">Your following</string>
     <string name="music_home_shelf_rotation">Time of day mix</string>
     <string name="music_home_shelf_similar">Daily mixes and similar artists</string>
     <string name="music_home_shelf_genres">Genre mixes</string>
@@ -6096,7 +6110,7 @@
     <string name="scrobbling_import">Import your top artists</string>
     <string name="scrobbling_import_summary">Adds your most played artists to your favourites</string>
     <string name="scrobbling_import_offer_title">Shape your music with %1$s?</string>
-    <string name="scrobbling_import_offer_body">Flow adds your 20 most played artists of the past year to your favourite artists. You can remove any of them later.</string>
+    <string name="scrobbling_import_offer_body">流光 adds your 20 most played artists of the past year to your favourite artists. You can remove any of them later.</string>
     <string name="scrobbling_import_action">Import</string>
     <string name="scrobbling_import_later">Not now</string>
     <plurals name="scrobbling_import_done">
@@ -6131,11 +6145,11 @@
     <string name="settings_security_summary">App lock</string>
     <string name="settings_keywords_security">app lock, privacy, password, PIN, pattern, fingerprint, face, biometric, recent apps</string>
     <string name="app_lock_title">App lock</string>
-    <string name="app_lock_summary">Ask for your phone\'s unlock to open Flow</string>
+    <string name="app_lock_summary">Ask for your phone\'s unlock to open 流光</string>
     <string name="app_lock_needs_screen_lock">Set a screen lock on your phone first</string>
-    <string name="app_lock_footer">Music, the media controls and picture-in-picture keep working while Flow is locked.</string>
+    <string name="app_lock_footer">Music, the media controls and picture-in-picture keep working while 流光 is locked.</string>
     <string name="app_lock_after_title">Lock after</string>
-    <string name="app_lock_after_description">How long Flow can be off the screen before it asks again</string>
+    <string name="app_lock_after_description">How long 流光 can be off the screen before it asks again</string>
     <string name="app_lock_after_immediately">Immediately</string>
     <plurals name="app_lock_after_minutes">
         <item quantity="one">After %1$d minute</item>
@@ -6144,8 +6158,8 @@
     <string name="app_lock_hide_in_recents_title">Hide in recent apps</string>
     <string name="app_lock_hide_in_recents_summary">Shows a blank preview in recent apps</string>
     <string name="app_lock_hide_in_recents_summary_secure">Shows a blank preview in recent apps and blocks screenshots</string>
-    <string name="app_lock_prompt_title">Unlock Flow</string>
-    <string name="app_lock_screen_title">Flow is locked</string>
+    <string name="app_lock_prompt_title">Unlock 流光</string>
+    <string name="app_lock_screen_title">流光 is locked</string>
     <string name="app_lock_screen_body">Use your fingerprint, face or screen lock to open it</string>
     <string name="app_lock_unlock">Unlock</string>
     <string name="ai_list_title">AI content</string>
@@ -6181,14 +6195,14 @@
     <string name="ai_music_attribution_blocker_title">Music list by Spotify AI Blocker</string>
     <string name="ai_music_attribution_blocker_summary">MIT, © CennoxX</string>
     <string name="ai_list_source_title">List source</string>
-    <string name="ai_list_source_default">Flow</string>
-    <string name="ai_list_source_dialog_body">Use another server that publishes the list, such as one you host. Leave the URL empty to use Flow\'s.</string>
+    <string name="ai_list_source_default">流光</string>
+    <string name="ai_list_source_dialog_body">Use another server that publishes the list, such as one you host. Leave the URL empty to use 流光\'s.</string>
     <string name="ai_list_source_url_hint">Server URL</string>
     <string name="ai_list_source_url_placeholder" translatable="false">https://</string>
     <string name="ai_list_source_key_hint">Public key (optional)</string>
     <string name="ai_list_source_key_help">Only needed when the server signs the list with its own key</string>
     <string name="ai_list_source_invalid">Enter an https URL and, if given, a valid Ed25519 public key</string>
-    <string name="ai_list_source_reset">Use Flow\'s</string>
+    <string name="ai_list_source_reset">Use 流光\'s</string>
     <string name="ai_hidden_title">Hidden for you</string>
     <string name="ai_hidden_summary">How many AI channels and artists were hidden</string>
     <string name="ai_hidden_none">Nothing hidden yet</string>
@@ -6237,10 +6251,10 @@
     <string name="search_instead_for">Search instead for %1$s</string>
     <string name="search_did_you_mean">Did you mean %1$s</string>
     <string name="search_age_check_music_results">YouTube asks to sign in for this search. Showing results from YouTube Music.</string>
-    <string name="home_account_feed_unavailable">Couldn\'t load that feed. Showing Flow\'s instead.</string>
+    <string name="home_account_feed_unavailable">Couldn\'t load that feed. Showing 流光\'s instead.</string>
     <string name="content_settings_home_source_title">Home feed</string>
     <string name="content_settings_music_home_source_title">Music home</string>
-    <string name="content_settings_source_flow">Flow</string>
+    <string name="content_settings_source_flow">流光</string>
     <!-- Signed-in YouTube, used only by the auth build -->
     <string name="auth_sign_in_title">Sign in with YouTube</string>
     <string name="auth_sign_in_summary">For your YouTube home, likes and history</string>
@@ -6250,29 +6264,29 @@
     <string name="auth_account_sign_in_again">Sign in again</string>
     <string name="auth_sign_out">Sign out</string>
     <string name="auth_keep_title">Keep playlists after signing out</string>
-    <string name="auth_keep_summary">Saves your YouTube playlists, Watch Later and saved Shorts in Flow</string>
+    <string name="auth_keep_summary">Saves your YouTube playlists, Watch Later and saved videos in 流光</string>
     <string name="auth_keep_progress">Saving playlists: %1$d of %2$d</string>
     <string name="auth_keep_failed_title">Sign out anyway?</string>
-    <string name="auth_keep_failed_body">Some YouTube playlists couldn\'t be saved in Flow. They\'ll disappear from Flow but stay on YouTube.</string>
+    <string name="auth_keep_failed_body">Some YouTube playlists couldn\'t be saved in 流光. They\'ll disappear from 流光 but stay on YouTube.</string>
     <string name="auth_risk_title">Use a secondary account</string>
-    <string name="auth_risk_body">YouTube may limit or suspend accounts used in apps it does not make. Flow cannot undo that.</string>
+    <string name="auth_risk_body">YouTube may limit or suspend accounts used in apps it does not make. 流光 cannot undo that.</string>
     <string name="auth_risk_storage">Your sign-in stays on this device, encrypted, and is never backed up or synced.</string>
     <string name="auth_risk_continue">Continue</string>
     <string name="auth_login_failed">Sign-in didn\'t finish. Try again.</string>
     <string name="auth_login_not_supported">This account can\'t be used here.</string>
     <string name="auth_sync_header">Sync with YouTube</string>
-    <string name="auth_mirror_title">Sync likes and subscriptions</string>
-    <string name="auth_mirror_summary">Changes in Flow or YouTube show up in both</string>
+    <string name="auth_mirror_title">Sync likes and following</string>
+    <string name="auth_mirror_summary">Changes in 流光 or YouTube show up in both</string>
     <string name="auth_history_title">Add to YouTube history</string>
-    <string name="auth_history_summary">Videos, Shorts and songs you play in Flow show up in your YouTube history</string>
+    <string name="auth_history_summary">Videos,  songs you play in 流光 show up in your YouTube history</string>
     <string name="auth_history_paused_summary">Your YouTube history is paused, so nothing is added</string>
     <string name="auth_history_pause">Pause YouTube history</string>
     <string name="auth_history_pause_title">Pause YouTube history?</string>
-    <string name="auth_history_pause_body">YouTube stops saving what you watch, in Flow and in its own apps. What is already saved stays.</string>
+    <string name="auth_history_pause_body">YouTube stops saving what you watch, in 流光 and in its own apps. What is already saved stays.</string>
     <string name="auth_history_resume">Resume YouTube history</string>
     <string name="auth_history_clear">Clear YouTube history</string>
     <string name="auth_history_clear_title">Clear YouTube history?</string>
-    <string name="auth_history_clear_body">This deletes your whole YouTube history from every YouTube app and device, and resets your recommendations there. It can\'t be undone. Flow\'s own history stays.</string>
+    <string name="auth_history_clear_body">This deletes your whole YouTube history from every YouTube app and device, and resets your recommendations there. It can\'t be undone. 流光\'s own history stays.</string>
     <string name="auth_history_now_paused">YouTube history paused</string>
     <string name="auth_history_now_resumed">YouTube history is on again</string>
     <string name="auth_history_now_cleared">YouTube history cleared</string>
@@ -6291,20 +6305,20 @@
     <string name="auth_playlist_moved">%1$s is now on your account</string>
     <string name="auth_playlist_change_refused">YouTube didn\'t accept that change</string>
     <plurals name="auth_move_offer_title">
-        <item quantity="one">Move %1$d Flow playlist to your account?</item>
-        <item quantity="other">Move %1$d Flow playlists to your account?</item>
+        <item quantity="one">Move %1$d 流光 playlist to your account?</item>
+        <item quantity="other">Move %1$d 流光 playlists to your account?</item>
     </plurals>
-    <string name="auth_move_offer_text">Music playlists go to YouTube Music and video playlists to YouTube, so the official apps show them too. Songs from this device stay in Flow.</string>
+    <string name="auth_move_offer_text">Music playlists go to YouTube Music and video playlists to YouTube, so the official apps show them too. Songs from this device stay in 流光.</string>
     <string name="auth_move_offer_confirm">Move</string>
     <string name="auth_library_songs">Songs</string>
-    <string name="auth_move_offer_decline">Keep in Flow</string>
+    <string name="auth_move_offer_decline">Keep in 流光</string>
     <plurals name="auth_move_offer_done">
         <item quantity="one">Moved %1$d playlist to your account</item>
         <item quantity="other">Moved %1$d playlists to your account</item>
     </plurals>
     <plurals name="auth_move_offer_refused">
-        <item quantity="one">%1$d playlist stayed in Flow: YouTube didn\'t accept it</item>
-        <item quantity="other">%1$d playlists stayed in Flow: YouTube didn\'t accept them</item>
+        <item quantity="one">%1$d playlist stayed in 流光: YouTube didn\'t accept it</item>
+        <item quantity="other">%1$d playlists stayed in 流光: YouTube didn\'t accept them</item>
     </plurals>
     <string name="auth_comment_hint">Add a comment</string>
     <string name="auth_comment_replying_to">Replying to %1$s</string>
@@ -6330,9 +6344,9 @@
     </string-array>
     <string name="auth_channel_failed">Couldn\'t load your channels</string>
     <string name="auth_channel_only_one">This Google account has one channel</string>
-    <string name="auth_import_title">Import YouTube subscriptions</string>
-    <string name="auth_import_summary">Adds the channels you follow on YouTube to Flow</string>
-    <string name="auth_import_failed">Couldn\'t read your YouTube subscriptions</string>
+    <string name="auth_import_title">Import YouTube following</string>
+    <string name="auth_import_summary">Adds the channels you follow on YouTube to 流光</string>
+    <string name="auth_import_failed">Couldn\'t read your YouTube following</string>
     <plurals name="auth_import_added">
         <item quantity="one">Added %1$d channel</item>
         <item quantity="other">Added %1$d channels</item>
@@ -6342,7 +6356,28 @@
     <string name="auth_inbox_failed">Couldn\'t load your YouTube notifications</string>
     <string name="auth_inbox_clear_note">Notifications from YouTube stay.</string>
     <string name="auth_source_youtube_music">YouTube Music</string>
-    <string name="auth_feed_signed_out">Sign in with YouTube from your profile to see your YouTube home. Showing Flow\'s instead.</string>
-    <string name="auth_feed_expired">YouTube signed you out. Sign in again from your profile. Showing Flow\'s feed instead.</string>
-    <string name="auth_feed_failed">Couldn\'t load your YouTube home. Showing Flow\'s instead.</string>
+    <string name="auth_feed_signed_out">Sign in with YouTube from momo to see your YouTube home. Showing 流光\'s instead.</string>
+    <string name="auth_feed_expired">YouTube signed you out. Sign in again from momo. Showing 流光\'s feed instead.</string>
+    <string name="auth_feed_failed">Couldn\'t load your YouTube home. Showing 流光\'s instead.</string>
+    <string name="player_settings_bilingual_subtitles">Bilingual Subtitles</string>
+    <string name="player_settings_bilingual_subtitles_subtitle">Show the original line above the Chinese translation</string>
+    <string name="player_settings_translate_titles">Translate Titles to Chinese</string>
+    <string name="player_settings_translate_titles_subtitle">Titles, descriptions and comments in Chinese; off shows the original</string>
+    <string name="settings_ai_translate_title">Own AI as Last Translation Fallback</string>
+    <string name="settings_ai_translate_subtitle">Off by default. Only when Bilibili Index-Translate 2B and 35B both fail, captions and titles go to your own AI; otherwise the original is shown</string>
+    <string name="settings_ai_translate_config_title">Own AI Settings</string>
+    <string name="settings_ai_translate_config_subtitle">OpenAI-compatible endpoint, model and key</string>
+    <string name="settings_ai_translate_not_configured">Not configured</string>
+    <string name="settings_ai_translate_dialog_body">Used only as the third fallback after Bilibili Index-Translate 2B and 35B. Text is sent to this endpoint and may be billed by its provider. The key is stored encrypted on this device.</string>
+    <string name="settings_ai_translate_base_url">Base URL</string>
+    <string name="settings_ai_translate_model">Model</string>
+    <string name="settings_ai_translate_api_key">API key</string>
+    <string name="settings_ai_translate_key_saved">A key is saved. Leave blank and save to clear it, or type a new one to replace it</string>
+    <string name="settings_ai_translate_key_help">Stored encrypted on this device; never shown again</string>
+    <string name="history_continue_recent">Continue · Most recent</string>
+    <string name="history_remaining_template">%1$s left</string>
+    <string name="history_play_count_template">Played %1$d times</string>
+    <string name="history_now_playing">Now playing</string>
+    <string name="home_empty_title">Nothing here yet</string>
+    <string name="home_empty_body">Your feed came back empty. Try again in a moment.</string>
 </resources>

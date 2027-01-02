@@ -3,7 +3,6 @@ package io.github.aedev.flow.ui.screens.settings.playback
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -24,12 +23,10 @@ import io.github.aedev.flow.player.crossfade.PauseFadePolicy
 import io.github.aedev.flow.player.crossfade.SeekCrossfadePolicy
 import io.github.aedev.flow.player.crossfade.TrackGapPolicy
 import io.github.aedev.flow.player.musicvideo.MusicVideoQuality
-import io.github.aedev.flow.player.stream.CaptionTrackResolver
 import io.github.aedev.flow.ui.components.shared.FlowChoice
 import io.github.aedev.flow.ui.components.shared.FlowChoiceDialog
 import io.github.aedev.flow.ui.components.shorts.ShortsAutoScrollSlider
 import io.github.aedev.flow.ui.components.shorts.shortsPlaybackModeChoices
-import io.github.aedev.flow.utils.LanguageCatalog
 import io.github.aedev.flow.utils.formatMultiplierLabel
 import java.text.NumberFormat
 
@@ -219,44 +216,6 @@ internal fun PlaybackDialogs(
             )
         }
 
-        PlaybackDialog.AUDIO_LANGUAGE -> {
-            val code by viewModel.audioLanguage.collectAsStateWithLifecycle()
-            FlowChoiceDialog(
-                title = stringResource(R.string.player_settings_audio_language_dialog_title),
-                description = stringResource(R.string.player_settings_audio_language_dialog_body),
-                options =
-                    listOf(
-                        FlowChoice(
-                            PlaybackSettingsViewModel.ORIGINAL_AUDIO,
-                            stringResource(R.string.player_settings_audio_original),
-                            stringResource(R.string.player_settings_audio_original_desc),
-                        ),
-                    ) + languageChoices(),
-                selected = code,
-                onSelect = viewModel::setAudioLanguage,
-                onDismiss = onDismiss,
-            )
-        }
-
-        PlaybackDialog.SUBTITLE_LANGUAGE -> {
-            val code by viewModel.subtitleLanguage.collectAsStateWithLifecycle()
-            FlowChoiceDialog(
-                title = stringResource(R.string.player_settings_subtitle_language_dialog_title),
-                description = stringResource(R.string.player_settings_subtitle_language_dialog_body),
-                options =
-                    listOf(
-                        FlowChoice(
-                            CaptionTrackResolver.NO_PREFERRED_LANGUAGE,
-                            stringResource(R.string.player_settings_subtitle_language_none),
-                            stringResource(R.string.player_settings_subtitle_language_none_desc),
-                        ),
-                    ) + languageChoices(),
-                selected = code,
-                onSelect = viewModel::setSubtitleLanguage,
-                onDismiss = onDismiss,
-            )
-        }
-
         PlaybackDialog.SHORTS_MODE -> {
             ShortsModeDialog(viewModel = viewModel, onDismiss = onDismiss)
         }
@@ -376,17 +335,6 @@ private fun crossfadeCurveDetail(curve: CrossfadeCurve): String =
             CrossfadeCurve.GENTLE -> R.string.crossfade_curve_gentle_detail
         },
     )
-
-@Composable
-private fun languageChoices(): List<FlowChoice<String>> =
-    remember {
-        LanguageCatalog.codes
-            .map { code ->
-                val localized = LanguageCatalog.displayName(code)
-                val native = LanguageCatalog.nativeName(code)
-                FlowChoice(code, localized, native.takeIf { it != localized })
-            }.sortedBy { it.label }
-    }
 
 /**
  * Loop, advance, or advance on a timer. The timer's slider sits under the choices and only shows

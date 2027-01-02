@@ -31,6 +31,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -77,9 +78,12 @@ fun SubscriptionsScreen(
     onMusicSubscriptionsOpened: () -> Unit = {},
     viewModel: SubscriptionsViewModel = sharedSubscriptionsViewModel(),
     accountRefresh: AccountRefreshViewModel = hiltViewModel(),
+    growthViewModel: GrowthCandidatesViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val growthCandidates by growthViewModel.candidates.collectAsStateWithLifecycle()
+    val keywordVideos by growthViewModel.keywordVideos.collectAsStateWithLifecycle()
     val preferences = remember(context) { PlayerPreferences(context) }
     val columnPreference by preferences.homeFeedColumns.collectAsStateWithLifecycle(HomeFeedColumns.AUTO)
     val topBarHideOnScroll by preferences.topBarHideOnScroll.collectAsStateWithLifecycle(initialValue = true)
@@ -245,7 +249,7 @@ fun SubscriptionsScreen(
                         hideOnScroll = topBarHideOnScroll,
                         header = {
                             FlowTopBar(
-                                title = stringResource(R.string.top_bar_subscriptions_title),
+                                title = stringResource(R.string.nav_subs),
                                 crowded = true,
                                 actions = {
                                     IconButton(onClick = { viewModel.toggleViewMode() }) {
@@ -271,7 +275,36 @@ fun SubscriptionsScreen(
                         },
                     ) { topPadding ->
                         if (uiState.subscribedChannels.isEmpty()) {
-                            SubscriptionsEmptyState(modifier = Modifier.padding(top = topPadding).fillMaxSize())
+                            androidx.compose.foundation.lazy.LazyColumn(
+                                modifier = Modifier.padding(top = topPadding).fillMaxSize(),
+                            ) {
+                                item {
+                                    GrowthCandidateSection(
+                                        candidates = growthCandidates.orEmpty(),
+                                        onChannelClick = onChannelClick,
+                                    )
+                                }
+                                if (keywordVideos.isNotEmpty()) {
+                                    item {
+                                        Text(
+                                            text = "关键词发现",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
+                                        )
+                                    }
+                                    items(keywordVideos.size) { index ->
+                                        val (keyword, video) = keywordVideos[index]
+                                        io.github.aedev.flow.ui.components.shared.card.MediaVideoCard(
+                                            video = video,
+                                            reason = "关键词 · $keyword",
+                                            onClick = { onVideoClick(video) },
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                                        )
+                                    }
+                                } else if (growthCandidates.isNullOrEmpty()) {
+                                    item { SubscriptionsEmptyState(modifier = Modifier.fillMaxSize()) }
+                                }
+                            }
                         } else if (showPosts && uiState.showPostsChip) {
                             SubscriptionPostsContent(
                                 channelIds = uiState.selectedGroupScope(),
@@ -322,6 +355,7 @@ fun SubscriptionsScreen(
                                 onShowNewVideos = viewModel::showNewVideos,
                                 olderVideos = olderVideos.takeIf { servesOlderVideos },
                                 onReachedEnd = viewModel.groupBacklog::reachedEnd.takeIf { servesOlderVideos },
+                                growthCandidates = growthCandidates.orEmpty(),
                             )
                         }
                     }

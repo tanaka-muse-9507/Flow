@@ -2,6 +2,11 @@ package io.github.aedev.flow.ui.screens.player.stage
 
 import android.content.res.Configuration
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -328,6 +333,19 @@ internal fun VideoStage(
             // Until this video's first frame, the box shows its thumbnail: the card it grew out of,
             // rather than black or the previous video's last frame. Sound only keeps it up for good.
             if (firstFrameVideoId != video.id || playerUiState.isBackgroundPlaybackMode) {
+                // Fork patch (流光): MeeTube-style player mode. In sound-only playback the
+                // cover breathes gently while playing, like listening to music.
+                val coverPulse =
+                    if (playerUiState.isBackgroundPlaybackMode && playerState.playWhenReady && expandedSurfacesMounted) {
+                        rememberInfiniteTransition(label = "coverPulse").animateFloat(
+                            initialValue = 1f,
+                            targetValue = 1.04f,
+                            animationSpec = infiniteRepeatable(tween(2400), RepeatMode.Reverse),
+                            label = "coverScale",
+                        ).value
+                    } else {
+                        1f
+                    }
                 VideoThumbnailImage(
                     videoId = video.id,
                     model = video.thumbnailUrl,
@@ -336,6 +354,8 @@ internal fun VideoStage(
                         Modifier.fillMaxSize().graphicsLayer {
                             shape = RoundedCornerShape(playerSheetState.morphCornerRadiusPx())
                             clip = true
+                            scaleX = coverPulse
+                            scaleY = coverPulse
                         },
                     contentScale = ContentScale.Crop,
                     placeholderKey = playerSheetState.posterPlaceholderKey,

@@ -82,7 +82,8 @@ internal class HomeFeedLoader(
     val isLoadRunning: Boolean get() = feedJob?.isActive == true
 
     fun hydratePersistentHomeFeed() {
-        scope.launch(PerformanceDispatcher.networkIO) {
+        val hydrateStart = System.currentTimeMillis()
+        scope.launch(PerformanceDispatcher.diskIO) {
             val cachedCards =
                 runCatching {
                     persistentHomeFeedCache.loadLastFeedCards(session.cacheFilters())
@@ -91,20 +92,33 @@ internal class HomeFeedLoader(
             val cached = cachedCards.map { it.video }
             // Cards the viewer already had on screen are old news; only the rest come back (#1447), unless offline.
             val feedHistory = runCatching { FlowNeuroEngine.getBrainSnapshot().feedHistory }.getOrDefault(emptyMap())
+            // 缓存先行：预制/订阅缓存卡豁免未看过滤，冷启动首帧即上屏；外部卡仍按未看规则。
+            val savedOrigins = originsOfSaved(cachedCards)
+            val seedCached = cached.filter {
+                !it.isShort && savedOrigins[it.id]?.kind in
+                    setOf(HomeCardOrigin.Kind.LIUGUANG_SEED, HomeCardOrigin.Kind.SUBSCRIPTION)
+            }
+            io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.diagCacheCount = seedCached.size
             val launchCards =
-                cachedCardsAtLaunch(
+                (seedCached + cachedCardsAtLaunch(
                     cached = cached.filterWatched(session.watchedVideoIds.value),
                     isOnline = NetworkState.isOnline(appContext),
-                ) { (feedHistory[it]?.showCount ?: 0) > 0 }
+                ) { (feedHistory[it]?.showCount ?: 0) > 0 }).distinctBy { it.id }
             if (launchCards.isEmpty()) return@launch
 
             // Shown before any network call: the collaboration avatars fill in after (#1301).
             var shownIds = emptyList<String>()
             uiState.update { state ->
-                if (state.videos.isNotEmpty()) return@update state
-                val videos = launchCards
+                // 竞态修复:wave1 先落外部卡时缓存种子仍要并入首屏,不能整批丢弃等 RSS。
+                val hasSeed = state.videos.any {
+                    state.origins[it.id]?.kind in
+                        setOf(HomeCardOrigin.Kind.LIUGUANG_SEED, HomeCardOrigin.Kind.SUBSCRIPTION)
+                }
+                if (hasSeed) return@update state
+                val videos = (launchCards + state.videos).distinctBy { it.id }
                 shownIds = videos.map { it.id }
                 session.cachedOnScreenIds = shownIds.toSet()
+                Log.d(HOME_LOG_TAG, "Home cache first frame cards=${videos.size} hydrateMs=${System.currentTimeMillis() - hydrateStart}")
                 HomeFeedCache.update(videos, state.shorts)
                 state.copy(
                     videos = videos,
@@ -148,7 +162,10 @@ internal class HomeFeedLoader(
         lateMerges.cancelStoreRefreshes()
         visibleMetadataJob?.cancel()
         session.feedGeneration++
+        io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.homeSupplySettled.value = false
         uiState.update { it.copy(isLoading = true, error = null) }
+        // 流光:152 人池供给与 wave1 并行起跑,不等 wave1 落定才开始拉。
+        lateMerges.startLiuguangRssSupply()
 
         feedJob =
             scope.launch(PerformanceDispatcher.networkIO) {
@@ -480,6 +497,7 @@ internal class HomeFeedLoader(
 
                     wave2.startWave2Discovery(finalMix, userSubs, taste)
                     lateMerges.startSubscriptionTopUp(userSubs, storedFeed)
+                    lateMerges.startLiuguangRssSupply()
                     lateMerges.startChannelMemoryRefresh(userSubs)
                     val offTopicNeighbours = rawNeighbours.map { it.channelId }.toSet() - lanes.relevantNeighbourChannels
                     lateMerges.startNeighbourRefresh(neighbours, offTopicNeighbours, storedFeed, userSubs)
@@ -514,6 +532,7 @@ internal class HomeFeedLoader(
      * refresh failed (#1317).
      */
     private fun settleWithoutFeed() {
+        io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.homeSupplySettled.value = true
         session.cachedOnScreenIds = null
         val error = appContext.getString(R.string.error_failed_to_load_feed)
         val settled = uiState.updateAndGet { it.settledWithoutFeed(error) }

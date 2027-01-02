@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.library
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -177,7 +179,7 @@ class LibraryViewModel
                 if (videos.isEmpty()) 0 else videos.size - viewHistory.getEntries(videos.map { it.id }).size
             }
 
-        internal val likedVideos = allLikedVideos.map { it?.items?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
+        internal val likedVideos = allLikedVideos.map { it?.items?.filterNot { v -> v.isShortLike() }?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
 
         internal val likedMusic = allLikedMusic.map { it?.items?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
 
@@ -185,7 +187,7 @@ class LibraryViewModel
 
         internal val musicPlaylists = allMusicPlaylists.map { it?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
 
-        internal val watchLater = allWatchLater.map { it?.items?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
+        internal val watchLater = allWatchLater.map { it?.items?.filterNot { v -> v.isShortLike() }?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
 
         internal val savedShorts = allSavedShorts.map { it?.items?.take(LIBRARY_SHELF_ITEM_LIMIT) }.shared()
 
@@ -194,7 +196,7 @@ class LibraryViewModel
                 .map { downloaded ->
                     downloaded?.let { (videos, tracks) ->
                         buildList<LibraryMediaItem> {
-                            videos.forEach { add(LibraryMediaItem.DownloadedVideoItem(it)) }
+                            videos.filterNot { it.video.isShortLike() }.forEach { add(LibraryMediaItem.DownloadedVideoItem(it)) }
                             tracks.forEach { add(LibraryMediaItem.DownloadedMusicItem(it)) }
                         }.sortedByDescending { item -> item.downloadedAt }
                             .take(LIBRARY_SHELF_ITEM_LIMIT)

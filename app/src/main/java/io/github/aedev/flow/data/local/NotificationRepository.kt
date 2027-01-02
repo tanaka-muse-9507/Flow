@@ -1,5 +1,7 @@
 package io.github.aedev.flow.data.local
 
+import kotlinx.coroutines.flow.map
+
 import io.github.aedev.flow.data.local.dao.NotificationDao
 import io.github.aedev.flow.data.local.entity.NotificationEntity
 import kotlinx.coroutines.flow.Flow
@@ -12,7 +14,7 @@ class NotificationRepository
     constructor(
         private val notificationDao: NotificationDao,
     ) {
-        val allNotifications: Flow<List<NotificationEntity>> = notificationDao.getAllNotifications()
+        val allNotifications: Flow<List<NotificationEntity>> = notificationDao.getAllNotifications().map { list -> list.filterNot { it.title.contains("#shorts", ignoreCase = true) } }
         val unreadCount: Flow<Int> = notificationDao.getUnreadCount()
 
         /** Stores the entries whose video the inbox doesn't hold yet, and returns them. */

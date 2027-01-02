@@ -161,15 +161,16 @@ class FeedGridLayoutTest {
     }
 
     @Test
-    fun `two columns on a phone keep the regular spacing`() {
+    fun `two columns on a phone make a dense grid with 8 dp to the edge and between thumbnails`() {
         val layout = feedGridLayoutFor(360.dp, HomeFeedColumns.TWO)
 
-        assertThat(layout.dense).isFalse()
-        assertThat(layout.cardDensity).isEqualTo(VideoCardDensity.Regular)
-        assertThat(layout.cardInset).isEqualTo(VideoCardDefaults.Inset)
-        assertThat(layout.contentPadding).isEqualTo(0.dp)
-        assertThat(layout.cardSpacing).isEqualTo(12.dp)
-        assertThat(layout.thumbnailWidth).isEqualTo(180.dp - VideoCardDefaults.Inset * 2)
+        assertThat(layout.dense).isTrue()
+        assertThat(layout.cardDensity).isEqualTo(VideoCardDensity.Dense)
+        assertThat(layout.cardInset).isEqualTo(4.dp)
+        assertThat(layout.contentPadding).isEqualTo(4.dp)
+        assertThat(layout.cardSpacing).isEqualTo(8.dp)
+        assertThat(layout.thumbnailWidth.value).isWithin(0.01f).of((360f - 4f * 2) / 2 - 4f * 2)
+        assertThat(layout.listContentPadding).isEqualTo(0.dp)
     }
 
     @Test

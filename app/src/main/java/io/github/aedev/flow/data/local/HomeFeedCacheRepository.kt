@@ -1,5 +1,7 @@
 package io.github.aedev.flow.data.local
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import android.content.Context
 import io.github.aedev.flow.data.local.entity.HomeFeedCacheEntity
 import io.github.aedev.flow.data.model.Video
@@ -22,7 +24,7 @@ internal fun filterCachedHomeVideos(
     filters: HomeFeedCacheFilters,
 ): List<CachedHomeVideo> =
     items.filter { item ->
-        item.video.id !in filters.watchedVideoIds && !filters.exclusions.hidesFromRecommendations(item.video)
+        !item.video.isShortLike() && item.video.id !in filters.watchedVideoIds && !filters.exclusions.hidesFromRecommendations(item.video)
     }
 
 internal fun selectReservePageFromCache(
@@ -64,12 +66,21 @@ class HomeFeedCacheRepository(
         foundByOf: (String) -> String? = { null },
         now: Long = System.currentTimeMillis(),
     ) {
+        // 流光 step13:wave1 外部 mix 落盘曾整桶覆盖种子卡,下次冷启动 seedCached=0 整屏骨架。
+        // 保存时保留已有种子/订阅行(新列表没有的),排在前面供首帧。
+        // step14:小列表(单卡)落盘不许整桶覆盖成单卡首帧;旧行全保留合并,新卡置前。
+        val preserved =
+            dao.getFreshBucket(BUCKET_LAST_FEED, now)
+                .filter { row -> videos.none { it.id == row.videoId } }
+                .map { it.toCachedHomeVideo() }
+        val merged = (videos + preserved.map { it.video }).distinctBy { it.id }
+        val preservedSources = preserved.associate { it.video.id to it.source }
         dao.clearBucket(BUCKET_LAST_FEED)
         dao.insertAll(
-            videos.take(LAST_FEED_CAP).mapIndexed { index, video ->
+            merged.take(LAST_FEED_CAP).mapIndexed { index, video ->
                 video.toEntity(
                     bucket = BUCKET_LAST_FEED,
-                    source = laneOf(video.id) ?: SOURCE_LAST_FEED,
+                    source = laneOf(video.id) ?: preservedSources[video.id] ?: SOURCE_LAST_FEED,
                     relatedSeedId = foundByOf(video.id),
                     orderIndex = index,
                     cachedAt = now,
@@ -336,7 +347,7 @@ class HomeFeedCacheRepository(
         private const val RELATED_SEED_CAP = 50
         private const val SHORTS_RESERVE_CAP = 120
 
-        private const val LAST_FEED_TTL_MS = 8L * 60L * 60L * 1000L
+        private const val LAST_FEED_TTL_MS = 7L * 24L * 60L * 60L * 1000L // 流光:旧缓存胜骨架,新鲜度靠后台刷新
         private const val RESERVE_TTL_MS = 12L * 60L * 60L * 1000L
         private const val RELATED_TTL_MS = 90L * 60L * 1000L
         private const val SHORTS_RESERVE_TTL_MS = 12L * 60L * 60L * 1000L

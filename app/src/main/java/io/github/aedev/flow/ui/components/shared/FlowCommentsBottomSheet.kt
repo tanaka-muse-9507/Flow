@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -63,6 +64,7 @@ fun FlowCommentsBottomSheet(
     saves: CommentSaves? = null,
     videoId: String? = null,
     positionMs: (() -> Long)? = null,
+    glass: Boolean = false,
     onWriting: (Boolean) -> Unit = {},
     accountViewModel: CommentAccountViewModel = hiltViewModel(),
 ) {
@@ -151,8 +153,15 @@ fun FlowCommentsBottomSheet(
         expandedHeight = expandedHeight ?: defaultSheetExpandedHeight(),
         collapsedHeight = collapsedHeight,
         dismissOnOutsideTap = dismissOnOutsideTap,
-        shape = RectangleShape,
-        containerColor = MaterialTheme.colorScheme.surface,
+        // Portrait detail (step9): rounded top over the shrunk video, fully opaque so no detail
+        // text ghosts through; the layering comes from the cards below. Others keep flat.
+        shape = if (glass) RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp) else RectangleShape,
+        containerColor =
+            if (glass) {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            } else {
+                MaterialTheme.colorScheme.surface
+            },
         onProgressChange = onSheetProgressChange,
         header = { dragModifier ->
             CommentsSheetHeader(

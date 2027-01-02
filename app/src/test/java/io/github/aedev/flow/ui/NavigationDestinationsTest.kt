@@ -13,25 +13,25 @@ import org.junit.Test
 class NavigationDestinationsTest {
     @Test
     fun tabRootsMapToTheirTab() {
-        FlowTab.entries.filter { it != FlowTab.Shorts }.forEach { tab ->
+        FlowTab.entries.filter { it != FlowTab.Hot }.forEach { tab ->
             assertEquals(tab, flowTabForDestination(tab.route, shortsSourceArg = null))
         }
     }
 
     @Test
     fun onlyTheShortsFeedIsTheShortsTab() {
-        assertEquals(FlowTab.Shorts, flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = null))
-        assertEquals(FlowTab.Shorts, flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "feed"))
+        assertEquals(null, flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = null))
+        assertEquals(null, flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "feed"))
         assertNull(flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "feed:dQw4w9WgXcQ"))
         assertNull(flowTabForDestination(SHORTS_ROUTE_PATTERN, shortsSourceArg = "saved:"))
     }
 
     @Test
     fun aVideoOpenedFromShortsPlaysOverTheFirstOtherTab() {
-        assertEquals(FlowTab.Music, exitTab(listOf(FlowTab.Shorts, FlowTab.Music, FlowTab.Library), FlowTab.Shorts))
-        assertEquals(FlowTab.Home, exitTab(listOf(FlowTab.Home, FlowTab.Shorts), FlowTab.Shorts))
-        assertEquals(FlowTab.Home, exitTab(listOf(FlowTab.Shorts), FlowTab.Shorts))
-        assertEquals(FlowTab.Home, exitTab(emptyList(), FlowTab.Shorts))
+        assertEquals(FlowTab.Music, exitTab(listOf(FlowTab.Hot, FlowTab.Music, FlowTab.Library), FlowTab.Hot))
+        assertEquals(FlowTab.Home, exitTab(listOf(FlowTab.Home, FlowTab.Hot), FlowTab.Hot))
+        assertEquals(FlowTab.Home, exitTab(listOf(FlowTab.Hot), FlowTab.Hot))
+        assertEquals(FlowTab.Home, exitTab(emptyList(), FlowTab.Hot))
     }
 
     @Test

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DataUsage
 import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.outlined.SmartDisplay
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -73,13 +72,10 @@ internal fun QualitySettingsScreen(
     val tabs =
         listOf(
             FlowToggleOption(SettingsTabs.QUALITY_VIDEO, stringResource(R.string.settings_quality_tab_video), Icons.Outlined.SmartDisplay),
-            FlowToggleOption(SettingsTabs.QUALITY_SHORTS, stringResource(R.string.settings_quality_tab_shorts), Icons.Outlined.Slideshow),
             FlowToggleOption(SettingsTabs.QUALITY_MUSIC, stringResource(R.string.settings_quality_tab_music), Icons.Outlined.MusicNote),
         )
     val videoWifiLabel = stringResource(videoQualityLabel(videoWifi))
     val videoMobileLabel = stringResource(videoQualityLabel(videoMobile))
-    val shortsWifiLabel = stringResource(videoQualityLabel(shortsWifi))
-    val shortsMobileLabel = stringResource(videoQualityLabel(shortsMobile))
     val videoAudioLabel = stringResource(musicQualityLabel(videoAudio))
     val codecLabel = codecValue(codec, playsAv1)
     val fallbackLabel = codecValue(fallbackCodec, playsAv1)
@@ -102,20 +98,6 @@ internal fun QualitySettingsScreen(
         },
     ) {
         when (selectedTab) {
-            SettingsTabs.QUALITY_SHORTS -> {
-                group(key = "quality.shorts.resolution", header = R.string.settings_section_resolution) {
-                    nav(QualityIndex.shortsWifi, value = shortsWifiLabel, showChevron = false, onClick = {
-                        picker =
-                            QualityPicker.SHORTS_WIFI
-                    })
-                    nav(QualityIndex.shortsMobile, value = shortsMobileLabel, showChevron = false, onClick = {
-                        picker =
-                            QualityPicker.SHORTS_MOBILE
-                    })
-                }
-                notice("quality.shorts.notice", text = { stringResource(R.string.shorts_quality_warning) }, icon = Icons.Outlined.DataUsage)
-            }
-
             SettingsTabs.QUALITY_MUSIC -> {
                 group(key = QualityIndex.music.key, header = R.string.music_quality_header) {
                     MusicQualities.forEach { quality ->

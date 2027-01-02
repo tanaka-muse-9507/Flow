@@ -7,6 +7,7 @@ import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
 import android.util.Log
@@ -111,6 +112,9 @@ private fun Srv3Pen.applySpansTo(
     if (underline) builder.setSpan(UnderlineSpan(), start, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE)
     foregroundColor?.toColorIntOrNull(foregroundOpacity)?.let {
         builder.setSpan(ForegroundColorSpan(it), start, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE)
+    }
+    fontScalePercent?.let {
+        builder.setSpan(RelativeSizeSpan(it / 100f), start, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE)
     }
     backgroundColor?.toColorIntOrNull(backgroundOpacity)?.let {
         builder.setSpan(BackgroundColorSpan(it), start, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE)

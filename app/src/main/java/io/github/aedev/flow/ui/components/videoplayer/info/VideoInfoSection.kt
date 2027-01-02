@@ -5,6 +5,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
@@ -22,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.R
+import io.github.aedev.flow.data.liuguang.HotFeedFilter
 import io.github.aedev.flow.data.localmedia.LocalMediaIds
 import io.github.aedev.flow.data.model.RichText
 import io.github.aedev.flow.data.model.Video
@@ -29,6 +32,7 @@ import io.github.aedev.flow.data.model.VideoCollaborator
 import io.github.aedev.flow.innertube.pages.ChannelBadge
 import io.github.aedev.flow.ui.components.layout.navigation.LocalMediaNavigator
 import io.github.aedev.flow.ui.components.shared.ChannelAvatarStack
+import io.github.aedev.flow.ui.components.shared.rememberChineseText
 import io.github.aedev.flow.ui.components.shared.ChannelOrganizeTarget
 import io.github.aedev.flow.ui.components.shared.CollaboratorsBottomSheet
 import io.github.aedev.flow.ui.components.shared.FlowSubscribeButton
@@ -44,6 +48,7 @@ import io.github.aedev.flow.ui.components.shared.rememberRichTextLinkActions
 import io.github.aedev.flow.ui.theme.extendedColors
 import io.github.aedev.flow.utils.DateContext
 import io.github.aedev.flow.utils.avatarImageIdentityKey
+import io.github.aedev.flow.utils.formatDuration
 import io.github.aedev.flow.utils.formatSubscriberCount
 import io.github.aedev.flow.utils.formatViewCount
 import io.github.aedev.flow.utils.toAnnotatedString
@@ -95,6 +100,7 @@ internal fun VideoInfoSection(
     isDeviceFile: Boolean = false,
     actions: List<WatchAction> = WatchActionOrder.DEFAULT,
     iconOnlyActions: Boolean = false,
+    glass: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     var showCollaborators by remember { mutableStateOf(false) }
@@ -121,11 +127,26 @@ internal fun VideoInfoSection(
         }
     }
 
+    val glassColors = MaterialTheme.colorScheme
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(vertical = InfoPadding),
+                .then(
+                    if (glass) {
+                        Modifier
+                            .padding(horizontal = DetailGlassOuterPadding, vertical = 8.dp)
+                            .clip(DetailGlassShape)
+                            .background(detailGlassContainerColor(glassColors, DetailGlassTier.Info))
+                            .border(
+                                detailGlassBorder(glassColors, DetailGlassTier.Info),
+                                DetailGlassShape,
+                            )
+                    } else {
+                        Modifier
+                    },
+                )
+                .padding(vertical = if (glass) 8.dp else InfoPadding),
     ) {
         // ============ TITLE SECTION ============
         val context = LocalContext.current
@@ -141,14 +162,27 @@ internal fun VideoInfoSection(
                     .clip(MaterialTheme.shapes.small)
                     .clickable(onClick = onDescriptionClick),
         ) {
+            // 方案 A 紧凑卡：真实来源标注（类目 · 层级）替代旧「热推积分」字样。
+            if (glass) {
+                Text(
+                    text = remember(video.id, video.channelId, video.channelName) {
+                        HotFeedFilter.detailSourceLabel(video)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+            }
             superTitle?.let { VideoSuperTitle(it) }
 
             Text(
-                text = title,
+                text = rememberChineseText(title),
                 style = MaterialTheme.typography.headlineMediumEmphasized,
                 color = MaterialTheme.colorScheme.onBackground,
-                maxLines = if (titleMaxLines <= 0) Int.MAX_VALUE else titleMaxLines,
-                overflow = if (titleMaxLines <= 0) TextOverflow.Clip else TextOverflow.Ellipsis,
+                maxLines = if (glass) 2 else if (titleMaxLines <= 0) Int.MAX_VALUE else titleMaxLines,
+                overflow = if (!glass && titleMaxLines <= 0) TextOverflow.Clip else TextOverflow.Ellipsis,
                 modifier =
                     Modifier.combinedClickable(
                         onClick = onDescriptionClick,
@@ -177,17 +211,28 @@ internal fun VideoInfoSection(
                         isLive -> stringResource(R.string.live_watching_short_template, formatViewCount(viewCount))
                         else -> stringResource(R.string.views_count_short_template, formatViewCount(viewCount))
                     }
-                Text(
-                    text =
+                val metaParts =
+                    buildList {
+                        add(views)
                         if (!isUpcoming && !uploadDate.isNullOrBlank()) {
-                            stringResource(
-                                R.string.video_metadata_short_template,
-                                views,
-                                dateSettings.format(uploadDate, DateContext.WATCH, dateLabels, video.timestamp, video.timestampIsExact),
+                            add(
+                                dateSettings.format(
+                                    uploadDate,
+                                    DateContext.WATCH,
+                                    dateLabels,
+                                    video.timestamp,
+                                    video.timestampIsExact,
+                                ),
                             )
-                        } else {
-                            views
-                        },
+                        }
+                        if (glass && !isLive && !isUpcoming && video.duration > 0) {
+                            add(formatDuration(video.duration))
+                        }
+                    }
+                Text(
+                    text = metaParts.joinToString(" · "),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (isUpcoming) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -202,7 +247,7 @@ internal fun VideoInfoSection(
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(if (glass) 8.dp else 12.dp))
 
         // ============ CHANNEL SECTION ============
         Row(
@@ -210,7 +255,7 @@ internal fun VideoInfoSection(
                 Modifier
                     .padding(horizontal = InfoPadding)
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = if (glass) 4.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -316,7 +361,7 @@ internal fun VideoInfoSection(
                 )
             }
         if (rowActions.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(if (glass) 4.dp else 8.dp))
             VideoActionRow(
                 actions = rowActions,
                 likeState = likeState,
@@ -340,6 +385,7 @@ internal fun VideoInfoSection(
                 likeOnly = isDeviceFile,
                 iconOnly = iconOnlyActions,
                 contentPadding = PaddingValues(horizontal = InfoPadding),
+                compactFive = glass,
             )
         }
     }

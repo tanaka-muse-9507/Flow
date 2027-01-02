@@ -8,7 +8,6 @@ import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
@@ -95,13 +94,6 @@ internal fun ChannelAutoDownloadScreen(
                 enabled = enabled,
                 icon = Icons.Outlined.HighQuality,
             ) { stringResource(downloadBatchQualityLabel(quality)) }
-            switch(
-                ChannelAutoDownloadIndex.shorts,
-                viewModel.shorts,
-                viewModel::setShorts,
-                enabled = enabled,
-                icon = Icons.Outlined.Slideshow,
-            )
             switch(
                 ChannelAutoDownloadIndex.wifiOnly,
                 viewModel.wifiOnly,

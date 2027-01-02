@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.player
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,6 +40,7 @@ import io.github.aedev.flow.ui.components.videoplayer.sheet.PlaylistQueuePaneCar
 import io.github.aedev.flow.ui.screens.player.content.PlayerDetailSideColumn
 import io.github.aedev.flow.ui.screens.player.content.VideoInfoContent
 import io.github.aedev.flow.ui.screens.player.content.labelledUpNext
+import io.github.aedev.flow.ui.screens.player.content.relatedGlassHeader
 import io.github.aedev.flow.ui.screens.player.content.relatedListUsesGrid
 import io.github.aedev.flow.ui.screens.player.content.relatedVideosContent
 import io.github.aedev.flow.ui.screens.player.content.relatedVideosFooter
@@ -273,6 +276,9 @@ internal fun EnhancedVideoPlayerScreen(
                                 commentsUiState = commentsUiState,
                                 commentsEnabled = commentsEnabled,
                                 showCommentsPreview = showCommentsPreview,
+                                // Step9 glass hierarchy is portrait-only; landscape stays flat
+                                // until step10, so rotation never re-keys playback or subtitles.
+                                detailGlass = !isLandscapeWindow,
                                 deArrowEnabled = prefs.deArrowEnabled,
                                 context = context,
                                 scope = scope,
@@ -295,14 +301,24 @@ internal fun EnhancedVideoPlayerScreen(
                                     onPlaylistClick = onPlaylistClick,
                                 )
                             } else {
+                                if (!isLandscapeWindow && uiState.relatedVideos.any { !it.isShortLike() }) {
+                                    relatedGlassHeader()
+                                }
                                 relatedVideosContent(
-                                    relatedVideos = uiState.relatedVideos,
+                                    // Shorts never surface in the portrait detail lane.
+                                    relatedVideos =
+                                        if (isLandscapeWindow) {
+                                            uiState.relatedVideos
+                                        } else {
+                                            uiState.relatedVideos.filterNot { it.isShortLike() }
+                                        },
                                     onVideoClick = onVideoClick,
                                     cardStyle = relatedCardStyle,
                                     firstCardModifier = firstRelatedCard,
                                     upNextVideoId = upNextVideoId,
                                     collections = relatedCollections,
                                     onPlaylistClick = onPlaylistClick,
+                                    glassCards = !isLandscapeWindow,
                                 )
                             }
                             if (!showsRelatedSkeleton && uiState.relatedVideos.isNotEmpty()) {

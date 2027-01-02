@@ -7,6 +7,7 @@ import io.github.aedev.flow.innertube.models.SongItem
 import io.github.aedev.flow.innertube.models.response.PlayerResponse
 import io.github.aedev.flow.player.error.PlayerDiagnostics
 import io.github.aedev.flow.player.stream.MovedCandidate
+import kotlinx.coroutines.CancellationException
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -41,17 +42,24 @@ internal object MovedSongs {
         candidate: MovedCandidate,
     ): String? {
         if (!asked.add(oldId)) return null
-        val newId = MovedSongMatch.movedTo(oldId, YouTube.musicVideoIdBehind(oldId).getOrNull())
-        if (newId == null) {
-            log("no new id for $oldId")
-            return null
+        // A deadline-cancelled lookup must not burn the once-per-process ask:
+        // the next play of this song may still find where it moved.
+        try {
+            val newId = MovedSongMatch.movedTo(oldId, YouTube.musicVideoIdBehind(oldId).getOrNull())
+            if (newId == null) {
+                log("no new id for $oldId")
+                return null
+            }
+            val song = YouTube.queue(listOf(newId)).getOrNull()?.firstOrNull { it.id == newId }
+            val same = song != null && MovedSongMatch.isSameSong(candidate.details.facts(), song.facts())
+            log("$oldId moved to $newId, same song: $same")
+            if (!same) return null
+            runCatching { aliases.put(oldId, MovedSongAlias(newId, System.currentTimeMillis())) }
+            return newId
+        } catch (e: CancellationException) {
+            asked.remove(oldId)
+            throw e
         }
-        val song = YouTube.queue(listOf(newId)).getOrNull()?.firstOrNull { it.id == newId }
-        val same = song != null && MovedSongMatch.isSameSong(candidate.details.facts(), song.facts())
-        log("$oldId moved to $newId, same song: $same")
-        if (!same) return null
-        runCatching { aliases.put(oldId, MovedSongAlias(newId, System.currentTimeMillis())) }
-        return newId
     }
 
     private fun log(message: String) {

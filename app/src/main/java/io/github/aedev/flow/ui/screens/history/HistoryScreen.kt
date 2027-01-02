@@ -38,6 +38,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.account.AccountList
 import io.github.aedev.flow.data.local.VideoHistoryEntry
+import io.github.aedev.flow.data.model.toMusicTrack
 import io.github.aedev.flow.data.music.model.MusicTrack
 import io.github.aedev.flow.data.shorts.queue.ShortsQueueSource
 import io.github.aedev.flow.ui.components.layout.LocalFlowBottomInsets
@@ -45,6 +46,7 @@ import io.github.aedev.flow.ui.components.layout.floatAboveBottomChrome
 import io.github.aedev.flow.ui.components.layout.topbar.FlowTopBar
 import io.github.aedev.flow.ui.components.layout.topbar.FlowTopBarMenuItem
 import io.github.aedev.flow.ui.components.layout.topbar.FlowTopBarOverflow
+import io.github.aedev.flow.ui.components.library.HistoryContinueCard
 import io.github.aedev.flow.ui.components.library.HistoryFilterRow
 import io.github.aedev.flow.ui.components.library.HistoryList
 import io.github.aedev.flow.ui.components.shared.AccountRefreshBox
@@ -54,12 +56,14 @@ import io.github.aedev.flow.ui.components.shared.FlowErrorState
 import io.github.aedev.flow.ui.components.shared.FlowSearchField
 import kotlinx.coroutines.launch
 
-private val SearchFieldPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+private val SearchFieldPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)
 
 @Composable
 fun HistoryScreen(
     onVideoClick: (MusicTrack) -> Unit,
-    onBackClick: () -> Unit,
+    // Null as the bottom-bar root (流光历史 tab); a lambda when pushed as a secondary page.
+    onBackClick: (() -> Unit)? = null,
+    onOpenLibraryShelves: (() -> Unit)? = null,
     onShortsQueue: (ShortsQueueSource) -> Unit = {},
     onMusicClick: (MusicTrack, List<MusicTrack>) -> Unit = { track, _ -> onVideoClick(track) },
     modifier: Modifier = Modifier,
@@ -117,10 +121,20 @@ fun HistoryScreen(
             FlowTopBar(
                 title = stringResource(R.string.library_history_label),
                 onBack = onBackClick,
+                // 右侧只留铃铛 + ⋯ 两个操作和 momo 头像:设置收进头像,媒体库收进 ⋯。
+                crowded = true,
                 actions = {
                     FlowTopBarOverflow(
                         items =
                             buildList {
+                                if (onOpenLibraryShelves != null) {
+                                    add(
+                                        FlowTopBarMenuItem(
+                                            label = stringResource(R.string.library_shelves_title),
+                                            onClick = onOpenLibraryShelves,
+                                        ),
+                                    )
+                                }
                                 if (uiState.shortsEnabled) {
                                     add(
                                         FlowTopBarMenuItem(
@@ -182,6 +196,26 @@ fun HistoryScreen(
                 onYearSelected = viewModel::setYearFilter,
             )
 
+            // 继续播放卡:最近一次的横向卡;与筛选类型不符时不占位,列表同日同条去重。
+            val recent = history.itemSnapshotList.items.firstOrNull()?.entry
+            val continueEntry =
+                recent?.takeIf {
+                    searchQuery.isBlank() &&
+                        when (contentFilter) {
+                            HistoryContentFilter.All -> true
+                            HistoryContentFilter.Videos -> !it.isMusic
+                            HistoryContentFilter.Music -> it.isMusic
+                            else -> false
+                        }
+                }
+            if (continueEntry != null) {
+                HistoryContinueCard(
+                    entry = continueEntry,
+                    onClick = { onVideoClick(continueEntry.toMusicTrack()) },
+                    onRemove = { onRemove(continueEntry) },
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                )
+            }
             val refresh = history.loadState.refresh
             when {
                 history.itemCount > 0 -> {
@@ -194,6 +228,7 @@ fun HistoryScreen(
                             onMusicClick = onMusicClick,
                             onRemove = onRemove,
                             query = "$searchQuery|$contentFilter|$sortOrder|$yearFilter",
+                            continueEntry = continueEntry,
                         )
                     }
                 }

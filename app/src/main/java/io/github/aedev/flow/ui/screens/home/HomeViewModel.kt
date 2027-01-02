@@ -11,6 +11,7 @@ import io.github.aedev.flow.data.community.PostCommentsLoader
 import io.github.aedev.flow.data.engagement.FeedInvalidationBus
 import io.github.aedev.flow.data.engagement.HiddenPositions
 import io.github.aedev.flow.data.feed.FeedPrefetchQueue
+import io.github.aedev.flow.data.liuguang.HomeRssSupply
 import io.github.aedev.flow.data.local.HomeFeedCacheRepository
 import io.github.aedev.flow.data.local.SubscriptionRepository
 import io.github.aedev.flow.data.local.ViewHistory
@@ -37,6 +38,7 @@ import io.github.aedev.flow.utils.PerformanceDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -62,6 +64,7 @@ class HomeViewModel
         private val shortsQueueHandoff: io.github.aedev.flow.data.shorts.queue.ShortsQueueHandoff,
         private val feedSources: HomeFeedSources,
         private val homeSubscriptionUploads: HomeSubscriptionUploads,
+        private val homeRssSupply: HomeRssSupply,
         private val persistentHomeFeedCache: HomeFeedCacheRepository,
         private val viewHistory: ViewHistory,
         private val watchProgress: WatchProgressStore,
@@ -136,6 +139,7 @@ class HomeViewModel
                 neighbourChannels = neighbourChannels,
                 feedSources = feedSources,
                 persistentHomeFeedCache = persistentHomeFeedCache,
+                homeRssSupply = homeRssSupply,
             )
 
         private val feedLoader =
@@ -484,6 +488,14 @@ class HomeViewModel
             reloadFeed()
         }
 
+        /**
+         * 用户主动应用新批次(胶囊点击/下拉刷新命中待定批次)的信号:
+         * HomeScreen 据此整表替换 displayedHome,不受滚动位置门控——
+         * 旧逻辑非顶部只尾部合并,点胶囊可见列表不变,像没刷新。
+         */
+        private val _newVideosAppliedTick = MutableStateFlow(0)
+        val newVideosAppliedTick: StateFlow<Int> = _newVideosAppliedTick
+
         /** The New videos button: the held feed replaces the cached cards. */
         fun showNewVideos() = settlePendingFeed(append = false)
 
@@ -507,6 +519,7 @@ class HomeViewModel
             }
             session.cachedOnScreenIds = null
             val videos = settled ?: return
+            if (!append) _newVideosAppliedTick.value++
             HomeFeedCache.update(videos, _uiState.value.shorts)
             val origins = _uiState.value.origins
             viewModelScope.launch(PerformanceDispatcher.diskIO) { persistentHomeFeedCache.saveLastFeed(videos, origins) }

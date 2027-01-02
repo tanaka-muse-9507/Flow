@@ -121,6 +121,18 @@ private val ReminderJson = Json { ignoreUnknownKeys = true }
 private fun String?.decodeUnplayableIds(): Set<String> =
     if (isNullOrBlank()) emptySet() else splitToSequence('\n').filter { it.isNotBlank() }.toCollection(LinkedHashSet())
 
+/** The viewer's own OpenAI-compatible AI, used only as the last translation fallback. Off by default. */
+data class AiTranslateConfig(
+    val enabled: Boolean = false,
+    val baseUrl: String = DEFAULT_AI_TRANSLATE_BASE_URL,
+    val model: String = "",
+    val apiKey: String = "",
+) {
+    val usable: Boolean get() = enabled && baseUrl.isNotBlank() && model.isNotBlank() && apiKey.isNotBlank()
+}
+
+const val DEFAULT_AI_TRANSLATE_BASE_URL = "https://api.openai.com/v1"
+
 class PlayerPreferences(
     context: Context,
 ) {
@@ -176,6 +188,13 @@ class PlayerPreferences(
 
         // Subtitle preferences
         val AUTO_ENABLE_SUBTITLES = booleanPreferencesKey("auto_enable_subtitles")
+        val TRANSLATE_SUBTITLES_TO_CHINESE = booleanPreferencesKey("translate_subtitles_to_chinese")
+        val BILINGUAL_SUBTITLES = booleanPreferencesKey("bilingual_subtitles")
+        val TRANSLATE_TITLES_TO_CHINESE = booleanPreferencesKey("translate_titles_to_chinese")
+        val AI_TRANSLATE_ENABLED = booleanPreferencesKey("ai_translate_enabled")
+        val AI_TRANSLATE_BASE_URL = stringPreferencesKey("ai_translate_base_url")
+        val AI_TRANSLATE_MODEL = stringPreferencesKey("ai_translate_model")
+        val AI_TRANSLATE_API_KEY = stringPreferencesKey("ai_translate_api_key")
 
         // UI preferences
         val GRID_ITEM_SIZE = stringPreferencesKey("grid_item_size")
@@ -1693,8 +1712,8 @@ class PlayerPreferences(
      */
     val shortsContentEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.SHORTS_CONTENT_ENABLED] ?: true
+            .map { _ ->
+                false // 流光定版:Shorts 全域封禁(含搜索/推荐/详情),存量开关不生效
             }
 
     suspend fun setShortsContentEnabled(enabled: Boolean) {
@@ -1706,9 +1725,7 @@ class PlayerPreferences(
     /** Keeps a channel's Shorts tab while the master switch hides Shorts everywhere else. */
     val channelShortsTabWhenHidden: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.CHANNEL_SHORTS_TAB_WHEN_HIDDEN] ?: false
-            }
+            .map { _ -> false } // 流光定版:频道 Shorts 页签不复活
 
     val effectiveChannelShortsTabEnabled: Flow<Boolean> =
         combine(shortsContentEnabled, channelShortsTabWhenHidden) { master, keep -> master || keep }
@@ -1722,9 +1739,7 @@ class PlayerPreferences(
     /** Keeps the Shorts chip in search while the master switch hides Shorts everywhere else. */
     val searchShortsWhenHidden: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.SEARCH_SHORTS_WHEN_HIDDEN] ?: false
-            }
+            .map { _ -> false } // 流光定版:搜索 Shorts chip 不复活
 
     val effectiveSearchShortsChip: Flow<Boolean> =
         combine(shortsContentEnabled, searchShortsWhenHidden) { master, keep -> master || keep }
@@ -2449,8 +2464,8 @@ class PlayerPreferences(
         context.playerPreferencesDataStore.data
             .map { preferences ->
                 runCatching {
-                    HomeFeedColumns.valueOf(preferences[Keys.HOME_FEED_COLUMNS] ?: HomeFeedColumns.AUTO.name)
-                }.getOrDefault(HomeFeedColumns.AUTO)
+                    HomeFeedColumns.valueOf(preferences[Keys.HOME_FEED_COLUMNS] ?: HomeFeedColumns.TWO.name)
+                }.getOrDefault(HomeFeedColumns.TWO)
             }
 
     suspend fun setHomeFeedColumns(columns: HomeFeedColumns) {
@@ -2575,7 +2590,7 @@ class PlayerPreferences(
     val trendingRegion: Flow<String> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
-                preferences[DeviceKeys.TRENDING_REGION] ?: "US"
+                preferences[DeviceKeys.TRENDING_REGION] ?: "TW"
             }
 
     suspend fun setTrendingRegion(region: String) {
@@ -3395,7 +3410,7 @@ class PlayerPreferences(
 
     val notifShortsEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
-            .map { preferences -> preferences[Keys.NOTIF_SHORTS_ENABLED] ?: true }
+            .map { _ -> false } // 流光定版:Shorts 通知全域关,存量开关不生效
 
     suspend fun setNotifShortsEnabled(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
@@ -3830,7 +3845,7 @@ class PlayerPreferences(
                 val bottomPadding = preferences[Keys.SUBTITLE_BOTTOM_PADDING] ?: SubtitleStyle.DEFAULT_BOTTOM_PADDING
                 val fullscreenBottomPadding = preferences[Keys.SUBTITLE_FULLSCREEN_BOTTOM_PADDING] ?: bottomPadding
                 SubtitleStyle(
-                    fontSize = preferences[Keys.SUBTITLE_FONT_SIZE] ?: 14f,
+                    fontSize = preferences[Keys.SUBTITLE_FONT_SIZE] ?: 18f,
                     textColor = Color(preferences[Keys.SUBTITLE_TEXT_COLOR] ?: Color.White.toArgb()),
                     backgroundColor =
                         Color(
@@ -3904,7 +3919,7 @@ class PlayerPreferences(
     val preferredSubtitleLanguage: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
-                preferences[Keys.PREFERRED_SUBTITLE_LANGUAGE] ?: CaptionTrackResolver.NO_PREFERRED_LANGUAGE
+                preferences[Keys.PREFERRED_SUBTITLE_LANGUAGE] ?: "zh-Hans" // 流光强制中文默认
             }.distinctUntilChanged()
 
     suspend fun setPreferredSubtitleLanguage(language: String) {
@@ -3945,11 +3960,14 @@ class PlayerPreferences(
         }
     }
 
-    /** Turn captions on by themselves whenever the preferred language is available. */
+    /**
+     * Turn captions on by themselves. On unless the viewer switched it off: with translation on by
+     * default, captions that never select a track show neither the original nor the translation.
+     */
     val autoEnableSubtitles: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
-                preferences[Keys.AUTO_ENABLE_SUBTITLES] ?: false
+                preferences[Keys.AUTO_ENABLE_SUBTITLES] ?: true
             }.distinctUntilChanged()
 
     /** True only once the viewer switched automatic captions off; unset is not a choice. */
@@ -3961,6 +3979,74 @@ class PlayerPreferences(
     suspend fun setAutoEnableSubtitles(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.AUTO_ENABLE_SUBTITLES] = enabled
+        }
+    }
+
+    /** Fork patch: translate non-Chinese captions into Simplified Chinese. On by default. */
+    val translateSubtitlesToChinese: Flow<Boolean> =
+        context.playerPreferencesDataStore.data
+            .map { preferences ->
+                preferences[Keys.TRANSLATE_SUBTITLES_TO_CHINESE] ?: true
+            }.distinctUntilChanged()
+
+    suspend fun setTranslateSubtitlesToChinese(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.TRANSLATE_SUBTITLES_TO_CHINESE] = enabled
+        }
+    }
+
+    /** Fork patch: show the original caption line above the Chinese translation. On by default. */
+    val bilingualSubtitles: Flow<Boolean> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.BILINGUAL_SUBTITLES] ?: true }
+            .distinctUntilChanged()
+
+    suspend fun setBilingualSubtitles(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.BILINGUAL_SUBTITLES] = enabled
+        }
+    }
+
+    /** Fork patch: translate video titles, descriptions and comments into Chinese. On by default. */
+    val translateTitlesToChinese: Flow<Boolean> =
+        context.playerPreferencesDataStore.data
+            .map { preferences -> preferences[Keys.TRANSLATE_TITLES_TO_CHINESE] ?: true }
+            .distinctUntilChanged()
+
+    suspend fun setTranslateTitlesToChinese(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.TRANSLATE_TITLES_TO_CHINESE] = enabled
+        }
+    }
+
+    /** Own-AI translation fallback (third, after Bilibili 2B/35B). The key is sealed at rest. */
+    val aiTranslateConfig: Flow<AiTranslateConfig> =
+        context.playerPreferencesDataStore.data
+            .map { preferences ->
+                AiTranslateConfig(
+                    enabled = preferences[Keys.AI_TRANSLATE_ENABLED] ?: false,
+                    baseUrl = preferences[Keys.AI_TRANSLATE_BASE_URL] ?: DEFAULT_AI_TRANSLATE_BASE_URL,
+                    model = preferences[Keys.AI_TRANSLATE_MODEL].orEmpty(),
+                    apiKey = KeystoreSecretBox.open(preferences[Keys.AI_TRANSLATE_API_KEY]),
+                )
+            }.distinctUntilChanged()
+
+    suspend fun setAiTranslateEnabled(enabled: Boolean) {
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.AI_TRANSLATE_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setAiTranslateConfig(
+        baseUrl: String,
+        model: String,
+        apiKey: String,
+    ) {
+        val sealed = if (apiKey.isBlank()) null else withContext(Dispatchers.IO) { KeystoreSecretBox.seal(apiKey.trim()) }
+        context.playerPreferencesDataStore.edit { preferences ->
+            preferences[Keys.AI_TRANSLATE_BASE_URL] = baseUrl.trim().ifBlank { DEFAULT_AI_TRANSLATE_BASE_URL }
+            preferences[Keys.AI_TRANSLATE_MODEL] = model.trim()
+            if (sealed == null) preferences.remove(Keys.AI_TRANSLATE_API_KEY) else preferences[Keys.AI_TRANSLATE_API_KEY] = sealed
         }
     }
 
@@ -5637,7 +5723,7 @@ class PlayerPreferences(
     val videoTitleMaxLines: Flow<Int> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
-                preferences[Keys.VIDEO_TITLE_MAX_LINES] ?: 1
+                preferences[Keys.VIDEO_TITLE_MAX_LINES] ?: 2
             }
 
     suspend fun setVideoTitleMaxLines(lines: Int) {

@@ -40,7 +40,6 @@ import io.github.aedev.flow.player.EnhancedPlayerManager
 import io.github.aedev.flow.player.GlobalPlayerState
 import io.github.aedev.flow.player.SleepTimerManager
 import io.github.aedev.flow.sync2.service.LinkedCatchUp
-import io.github.aedev.flow.ui.components.donation.DonationPromptHost
 import io.github.aedev.flow.ui.components.equalizer.LocalEqualizerState
 import io.github.aedev.flow.ui.components.layout.LocalFlowBottomInsets
 import io.github.aedev.flow.ui.components.layout.LocalFlowSnackbarHostState
@@ -176,19 +175,14 @@ fun FlowApp(
         PendingSlice.await()
         LinkedCatchUp.await()
         DeepFlowManager.initialize(context)
-        val bypass = activity?.intent?.getBooleanExtra(MainActivity.EXTRA_BENCHMARK_BYPASS_ONBOARDING, false) == true
-        // A viewer who is past onboarding never waits for the engine here; everyone else asks it (#1301).
-        needsOnboarding =
-            when {
-                bypass || preferences.onboardingDone.first() -> {
-                    false
-                }
-
-                else -> {
-                    FlowNeuroEngine.initialize(context)
-                    FlowNeuroEngine.needsOnboarding().also { preferences.setOnboardingDone(!it) }
-                }
-            }
+        // 流光无首次引导:启动屏后直达首页预制池,默认值(地区TW/Claude主题/字幕翻译开/无登录)已落好。
+        // 引擎的 onboarding 完成标记默认置完成,推荐引擎不依赖引导选兴趣;已装用户数据不受影响。
+        if (!preferences.onboardingDone.first()) {
+            FlowNeuroEngine.initialize(context)
+            FlowNeuroEngine.completeOnboarding(context, emptySet())
+            preferences.setOnboardingDone(true)
+        }
+        needsOnboarding = false
         onStartDestinationKnown()
     }
 
@@ -204,7 +198,7 @@ fun FlowApp(
         isShared = isSharedLink,
         navController = navController,
         preferences = preferences,
-        shortsExitRoute = { exitTab(currentNavigationTabs, FlowTab.Shorts).route },
+        shortsExitRoute = { exitTab(currentNavigationTabs, FlowTab.Hot).route },
         onConsumed = onDeeplinkConsumed,
     )
     HandleIncomingDownload(downloadVideoId, onDownloadConsumed)
@@ -266,7 +260,7 @@ fun FlowApp(
                     if (musicPlayerSheetState.isExpanded) musicPlayerSheetState.collapse()
                 }
             }
-        val currentShortsExitRoute by rememberUpdatedState(exitTab(navigationTabs, FlowTab.Shorts).route)
+        val currentShortsExitRoute by rememberUpdatedState(exitTab(navigationTabs, FlowTab.Hot).route)
         val currentDisableShortsPlayer by rememberUpdatedState(disableShortsPlayer)
         val mediaNavigator =
             remember(navController, collapseExpandedPlayers) {
@@ -540,6 +534,7 @@ fun FlowApp(
 
         val bottomPaddingTarget = with(density) { navBarBottomInset.toDp() } + if (barUnderVideoMini) navigationBarHeight else 0.dp
         FlowPlayerOverlays(
+            currentRoute = currentRoute.value,
             navController = navController,
             mediaNavigator = mediaNavigator,
             playerViewModel = playerViewModel,
@@ -590,9 +585,5 @@ fun FlowApp(
             navController.navigate(TIMES_UP_ROUTE) { launchSingleTop = true }
         }
 
-        DonationPromptHost(
-            enabled = needsOnboarding == false && !isInPipMode && !playerVisible,
-            onNavigateToDonations = { navController.navigate("donations") },
-        )
     }
 }

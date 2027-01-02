@@ -37,7 +37,7 @@ internal fun SoundOnlyLabel(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.Headphones, contentDescription = null, modifier = Modifier.size(LabelIconSize))
-            Text(stringResource(R.string.player_sound_only), style = MaterialTheme.typography.labelLarge)
+            Text("像听音乐一样刷视频", style = MaterialTheme.typography.labelLarge)
         }
     }
 }

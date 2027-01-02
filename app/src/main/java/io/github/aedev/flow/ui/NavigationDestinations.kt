@@ -19,7 +19,7 @@ internal fun flowTabForDestination(
 ): FlowTab? =
     when (route) {
         null -> null
-        SHORTS_ROUTE_PATTERN -> FlowTab.Shorts.takeIf { ShortsQueueSource.decode(shortsSourceArg) == ShortsQueueSource.Feed }
+        SHORTS_ROUTE_PATTERN -> null // 流光封禁 Shorts:深链页不归任何底栏 tab
         SEARCH_ROUTE_PATTERN -> FlowTab.Search
         else -> FlowTab.entries.firstOrNull { it.route == route }
     }

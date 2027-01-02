@@ -88,6 +88,7 @@ internal fun SubscriptionsFeedContent(
     onShowNewVideos: (() -> Unit)? = null,
     olderVideos: LazyPagingItems<Video>? = null,
     onReachedEnd: (() -> Unit)? = null,
+    growthCandidates: List<GrowthCandidateUi> = emptyList(),
 ) {
     val pullRefreshState = rememberPullToRefreshState()
     val scope = rememberCoroutineScope()
@@ -172,6 +173,15 @@ internal fun SubscriptionsFeedContent(
                             lastRefreshText = state.lastRefreshText,
                             lastRefreshVideoCount = state.lastRefreshVideoCount,
                             showLastRefreshVideoCount = state.showLastRefreshVideoCount,
+                        )
+                    }
+                }
+
+                if (growthCandidates.isNotEmpty()) {
+                    item(key = "growth_candidates", contentType = "growth_candidates", span = { GridItemSpan(maxLineSpan) }) {
+                        GrowthCandidateSection(
+                            candidates = growthCandidates,
+                            onChannelClick = onChannelClick,
                         )
                     }
                 }

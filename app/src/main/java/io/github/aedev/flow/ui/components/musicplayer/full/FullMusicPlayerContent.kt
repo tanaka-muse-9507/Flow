@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.musicplayer.full
 
+import androidx.compose.foundation.layout.padding
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -180,6 +182,27 @@ internal fun FullMusicPlayerContent(
                 .musicPlayerKeyboardShortcuts(isPlayerSheetExpanded && !sheets.sleepTimer, viewModel)
                 .then(if (keepScreenOn && isPlayerSheetExpanded && uiState.isPlaybackActive) Modifier.keepScreenOn() else Modifier),
     ) {
+        // 诊断码常显条:音乐失败当场可见,点按复制(step14)。
+        val musicDiagnostic by EnhancedMusicPlayerManager.musicDiagnostic.collectAsState()
+        musicDiagnostic?.let { diag ->
+            val diagContext = androidx.compose.ui.platform.LocalContext.current
+            androidx.compose.material3.Surface(
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 48.dp, start = 16.dp, end = 16.dp)
+                    .androidx.compose.foundation.clickable {
+                        val cm = diagContext.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("liuguang-diag", diag))
+                    },
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.errorContainer,
+            ) {
+                androidx.compose.material3.Text(
+                    text = diag + "\n（点此复制）",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+        }
         val lyricLineRoom = lyricLineHasRoom(lyricLine, layout)
         val measures = fullPlayerMeasures(maxWidth, maxHeight, layout, lyricLineRoom)
         val bottomInsetPx = with(density) { measures.bottomInset.toPx() }

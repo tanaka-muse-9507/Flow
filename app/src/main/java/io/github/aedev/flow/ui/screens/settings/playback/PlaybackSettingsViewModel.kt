@@ -28,7 +28,6 @@ import io.github.aedev.flow.data.local.SeekIndicatorStyle
 import io.github.aedev.flow.data.local.SpeedSwipeSide
 import io.github.aedev.flow.data.lyrics.LyricsProviderOrder
 import io.github.aedev.flow.player.musicvideo.MusicVideoQuality
-import io.github.aedev.flow.player.stream.CaptionTrackResolver
 import io.github.aedev.flow.service.HeadphoneResume
 import io.github.aedev.flow.ui.components.videoplayer.info.WatchAction
 import io.github.aedev.flow.ui.components.videoplayer.info.WatchActionOrder
@@ -127,10 +126,6 @@ class PlaybackSettingsViewModel
         val seekBarDrag = preferences.seekBarDrag.asState(SeekBarDrag.FROM_PLAYHEAD)
         val restoreMusicMiniPlayer = preferences.showRestoredMusicMiniPlayer.asState(true)
         val openMusicPlayerOnPlay = preferences.openMusicPlayerOnPlay.asState(false)
-
-        val audioLanguage = preferences.preferredAudioLanguage.asState(ORIGINAL_AUDIO)
-        val subtitleLanguage = preferences.preferredSubtitleLanguage.asState(CaptionTrackResolver.NO_PREFERRED_LANGUAGE)
-        val autoCaptions = preferences.autoEnableSubtitles.asState(false)
 
         val relatedVideos = preferences.showRelatedVideos.asState(true)
         val relatedCollections = preferences.showRelatedCollections.asState(true)
@@ -370,12 +365,6 @@ class PlaybackSettingsViewModel
         fun setRestoreMusicMiniPlayer(value: Boolean) = write { preferences.setShowRestoredMusicMiniPlayer(value) }
 
         fun setOpenMusicPlayerOnPlay(value: Boolean) = write { preferences.setOpenMusicPlayerOnPlay(value) }
-
-        fun setAudioLanguage(value: String) = write { preferences.setPreferredAudioLanguage(value) }
-
-        fun setSubtitleLanguage(value: String) = write { preferences.setPreferredSubtitleLanguage(value) }
-
-        fun setAutoCaptions(value: Boolean) = write { preferences.setAutoEnableSubtitles(value) }
 
         fun setRelatedVideos(value: Boolean) = write { preferences.setShowRelatedVideos(value) }
 

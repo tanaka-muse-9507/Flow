@@ -33,8 +33,15 @@ import kotlin.math.abs
 object MusicPlayerUtils {
     private const val TAG = "MusicPlayerUtils"
 
-    // Request deduplication - prevents duplicate fetches for same video
+    // Request deduplication - prevents duplicate fetches for same video. The key carries the
+    // excluded itags: a watchdog re-resolve that must avoid a failed format must never merge
+    // into an in-flight request that may still pick that same bad format.
     private val activeRequests = ConcurrentHashMap<String, ActiveRequest>()
+
+    private fun requestKey(
+        videoId: String,
+        excludedItags: Set<Int>,
+    ): String = videoId + "|" + excludedItags.sorted().joinToString(",")
 
     /** @property hurry completes when somebody waits for the song, rather than warming it ahead of time. */
     private class ActiveRequest {
@@ -52,8 +59,9 @@ object MusicPlayerUtils {
 
     // Matches the video player's load budget. The ladder can reach TV_TIZEN, whose remote decoder
     // calls and pre-roll wait have no bound of their own, and an unbounded resolve is a spinner
-    // that never turns into an error.
-    private const val RESOLVE_TIMEOUT_MS = 30_000L
+    // that never turns into an error. This is the budget for the whole resolve, moved-song
+    // detours included: per-attempt budgets stacked to minutes of 0:00 buffering.
+    private const val RESOLVE_TIMEOUT_MS = 45_000L
 
     data class PlaybackData(
         val audioConfig: PlayerResponse.PlayerConfig.AudioConfig?,
@@ -85,7 +93,7 @@ object MusicPlayerUtils {
 
     fun forceRefreshForVideo(videoId: String) {
         Log.d(TAG, "Force refresh requested for $videoId")
-        activeRequests.remove(videoId)
+        activeRequests.keys.removeAll { it.startsWith("$videoId|") }
         resultCache.remove(videoId)
     }
 
@@ -107,15 +115,17 @@ object MusicPlayerUtils {
     suspend fun playerResponseForPlayback(
         videoId: String,
         ahead: Boolean = false,
+        excludedItags: Set<Int> = emptySet(),
     ): Result<PlaybackData> =
         withContext(Dispatchers.IO) {
-            cachedPlayback(videoId)?.let {
+            cachedPlayback(videoId)?.takeIf { it.format.itag !in excludedItags }?.let {
                 Log.d(TAG, "Returning cached result for $videoId")
                 return@withContext Result.success(it)
             }
             resultCache.remove(videoId)
 
-            val existingRequest = activeRequests[videoId]
+            val key = requestKey(videoId, excludedItags)
+            val existingRequest = activeRequests[key]
             if (existingRequest != null && existingRequest.result.isActive) {
                 Log.d(TAG, "Reusing existing request for $videoId")
                 if (!ahead) existingRequest.hurry.complete(Unit)
@@ -125,7 +135,7 @@ object MusicPlayerUtils {
             val request = ActiveRequest()
             if (!ahead) request.hurry.complete(Unit)
             val deferred = request.result
-            val previousRequest = activeRequests.putIfAbsent(videoId, request)
+            val previousRequest = activeRequests.putIfAbsent(key, request)
 
             if (previousRequest != null && previousRequest.result.isActive) {
                 Log.d(TAG, "Another thread started request for $videoId, waiting...")
@@ -134,7 +144,7 @@ object MusicPlayerUtils {
             }
 
             try {
-                val result = fetchPlaybackData(videoId) { extractFollowingMove(videoId, request.hurry) }
+                val result = fetchPlaybackData(videoId, excludedItags) { extractFollowingMove(videoId, request.hurry) }
                 deferred.complete(result)
 
                 result.getOrNull()?.let { cache(videoId, it) }
@@ -145,7 +155,7 @@ object MusicPlayerUtils {
                 deferred.complete(failure)
                 failure
             } finally {
-                activeRequests.remove(videoId, request)
+                activeRequests.remove(key, request)
             }
         }
 
@@ -162,10 +172,16 @@ object MusicPlayerUtils {
      * [videoId] from the account alone, to go on with a song whose first part came from there, whatever the quality is
      * now; null when the account cannot give it.
      */
-    suspend fun accountPlayback(videoId: String): PlaybackData? =
+    suspend fun accountPlayback(
+        videoId: String,
+        excludedItags: Set<Int> = emptySet(),
+    ): PlaybackData? =
         withContext(Dispatchers.IO) {
-            val streams = AccountStreams.ask(MovedSongs.knownTarget(videoId) ?: videoId) ?: return@withContext null
-            fetchPlaybackData(videoId) { streams }.getOrNull()?.also { cache(videoId, it) }
+            val streams =
+                withTimeoutOrNull(RESOLVE_TIMEOUT_MS) {
+                    AccountStreams.ask(MovedSongs.knownTarget(videoId) ?: videoId)
+                } ?: return@withContext null
+            fetchPlaybackData(videoId, excludedItags) { streams }.getOrNull()?.also { cache(videoId, it) }
         }
 
     /** Whether songs are asked for from the account now: it is ready, and the quality in use is High. */
@@ -198,18 +214,39 @@ object MusicPlayerUtils {
         videoId: String,
         hurry: Deferred<Unit>,
     ): VideoExtractionResult {
-        MovedSongs.knownTarget(videoId)?.let { target ->
-            extractAudio(target, hurry)?.let { return it }
-            MovedSongs.forget(videoId)
+        // One 45s budget for the whole resolve: extraction, the moved-song lookup
+        // (MovedCandidates + MovedSongs.find network calls) and the target extraction
+        // all draw from the same deadline, nothing runs past it.
+        val deadlineMs = System.currentTimeMillis() + RESOLVE_TIMEOUT_MS
+        withinDeadline(videoId, deadlineMs) { MovedSongs.knownTarget(videoId) }?.let { target ->
+            extractAudio(target, hurry, deadlineMs)?.let { return it }
+            withinDeadline(videoId, deadlineMs) { MovedSongs.forget(videoId) }
         }
-        extractAudio(videoId, hurry)?.let { return it }
-        val candidate = MovedCandidates.of(videoId) ?: throw resolveFailure(videoId)
-        MovedSongs.find(videoId, candidate)?.let { target -> extractAudio(target, hurry)?.let { return it } }
+        extractAudio(videoId, hurry, deadlineMs)?.let { return it }
+        // MovedCandidates.of is a map lookup today; bounding it anyway keeps the
+        // whole moved-song detour inside the one resolve budget by construction.
+        val candidate =
+            withinDeadline(videoId, deadlineMs) { MovedCandidates.of(videoId) }
+                ?: throw resolveFailure(videoId)
+        withinDeadline(videoId, deadlineMs) { MovedSongs.find(videoId, candidate) }
+            ?.let { target -> extractAudio(target, hurry, deadlineMs)?.let { return it } }
         throw if (candidate.labelSafe) {
             VideoUnavailableException(videoId, InnerTubeVideoStreamExtractor.refusalOf(videoId))
         } else {
             resolveFailure(videoId)
         }
+    }
+
+    /** [block] bounded by the resolve deadline; expiry is the same timeout the extraction raises. */
+    private suspend fun <T> withinDeadline(
+        videoId: String,
+        deadlineMs: Long,
+        block: suspend () -> T,
+    ): T {
+        val remainingMs = deadlineMs - System.currentTimeMillis()
+        if (remainingMs <= 0) throw MusicResolveTimeoutException(videoId, RESOLVE_TIMEOUT_MS)
+        return withTimeoutOrNull(remainingMs) { block() }
+            ?: throw MusicResolveTimeoutException(videoId, RESOLVE_TIMEOUT_MS)
     }
 
     private class Attempt(
@@ -219,9 +256,12 @@ object MusicPlayerUtils {
     private suspend fun extractAudio(
         videoId: String,
         hurry: Deferred<Unit>,
+        deadlineMs: Long,
     ): VideoExtractionResult? {
+        val remainingMs = deadlineMs - System.currentTimeMillis()
+        if (remainingMs <= 0) throw MusicResolveTimeoutException(videoId, RESOLVE_TIMEOUT_MS)
         val attempt =
-            withTimeoutOrNull(RESOLVE_TIMEOUT_MS) {
+            withTimeoutOrNull(remainingMs) {
                 Attempt(
                     if (mayAskAccount()) {
                         AccountStreams.resolve(videoId, hurry) { InnerTubeVideoStreamExtractor.extract(videoId, audioOnly = true) }
@@ -235,14 +275,38 @@ object MusicPlayerUtils {
 
     private suspend fun fetchPlaybackData(
         videoId: String,
+        excludedItags: Set<Int> = emptySet(),
         extract: suspend () -> VideoExtractionResult,
     ): Result<PlaybackData> {
         val startTime = System.currentTimeMillis()
         return runCatching {
             val extraction = extract()
-            val format =
-                findBestAudioFormat(extraction.audioFormats, loadAudioSelectionPreferences())
+            val prefs = loadAudioSelectionPreferences()
+            var format =
+                findBestAudioFormat(extraction.audioFormats, prefs, excludedItags)
                     ?: throw IOException("No playable audio format for $videoId via ${extraction.usedClient.clientName}")
+            // 取流探活：range 请求验证 URL 真能出数据，403/空响应就换下一个格式，
+            // 不把死链交给播放器重试到放弃（刘若英《當愛在靠近》类厂牌曲）。
+            val triedItags = mutableSetOf<Int>()
+            val firstFormat = format
+            while (true) {
+                val url = format.url
+                if (url.isNullOrEmpty() || probeStreamUrl(url, extraction.usedClient.userAgent)) break
+                triedItags += format.itag
+                Log.w(TAG, "music probe failed $videoId itag=${format.itag}, trying next format")
+                PlayerDiagnostics.logWarning(TAG, "music probe failed $videoId itag=${format.itag}")
+                val next = findBestAudioFormat(extraction.audioFormats, prefs, excludedItags + triedItags)
+                if (next == null || next.itag in triedItags) {
+                    // step13:探活全失败不判死。旧探活裸连无代理、UA 与客户端不符,
+                    // googlevideo 全 403,好链被误杀停 0:00。交回最佳格式给播放器
+                    // 自身重试/换源链(同路由同请求头),探活只作换格式参考。
+                    Log.w(TAG, "music probe all failed $videoId, serving best itag=${firstFormat.itag} unprobed")
+                    PlayerDiagnostics.logWarning(TAG, "music probe all failed $videoId, unprobed itag=${firstFormat.itag}")
+                    format = firstFormat
+                    break
+                }
+                format = next
+            }
             val streamUrl = format.url ?: throw IOException("Audio format ${format.itag} of $videoId has no url")
             val response = extraction.playerResponse
 
@@ -274,10 +338,15 @@ object MusicPlayerUtils {
     private fun findBestAudioFormat(
         formats: List<PlayerResponse.StreamingData.Format>,
         audioPreferences: AudioSelectionPreferences,
+        excludedItags: Set<Int> = emptySet(),
     ): PlayerResponse.StreamingData.Format? {
+        val usable =
+            formats.filter { format -> format.audioTrack?.isAutoDubbed != true && !format.url.isNullOrEmpty() }
+        // Excluding failed itags must never leave nothing to play.
         val audioFormats =
-            formats
-                .filter { format -> format.audioTrack?.isAutoDubbed != true && !format.url.isNullOrEmpty() }
+            usable
+                .filter { it.itag !in excludedItags }
+                .ifEmpty { usable }
                 .selectAudioVariants()
 
         if (audioFormats.isEmpty()) {
@@ -287,7 +356,14 @@ object MusicPlayerUtils {
 
         val preferredFormats = preferredAudioFormats(audioFormats, audioPreferences.preferredAudioLanguage)
 
-        val bestFormat = selectPreferredMusicFormat(preferredFormats, audioPreferences.musicAudioQuality)
+        // 备用 itag 降级:主格式已失败时优先换容器(m4a),而不是同族下一个码率再撞同一面墙。
+        val fallbackFormats =
+            if (excludedItags.isNotEmpty()) {
+                preferredFormats.filter { it.mimeType.contains("mp4a") }.ifEmpty { preferredFormats }
+            } else {
+                preferredFormats
+            }
+        val bestFormat = selectPreferredMusicFormat(fallbackFormats, audioPreferences.musicAudioQuality)
 
         Log.d(TAG, "Selected format: ${bestFormat?.mimeType}, bitrate: ${bestFormat?.bitrate}")
         return bestFormat
@@ -311,7 +387,10 @@ object MusicPlayerUtils {
         }
     }
 
-    private fun PlayerResponse.StreamingData.Format.audioQualityScore(): Int = audioBitrate() + if (mimeType.contains("webm")) 10_240 else 0
+    // 不再给 webm/opus 加分：厂牌曲目 opus 流在部分网络/设备上 403 或解码失败，
+    // 同码率优先 m4a（itag 140 族）兼容性最好，先出声再谈音质。
+    private fun PlayerResponse.StreamingData.Format.audioQualityScore(): Int =
+        audioBitrate() + if (mimeType.contains("mp4a")) 10_240 else 0
 
     private fun PlayerResponse.StreamingData.Format.audioBitrate(): Int = averageBitrate?.takeIf { it > 0 } ?: bitrate
 
@@ -340,6 +419,38 @@ object MusicPlayerUtils {
     }
 
     private const val MEDIUM_BITRATE_TARGET = 128_000
+
+    /**
+     * Range 探活:必须与播放器同路由(应用代理)+同请求头(客户端 UA),
+     * 裸连探活在代理网络下全 403 误杀好链(step13 郭静停 0:00)。
+     */
+    private fun probeStreamUrl(
+        url: String,
+        userAgent: String,
+    ): Boolean =
+        runCatching {
+            val client =
+                io.github.aedev.flow.network.AppProxyManager.buildLive(
+                    okhttp3.OkHttpClient
+                        .Builder()
+                        .connectTimeout(6, java.util.concurrent.TimeUnit.SECONDS)
+                        .readTimeout(6, java.util.concurrent.TimeUnit.SECONDS),
+                )
+            val streamClient = StreamDenialClassifier.clientOf(url)
+            val headers =
+                io.github.aedev.flow.player.datasource.GoogleVideoRequestPolicy.headers(streamClient) +
+                    ("User-Agent" to io.github.aedev.flow.player.datasource.GoogleVideoRequestPolicy.userAgent(streamClient, userAgent))
+            val request =
+                okhttp3.Request
+                    .Builder()
+                    .url(url)
+                    .header("Range", "bytes=0-1023")
+                    .apply { headers.forEach { (k, v) -> header(k, v) } }
+                    .build()
+            client.newCall(request).execute().use { response ->
+                response.code in 200..299 && (response.body?.byteStream()?.read() ?: -1) >= 0
+            }
+        }.getOrDefault(false)
 }
 
 /** The music resolve outlived its budget; the player is told so rather than left buffering. */

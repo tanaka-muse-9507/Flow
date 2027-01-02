@@ -7,34 +7,35 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Subscriptions
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.aedev.flow.R
-import io.github.aedev.flow.ui.theme.extendedColors
 
 private const val ICON_TINT_ALPHA = 0.5f
 private val IconSize = 80.dp
 private val IconBottomPadding = 16.dp
 private val TitleBodySpacing = 8.dp
 
+// 流光文案,待 strings 大表清扫时迁入资源表(step5 子任务 B 不动大表)。
+private const val GROWTH_POOL_TITLE = "暂时没有新面孔"
+private const val GROWTH_POOL_BODY = "你关注的创作者引用的新频道会出现在这里。"
+
+/** 推荐页空态:生长池还在积累,没有候选时不催关注、不提订阅。 */
 @Composable
 internal fun SubscriptionsEmptyState(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier,
+        modifier = modifier.padding(horizontal = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
-            imageVector = Icons.Default.Subscriptions,
+            imageVector = Icons.Default.AutoAwesome,
             contentDescription = null,
             modifier =
                 Modifier
@@ -43,17 +44,16 @@ internal fun SubscriptionsEmptyState(modifier: Modifier = Modifier) {
             tint = MaterialTheme.colorScheme.primary.copy(alpha = ICON_TINT_ALPHA),
         )
         Text(
-            text = stringResource(R.string.no_subscriptions_yet),
+            text = GROWTH_POOL_TITLE,
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(TitleBodySpacing))
         Text(
-            text = stringResource(R.string.empty_subscriptions_body),
+            text = GROWTH_POOL_BODY,
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.extendedColors.textSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }

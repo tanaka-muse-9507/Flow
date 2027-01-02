@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 流光定版原图高清位图(渐变折痕高光),构建时由 assets/liuguang/*.b64 解码生成,勿改回平色矢量 -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/ic_launcher_foreground_liuguang_hd"
+    android:gravity="fill" />

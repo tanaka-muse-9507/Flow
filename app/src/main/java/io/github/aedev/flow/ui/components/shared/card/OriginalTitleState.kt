@@ -7,6 +7,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import io.github.aedev.flow.data.localmedia.LocalMediaIds
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.data.repository.OriginalTitleRepository
+import io.github.aedev.flow.ui.components.shared.rememberChineseText
 
 /** The activity's title lookup, installed by [ProvideVideoCardState]; null in previews and tests. */
 val LocalOriginalTitles = staticCompositionLocalOf<OriginalTitleRepository?> { null }
@@ -60,7 +61,9 @@ fun rememberCardTitle(video: Video): String = rememberCardTitle(video.id, video.
 fun rememberCardTitle(
     videoId: String,
     title: String,
-): String = rememberOriginalTitle(videoId, LocalVideoCardPreferences.current.originalTitlesEnabled) ?: title
+): String = rememberChineseText(
+        rememberOriginalTitle(videoId, LocalVideoCardPreferences.current.originalTitlesEnabled) ?: title,
+    )
 
 /**
  * [rememberCardTitle] for a surface that is often offline, such as downloads: it shows an original
@@ -68,4 +71,6 @@ fun rememberCardTitle(
  */
 @Composable
 fun rememberKnownCardTitle(video: Video): String =
-    rememberKnownOriginalTitle(video.id, LocalVideoCardPreferences.current.originalTitlesEnabled) ?: video.title
+    rememberChineseText(
+        rememberKnownOriginalTitle(video.id, LocalVideoCardPreferences.current.originalTitlesEnabled) ?: video.title,
+    )

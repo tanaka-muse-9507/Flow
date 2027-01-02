@@ -43,8 +43,15 @@ internal fun rememberCommentTranslation(comment: Comment): CommentTranslationSta
 /** The text to show: the translation, as plain text, while it is on; otherwise [original]. */
 @Composable
 internal fun CommentTranslationState.shown(original: CommentTextContent): CommentTextContent {
-    val translated = translation?.text ?: return original
-    return remember(translated) { CommentTextContent(AnnotatedString(translated), emptyMap()) }
+    val manual = translation?.text
+    // Fork patch (流光): comments in Chinese by default; setting off shows the original.
+    val auto = rememberChineseText(original.annotated.text)
+    val shown = manual ?: auto
+    return if (shown == original.annotated.text) {
+        original
+    } else {
+        remember(shown) { CommentTextContent(AnnotatedString(shown), emptyMap()) }
+    }
 }
 
 /**

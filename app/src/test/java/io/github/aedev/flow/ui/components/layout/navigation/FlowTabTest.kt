@@ -43,7 +43,7 @@ class FlowTabTest {
             )
 
         assertEquals(
-            listOf(FlowTab.Library, FlowTab.Subscriptions, FlowTab.Music, FlowTab.Shorts, FlowTab.Home),
+            listOf(FlowTab.Library, FlowTab.Subscriptions, FlowTab.Music, FlowTab.Hot, FlowTab.Home),
             tabs,
         )
     }
@@ -60,7 +60,7 @@ class FlowTabTest {
             listOf(
                 FlowTab.Subscriptions,
                 FlowTab.Home,
-                FlowTab.Shorts,
+                FlowTab.Hot,
                 FlowTab.Music,
                 FlowTab.Library,
                 FlowTab.Search,

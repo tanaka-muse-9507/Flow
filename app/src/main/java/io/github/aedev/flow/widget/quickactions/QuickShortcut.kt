@@ -20,7 +20,7 @@ enum class QuickShortcut(
     MUSIC("music", R.drawable.ic_widget_music, R.string.nav_music, WidgetDeepLink.ROUTE_MUSIC),
     SHORTS("shorts", R.drawable.ic_shorts, R.string.nav_shorts, WidgetDeepLink.ROUTE_SHORTS),
     SUBSCRIPTIONS("subscriptions", R.drawable.ic_widget_subscriptions, R.string.nav_subs, WidgetDeepLink.ROUTE_SUBSCRIPTIONS),
-    LIBRARY("library", R.drawable.ic_widget_library, R.string.nav_library, WidgetDeepLink.ROUTE_LIBRARY),
+    LIBRARY("library", R.drawable.ic_widget_library, R.string.library_history_label, WidgetDeepLink.ROUTE_LIBRARY),
     ;
 
     companion object {

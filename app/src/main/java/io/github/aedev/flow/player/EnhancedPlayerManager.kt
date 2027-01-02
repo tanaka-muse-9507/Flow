@@ -117,7 +117,9 @@ import io.github.aedev.flow.player.stream.model.StreamType
 import io.github.aedev.flow.player.stream.model.VideoStream
 import io.github.aedev.flow.player.subtitle.SubtitleAutoPolicy
 import io.github.aedev.flow.player.subtitle.SubtitleDelay
+import io.github.aedev.flow.player.subtitle.SubtitleDiagnostics
 import io.github.aedev.flow.player.subtitle.SubtitleTracks
+import io.github.aedev.flow.player.subtitle.SubtitleTranslate
 import io.github.aedev.flow.player.surface.SurfaceManager
 import io.github.aedev.flow.player.surface.VideoSurfacePolicy
 import io.github.aedev.flow.player.tracker.PlaybackTracker
@@ -203,6 +205,7 @@ class EnhancedPlayerManager private constructor() {
     private var subtitleDelayVideoId: String? = null
     private val _subtitleLoadFailedEvent = MutableSharedFlow<SubtitleLoadFailure>(extraBufferCapacity = 1)
     private var currentVideoStream: VideoStream? = null
+    private var lastSubtitleReloadMs: Long = 0L
     private var currentAudioStream: AudioStream? = null
         set(value) {
             field = value
@@ -812,6 +815,43 @@ class EnhancedPlayerManager private constructor() {
                         player?.clearMediaItems()
                     }
                 }
+                loader.onSubtitleTranslated = { binding ->
+                    scope.launch {
+                        // 防串字幕:videoId+轨身份全对才刷新,旧视频译文只进缓存。
+                        val matches =
+                            binding.videoId != null &&
+                                binding.videoId == currentVideoId &&
+                                subtitleTracks.isSelected(binding)
+                        if (matches) {
+                            // 真根因：SingleSampleMediaSource 只在 prepare 时加载一次，
+                            // 禁用/启用文本轨与微 seek 都不会重开 DataSource，译文永远上不了屏，
+                            // 退出重进才双语。翻译完成必须原地重载媒体源（保位置/播放态），
+                            // 重开后 TranslatingDataSource 命中已译缓存直接双语。
+                            val nowMs = System.currentTimeMillis()
+                            if (nowMs - lastSubtitleReloadMs < 15_000L) {
+                                Log.d(TAG, "Subtitle translation ready, reload throttled lang=${binding.languageTag}")
+                            } else {
+                                lastSubtitleReloadMs = nowMs
+                                val position = player?.currentPosition ?: 0L
+                                val resume = player?.playWhenReady ?: true
+                                Log.d(TAG, "Subtitle translation ready, reloading in place lang=${binding.languageTag} pos=$position")
+                                loadMediaInternal(
+                                    currentVideoStream,
+                                    currentAudioStream,
+                                    preservePosition = position.takeIf { it > 0L },
+                                    playWhenReady = resume,
+                                )
+                            }
+                        } else {
+                            SubtitleDiagnostics.refreshRejected.incrementAndGet()
+                            Log.d(
+                                TAG,
+                                "Subtitle translation ready for another video/track, cache only " +
+                                    "lang=${binding.languageTag} ${SubtitleDiagnostics.snapshot()}",
+                            )
+                        }
+                    }
+                }
                 loader.onSubtitleLoadFailed = { index, label, status ->
                     val failed = subtitleTracks.captions.getOrNull(index)
                     scope.launch {
@@ -1063,7 +1103,7 @@ class EnhancedPlayerManager private constructor() {
                 prefs.preferredSubtitleLanguage,
                 prefs.autoSubtitlesTurnedOff,
             ) { enabled, language, turnedOff ->
-                SubtitleAutoPolicy(enabled, language, turnedOff)
+                SubtitleAutoPolicy(enabled, language.takeUnless { it.isBlank() || it == "none" } ?: "zh-Hans", turnedOff)
             }.collect { policy ->
                 if (subtitleTracks.setPolicy(policy)) {
                     publishSubtitles()
@@ -1617,6 +1657,7 @@ class EnhancedPlayerManager private constructor() {
         currentDashManifestUrl = null
         currentHlsUrl = null
         subtitleTracks.load(videoId, emptyList(), acceptsEmbedded = false)
+        SubtitleTranslate.cancelTranslationsExcept(videoId)
         resetSubtitleDelayFor(videoId)
         applySubtitleTrackSelection()
         pendingLiveDisplaySeekPositionMs = null
@@ -2581,7 +2622,7 @@ class EnhancedPlayerManager private constructor() {
                 prefs.defaultQualityCellular.first()
             }
         val preferredAudioLanguage = prefs.preferredAudioLanguage.first()
-        val preferredSubtitleLanguage = prefs.preferredSubtitleLanguage.first()
+        val preferredSubtitleLanguage = prefs.preferredSubtitleLanguage.first().takeUnless { it.isBlank() || it == "none" } ?: "zh-Hans"
         val preferredCodecKey = prefs.videoCodecPriority.first()
         val limitFrameRate = prefs.limitFrameRate30.first()
         val extraction =
@@ -2734,7 +2775,7 @@ class EnhancedPlayerManager private constructor() {
                     prefs.defaultQualityCellular.first()
                 }
             val preferredAudioLanguage = prefs.preferredAudioLanguage.first()
-            val preferredSubtitleLanguage = prefs.preferredSubtitleLanguage.first()
+            val preferredSubtitleLanguage = prefs.preferredSubtitleLanguage.first().takeUnless { it.isBlank() || it == "none" } ?: "zh-Hans"
             val preferredCodecKey = prefs.videoCodecPriority.first()
             val limitFrameRate = prefs.limitFrameRate30.first()
             val extraction =
@@ -2827,11 +2868,20 @@ class EnhancedPlayerManager private constructor() {
         availableAudioStreams = StreamProcessor.processAudioStreams(data.audioStreams, resolvedAudioQuality())
         castAudioStreams = data.audioStreams
         subtitleTracks.load(data.enrichedVideo.id, StreamProcessor.processCaptions(data.subtitles), acceptsEmbedded = false)
+        SubtitleTranslate.cancelTranslationsExcept(data.enrichedVideo.id)
         resetSubtitleDelayFor(data.enrichedVideo.id)
         val ladder = AdaptiveLadder.forPreload(data.videoStream, autoLadderStreams(availableVideoStreams), data.preferredCodec)
         currentVideoStream = data.videoStream ?: ladder.lastOrNull() ?: availableVideoStreams.firstOrNull()
         currentAudioStream = data.audioStream
         applySubtitleTrackSelection()
+        // The preloaded source may already serve the original while its translation landed
+        // during preload; refresh now that this video is current instead of staying English.
+        SubtitleTranslate.completedTranslationFor(data.enrichedVideo.id)
+            ?.takeIf { subtitleTracks.isSelected(it) }
+            ?.let {
+                Log.d(TAG, "Preloaded subtitle translation ready, refreshing track lang=${it.languageTag}")
+                trackSelector?.let { selector -> subtitleTracks.refresh(selector) }
+            }
 
         qualityManager?.resetForNewVideo()
         qualityManager?.setAvailableStreams(availableVideoStreams)

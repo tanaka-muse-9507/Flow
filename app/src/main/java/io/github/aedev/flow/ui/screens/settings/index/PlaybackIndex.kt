@@ -263,30 +263,6 @@ internal object PlaybackIndex {
             section = R.string.settings_section_pip,
             destination = page,
         )
-    val audioLanguage =
-        SettingEntry(
-            key = "playback.audio_language",
-            title = R.string.player_settings_audio_language,
-            section = R.string.settings_section_language_captions,
-            destination = page,
-        )
-    val subtitleLanguage =
-        SettingEntry(
-            key = "playback.subtitle_language",
-            title = R.string.player_settings_subtitle_language,
-            keywords = R.string.settings_keywords_captions,
-            section = R.string.settings_section_language_captions,
-            destination = page,
-        )
-    val autoCaptions =
-        SettingEntry(
-            key = "playback.auto_captions",
-            title = R.string.player_settings_auto_enable_subtitles,
-            summary = R.string.player_settings_auto_enable_subtitles_subtitle,
-            keywords = R.string.settings_keywords_captions,
-            section = R.string.settings_section_language_captions,
-            destination = page,
-        )
     val relatedVideos =
         SettingEntry(
             key = "playback.related_videos",
@@ -534,9 +510,6 @@ internal object PlaybackIndex {
                 sheetSpeed,
                 restoreMusicMiniPlayer,
                 openMusicPlayerOnPlay,
-                audioLanguage,
-                subtitleLanguage,
-                autoCaptions,
                 relatedVideos,
                 relatedCollections,
                 relatedCardStyle,

@@ -1,5 +1,7 @@
 package io.github.aedev.flow.data.paging
 
+import io.github.aedev.flow.data.shorts.isShortLike
+
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import io.github.aedev.flow.data.local.ContentType
@@ -224,7 +226,7 @@ private fun List<SearchSection>.latestStripAfter(index: Int): SearchResultItem.S
 
 private fun FeedItem.toResultItem(shortsEnabled: Boolean): SearchResultItem? =
     when (this) {
-        is FeedItem.VideoItem -> SearchResultItem.VideoResult(video)
+        is FeedItem.VideoItem -> SearchResultItem.VideoResult(video).takeIf { shortsEnabled || !it.video.isShortLike() }
         is FeedItem.ShortItem -> SearchResultItem.VideoResult(video).takeIf { shortsEnabled }
         is FeedItem.PlaylistItem -> SearchResultItem.PlaylistResult(playlist)
         is FeedItem.RelatedChannelItem -> SearchResultItem.ChannelResult(channel)
@@ -236,7 +238,7 @@ private fun FeedShelf.toShelfItem(shortsEnabled: Boolean): SearchResultItem? {
     if (posts.isNotEmpty()) {
         return SearchResultItem.ShelfResult(id, title, SearchShelfKind.POSTS, posts = posts)
     }
-    val videos = items.mapNotNull { it.videoOrNull() }
+    val videos = items.mapNotNull { it.videoOrNull() }.filter { shortsEnabled || !it.isShortLike() }
     if (videos.isEmpty()) return null
     val kind = if (style == FeedShelfStyle.Grid) SearchShelfKind.SHORTS else SearchShelfKind.VIDEOS
     if (kind == SearchShelfKind.SHORTS && !shortsEnabled) return null
@@ -248,6 +250,9 @@ private fun FeedShelf.toShelfItem(shortsEnabled: Boolean): SearchResultItem? {
         collapsedItemCount = collapsedItemCount,
     )
 }
+
+/** Shorts 多重判定:标记或时长≤60s(竖屏大图条目多无标记靠时长兜底)。 */
+
 
 private fun SearchResultItem.identityKey(): String =
     when (this) {

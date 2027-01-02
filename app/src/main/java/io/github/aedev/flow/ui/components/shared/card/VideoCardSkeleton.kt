@@ -64,7 +64,7 @@ private fun StackedSkeleton(
             shape = stackedThumbnailShape(dense, fullBleed),
         )
         if (dense) {
-            TextLines(
+            DenseTextLines(
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -111,6 +111,19 @@ private fun RowSkeleton(
 @Composable
 private fun TextLines(modifier: Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ShimmerBone(modifier = Modifier.fillMaxWidth(0.92f).height(TitleLineHeight), delayMillis = 120)
+        ShimmerBone(modifier = Modifier.fillMaxWidth(0.65f).height(TitleLineHeight), delayMillis = 160)
+        ShimmerBone(
+            modifier = Modifier.fillMaxWidth(0.5f).height(MetaLineHeight),
+            shape = MaterialTheme.shapes.extraSmall,
+            delayMillis = 200,
+        )
+    }
+}
+
+@Composable
+private fun DenseTextLines(modifier: Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         ShimmerBone(modifier = Modifier.fillMaxWidth(0.92f).height(TitleLineHeight), delayMillis = 120)
         ShimmerBone(modifier = Modifier.fillMaxWidth(0.65f).height(TitleLineHeight), delayMillis = 160)
         ShimmerBone(

@@ -24,16 +24,13 @@ import io.github.aedev.flow.ui.components.settings.slider
 import io.github.aedev.flow.ui.components.settings.switch
 import io.github.aedev.flow.ui.components.settings.toggleGroup
 import io.github.aedev.flow.ui.components.shared.FlowNavRow
-import io.github.aedev.flow.ui.components.shared.FlowSwitchRow
 import io.github.aedev.flow.ui.components.shared.FlowToggleOption
-import io.github.aedev.flow.ui.components.shorts.shortsModeLabel
 import io.github.aedev.flow.ui.screens.settings.index.DestinationIndex
 import io.github.aedev.flow.ui.screens.settings.index.PlaybackButtonsIndex
 import io.github.aedev.flow.ui.screens.settings.index.PlaybackCrossfadeIndex
 import io.github.aedev.flow.ui.screens.settings.index.PlaybackGesturesIndex
 import io.github.aedev.flow.ui.screens.settings.index.PlaybackIndex
 import io.github.aedev.flow.ui.screens.settings.index.PlaybackLyricsIndex
-import io.github.aedev.flow.ui.screens.settings.index.PlaybackShortsIndex
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -233,19 +230,7 @@ internal fun SettingsListScope.playbackSections(
         switch(PlaybackIndex.restoreMusicMiniPlayer, viewModel.restoreMusicMiniPlayer, viewModel::setRestoreMusicMiniPlayer)
         switch(PlaybackIndex.openMusicPlayerOnPlay, viewModel.openMusicPlayerOnPlay, viewModel::setOpenMusicPlayerOnPlay)
     }
-    group(key = "playback.languages", header = R.string.settings_section_language_captions) {
-        choice(PlaybackIndex.audioLanguage, onClick = { openDialog(PlaybackDialog.AUDIO_LANGUAGE) }) {
-            val code by viewModel.audioLanguage.collectAsStateWithLifecycle()
-            audioLanguageLabel(code)
-        }
-        choice(PlaybackIndex.subtitleLanguage, onClick = { openDialog(PlaybackDialog.SUBTITLE_LANGUAGE) }) {
-            val code by viewModel.subtitleLanguage.collectAsStateWithLifecycle()
-            subtitleLanguageLabel(code)
-        }
-        switch(PlaybackIndex.autoCaptions, viewModel.autoCaptions, viewModel::setAutoCaptions)
-    }
     watchPageSection(viewModel, state, openDialog)
-    shortsPlayerSection(viewModel, state, openDialog)
     group(key = "playback.music", header = R.string.settings_section_music) {
         switch(PlaybackIndex.endlessRadio, viewModel.endlessRadio, viewModel::setEndlessRadio)
         switch(PlaybackIndex.similarMix, viewModel.similarMix, viewModel::setSimilarMix)
@@ -411,37 +396,6 @@ private fun SettingsListScope.watchPageSection(
         viewModel::setLiveChatInBackground,
         enabled = state.liveChat,
     )
-}
-
-private fun SettingsListScope.shortsPlayerSection(
-    viewModel: PlaybackSettingsViewModel,
-    state: PlaybackStructure,
-    openDialog: (PlaybackDialog) -> Unit,
-) = group(key = "playback.shorts", header = R.string.settings_section_shorts_player) {
-    row(PlaybackShortsIndex.disableShortsPlayer.key) { shape ->
-        FlowSwitchRow(
-            title = stringResource(PlaybackShortsIndex.disableShortsPlayer.title),
-            supportingText = stringResource(R.string.content_settings_disable_shorts_player_subtitle),
-            checked = state.disableShortsPlayer || !state.shortsContent,
-            onCheckedChange = viewModel::setDisableShortsPlayer,
-            enabled = state.shortsContent,
-            shape = shape,
-        )
-    }
-    switch(
-        PlaybackShortsIndex.shortsPlayerPrompt,
-        viewModel.shortsPlayerPrompt,
-        viewModel::setShortsPlayerPrompt,
-        enabled = state.shortsContent && !state.disableShortsPlayer,
-    )
-    choice(PlaybackShortsIndex.shortsPlaybackMode, onClick = { openDialog(PlaybackDialog.SHORTS_MODE) }) {
-        val mode by viewModel.shortsPlaybackMode.collectAsStateWithLifecycle()
-        val seconds by viewModel.shortsAutoScrollSeconds.collectAsStateWithLifecycle()
-        shortsModeLabel(mode, seconds)
-    }
-    switch(PlaybackShortsIndex.shortsBackgroundPlay, viewModel.shortsBackgroundPlay, viewModel::setShortsBackgroundPlay)
-    switch(PlaybackShortsIndex.shortsPip, viewModel.shortsPip, viewModel::setShortsPip)
-    switch(PlaybackShortsIndex.shortsContinueIntoFeed, viewModel.shortsContinueIntoFeed, viewModel::setShortsContinueIntoFeed)
 }
 
 @Composable

@@ -3,12 +3,14 @@ package io.github.aedev.flow.ui.screens.settings.region
 import android.content.Context
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.aedev.flow.data.local.AiTranslateConfig
 import io.github.aedev.flow.data.local.CONTENT_LANGUAGE_FOLLOW_APP
 import io.github.aedev.flow.data.local.PlayerPreferences
 import io.github.aedev.flow.data.translation.TranslationServer
 import io.github.aedev.flow.data.translation.TranslationServerType
 import io.github.aedev.flow.data.translation.TranslationSettings
 import io.github.aedev.flow.innertube.models.YouTubeContentLanguages
+import io.github.aedev.flow.player.stream.CaptionTrackResolver
 import io.github.aedev.flow.ui.screens.settings.SettingsViewModel
 import io.github.aedev.flow.utils.AppLanguageManager
 import java.util.Locale
@@ -33,6 +35,13 @@ class LanguageRegionViewModel
         val contentCountry = preferences.trendingRegion.asState(DEFAULT_COUNTRY)
         val originalTitles = preferences.originalTitles.asState(false)
         val translation = preferences.translationSettings.asState(TranslationSettings())
+        val audioLanguage = preferences.preferredAudioLanguage.asState(ORIGINAL_AUDIO)
+        val subtitleLanguage = preferences.preferredSubtitleLanguage.asState(CaptionTrackResolver.NO_PREFERRED_LANGUAGE)
+        val autoCaptions = preferences.autoEnableSubtitles.asState(true)
+        val translateSubtitles = preferences.translateSubtitlesToChinese.asState(true)
+        val bilingualSubtitles = preferences.bilingualSubtitles.asState(true)
+        val translateTitles = preferences.translateTitlesToChinese.asState(true)
+        val aiTranslate = preferences.aiTranslateConfig.asState(AiTranslateConfig())
 
         /** The languages YouTube localizes content into, i.e. every value its `hl` accepts. */
         val contentLanguages: List<LanguageOption> by lazy {
@@ -81,7 +90,28 @@ class LanguageRegionViewModel
 
         fun setTranslationTarget(tag: String) = write { preferences.setTranslationTarget(tag) }
 
+        fun setAudioLanguage(value: String) = write { preferences.setPreferredAudioLanguage(value) }
+
+        fun setSubtitleLanguage(value: String) = write { preferences.setPreferredSubtitleLanguage(value) }
+
+        fun setAutoCaptions(value: Boolean) = write { preferences.setAutoEnableSubtitles(value) }
+
+        fun setTranslateSubtitles(value: Boolean) = write { preferences.setTranslateSubtitlesToChinese(value) }
+
+        fun setBilingualSubtitles(value: Boolean) = write { preferences.setBilingualSubtitles(value) }
+
+        fun setTranslateTitles(value: Boolean) = write { preferences.setTranslateTitlesToChinese(value) }
+
+        fun setAiTranslateEnabled(value: Boolean) = write { preferences.setAiTranslateEnabled(value) }
+
+        fun saveAiTranslateConfig(
+            baseUrl: String,
+            model: String,
+            apiKey: String,
+        ) = write { preferences.setAiTranslateConfig(baseUrl, model, apiKey) }
+
         private companion object {
             const val DEFAULT_COUNTRY = "US"
+            const val ORIGINAL_AUDIO = "original"
         }
     }

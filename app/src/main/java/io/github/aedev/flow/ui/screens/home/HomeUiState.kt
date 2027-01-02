@@ -25,4 +25,6 @@ data class HomeUiState(
     val readsTitles: Boolean = false,
     /** The new feed held back while the cached one is on screen at launch (#1447). */
     val pendingFeed: HomePendingFeed? = null,
+    /** 热门卡片来源标注（区域/垂类），按 videoId；首页为空。 */
+    val sourceLabels: Map<String, String> = emptyMap(),
 )

@@ -64,7 +64,11 @@ fun ProfileAvatar(
                 }
 
                 else -> {
-                    Text(initial, style = textStyleFor(size))
+                    if (label.isNullOrBlank() && profile.name.isBlank()) {
+                        MomoAvatarImage()
+                    } else {
+                        Text(initial, style = textStyleFor(size))
+                    }
                 }
             }
         }

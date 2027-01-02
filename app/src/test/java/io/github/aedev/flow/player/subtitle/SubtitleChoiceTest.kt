@@ -106,6 +106,21 @@ class SubtitleChoiceTest {
     }
 
     @Test
+    fun `chinese preference never falls to the first authored third language track`() {
+        // step13 回归:轨表阿拉伯语打头,旧逻辑选 ar 整屏阿拉伯字幕。
+        val arabicFirst = listOf(option("ar"), option("en", auto = true), option("de"))
+        assertThat(SubtitleChoice.preferred(arabicFirst, "zh-Hans")?.language).isEqualTo("en")
+        val authoredOnly = listOf(option("ar"), option("en"), option("fr"))
+        assertThat(SubtitleChoice.preferred(authoredOnly, "zh-Hans")?.language).isEqualTo("en")
+        val chineseAuthored = listOf(option("ar"), option("zh-Hans"), option("en", auto = true))
+        assertThat(SubtitleChoice.preferred(chineseAuthored, "zh-Hans")?.language).isEqualTo("zh-Hans")
+        val arabicOnly = listOf(option("ar", auto = true))
+        assertThat(SubtitleChoice.preferred(arabicOnly, "zh-Hans")?.language).isEqualTo("ar")
+        val translatedChinese = listOf(option("ar"), option("zh", translated = true), option("en", auto = true))
+        assertThat(SubtitleChoice.preferred(translatedChinese, "zh-Hans")?.language).isEqualTo("en")
+    }
+
+    @Test
     fun `automatic captions pick the preferred track, and only a forced one when they are off`() {
         val forced = option("ja", forced = true)
         val english = option("en")

@@ -161,6 +161,16 @@ class Media3MusicService : MediaLibraryService() {
         private const val FAILED_SONGS_CACHE_SIZE = 50
         private const val RECOVERY_SUCCESS_GRACE_MS = 2 * 60 * 1000L
 
+        // A song still buffering with no progress after this long is treated as failed rather
+        // than left spinning: resolve hangs and loader retries never raise onPlayerError.
+        private const val BUFFERING_WATCHDOG_MS = 12_000L
+        private const val MAX_WATCHDOG_RECOVERIES = 2
+
+        // Slow-drip renewals share one total buffering budget per song: a buffer that
+        // grows a little every watchdog tick must not renew forever. At the cap the
+        // song is skipped instead of spinning (offline time does not count).
+        private const val MAX_TOTAL_BUFFERING_WAIT_MS = 75_000L
+
         // Endless radio: append to the real queue when this few tracks remain,
         // this many at a time, and refill the suggestion pool below this size.
         // LOW_WATER/BATCH mirror the desktop station (3 / 10).
@@ -291,6 +301,10 @@ class Media3MusicService : MediaLibraryService() {
     private val failureStreak = MusicFailureStreak()
 
     private var pendingRetryJob: Job? = null
+
+    private var bufferingWatchdogJob: Job? = null
+    private val bufferingWatchdogRecoveries = mutableMapOf<String, Int>()
+    private val bufferingWaitStartMs = mutableMapOf<String, Long>()
 
     private var waitingForNetwork = false
 
@@ -830,6 +844,12 @@ class Media3MusicService : MediaLibraryService() {
                 }
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState == Player.STATE_BUFFERING) {
+                        scheduleBufferingWatchdog()
+                    } else {
+                        bufferingWatchdogJob?.cancel()
+                        bufferingWatchdogJob = null
+                    }
                     onPlaybackActivityChanged(isPlaybackActive())
                     widgetPublisher.publish(player)
                     val endsListen =
@@ -855,12 +875,19 @@ class Media3MusicService : MediaLibraryService() {
                         if (player.isPlaying) scheduleScrobbleCheck()
                         applyLoudnessGain()
                         failureStreak.reset()
+                        player.currentMediaItem?.mediaId?.let {
+                            bufferingWatchdogRecoveries.remove(it)
+                            bufferingWaitStartMs.remove(it)
+                        }
                         player.currentMediaItem?.mediaId?.let { mediaId ->
                             val lastErrorAt = lastPlaybackErrorAtMap[mediaId] ?: 0L
                             if (System.currentTimeMillis() - lastErrorAt > RECOVERY_SUCCESS_GRACE_MS) {
                                 retryCountMap.remove(mediaId)
                                 recentlyFailedSongs.remove(mediaId)
                                 lastPlaybackErrorAtMap.remove(mediaId)
+                                // Stable playback earns the failed itag back; clearing at the
+                                // first READY would let a mid-song re-resolve switch containers.
+                                downloadUtil.clearFormatFailures(mediaId)
                             }
                         }
                     }
@@ -1119,6 +1146,82 @@ class Media3MusicService : MediaLibraryService() {
     }
 
     /**
+     * 缓冲看门狗:取流挂起/loader 反复重试时 onPlayerError 永不触发,界面只剩 0:00 转圈。
+     * 无进度缓冲超过预算就按失败处理:记失败 itag、清缓存重取(备用 itag),重试耗尽自动
+     * 下一首并给错误提示,不再无限转圈。位置在推进的慢网不误杀,重新计时。
+     */
+    private fun scheduleBufferingWatchdog() {
+        bufferingWatchdogJob?.cancel()
+        val mediaId = player.currentMediaItem?.mediaId ?: return
+        val startBufferedMs = player.bufferedPosition
+        val waitStartMs = bufferingWaitStartMs.getOrPut(mediaId) { System.currentTimeMillis() }
+        val remainingBudgetMs = MAX_TOTAL_BUFFERING_WAIT_MS - (System.currentTimeMillis() - waitStartMs)
+        val delayMs = minOf(BUFFERING_WATCHDOG_MS, remainingBudgetMs.coerceAtLeast(1L))
+        bufferingWatchdogJob =
+            lifecycleScope.launch {
+                delay(delayMs)
+                if (!player.playWhenReady) {
+                    // Paused mid-buffer: the wait budget must not keep ageing in the background.
+                    bufferingWaitStartMs.remove(mediaId)
+                    return@launch
+                }
+                if (player.playbackState != Player.STATE_BUFFERING) return@launch
+                if (player.currentMediaItem?.mediaId != mediaId) return@launch
+                // No connectivity at all waits instead of skipping through the queue,
+                // and offline time does not eat the total buffering budget.
+                if (!connectivityObserver.checkCurrentConnectivity()) {
+                    bufferingWaitStartMs[mediaId] =
+                        (bufferingWaitStartMs[mediaId] ?: System.currentTimeMillis()) + delayMs
+                    scheduleBufferingWatchdog()
+                    return@launch
+                }
+                val waitedMs = System.currentTimeMillis() - (bufferingWaitStartMs[mediaId] ?: waitStartMs)
+                // Slow network still delivering bytes grows the buffer; only a flat buffer is
+                // a stall. Renewals are capped by the total budget: past it, even a growing
+                // buffer is treated as failed and the song is skipped, never renewed forever.
+                if (player.bufferedPosition > startBufferedMs + 2_000L &&
+                    waitedMs < MAX_TOTAL_BUFFERING_WAIT_MS
+                ) {
+                    scheduleBufferingWatchdog()
+                    return@launch
+                }
+                val budgetExhausted = waitedMs >= MAX_TOTAL_BUFFERING_WAIT_MS
+                val failed =
+                    MusicPlaybackRecoveryPlanner.resolveFailedItem(
+                        errorWindowIndex = player.currentMediaItemIndex,
+                        currentIndex = player.currentMediaItemIndex,
+                        currentPositionMs = player.currentPosition,
+                        mediaIds = playerMediaIds(),
+                    ) ?: return@launch
+                val currentRetry = bufferingWatchdogRecoveries.getOrDefault(mediaId, 0)
+                Log.w(TAG, "Buffering watchdog: $mediaId stuck ${BUFFERING_WATCHDOG_MS}ms retry=$currentRetry")
+                PlayerDiagnostics.logWarning(
+                    TAG,
+                    "music buffering watchdog $mediaId stuckMs=$BUFFERING_WATCHDOG_MS retry=$currentRetry",
+                )
+                downloadUtil.noteStreamFailure(mediaId)
+                if (currentRetry >= MAX_WATCHDOG_RECOVERIES || budgetExhausted) {
+                    bufferingWatchdogRecoveries.remove(mediaId)
+                    bufferingWaitStartMs.remove(mediaId)
+                    handleFinalFailure(failed)
+                    return@launch
+                }
+                bufferingWatchdogRecoveries[mediaId] = currentRetry + 1
+                retryCountMap[mediaId] = retryCountMap.getOrDefault(mediaId, 0) + 1
+                if (currentRetry == 0) {
+                    // First stall: fresh URL on the备用 itag, streamed cache kept. Only a
+                    // repeat stall clears it; downloaded files live elsewhere and are untouched.
+                    downloadUtil.invalidateUrlCache(mediaId)
+                    MusicPlayerUtils.forceRefreshForVideo(mediaId)
+                } else {
+                    performAggressiveCacheClear(mediaId)
+                }
+                notifyMusicWarning(getString(R.string.music_playback_warning_generic) + "\n诊断码：M-STALL-r$currentRetry-s${player.playbackState}（点右侧复制）")
+                restartFailedItem(failed, fromStart = player.currentPosition <= 0L)
+            }
+    }
+
+    /**
      * Main error handling logic with error-type-specific handlers.
      */
     private fun handlePlayerError(
@@ -1141,6 +1244,25 @@ class Media3MusicService : MediaLibraryService() {
         recoveringListenId = videoSwitch.listenId(mediaId)
 
         Log.e(TAG, "Playback error for $mediaId: ${error.errorCodeName} (code=${error.errorCode})", error)
+        // 失败当场亮诊断码(不等重试耗尽):分类供真机对照。
+        notifyMusicWarning(
+            getString(R.string.music_playback_warning_generic) +
+                "\n诊断码：M-ERR-" + (getHttpResponseCode(error)?.let { "HTTP$it" } ?: error.errorCodeName) +
+                "-r" + (retryCountMap[mediaId] ?: 0) + "（点右侧复制）",
+        )
+        // Only format-shaped failures blacklist the itag; a network drop is not its fault.
+        val httpCode = getHttpResponseCode(error)
+        val decoderFailure =
+            error.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED ||
+                error.errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED ||
+                error.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED ||
+                error.errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED
+        if (httpCode in setOf(403, 404, 416) ||
+            error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ||
+            decoderFailure
+        ) {
+            downloadUtil.noteStreamFailure(mediaId, immediate = decoderFailure)
+        }
         lastPlaybackErrorAtMap[mediaId] = System.currentTimeMillis()
         lifecycleScope.launch {
             playbackErrorLog.add(mediaId, error.errorCodeName, retryCountMap.getOrDefault(mediaId, 0))
@@ -1544,7 +1666,17 @@ class Media3MusicService : MediaLibraryService() {
     ) {
         val mediaId = failed.mediaId
         Log.w(TAG, "All retries exhausted for $mediaId, marking as failed")
-        notifyMusicWarning(warning)
+        PlayerDiagnostics.logWarning(
+            TAG,
+            "music final failure id=$mediaId retries=${retryCountMap[mediaId] ?: 0} " +
+                "state=${player.playbackState} pos=${player.currentPosition} buffered=${player.bufferedPosition}",
+        )
+        val diagCode =
+            "M-" + (io.github.aedev.flow.player.stream.InnerTubeVideoStreamExtractor.blockOf(mediaId)?.name
+                ?: if (io.github.aedev.flow.player.stream.InnerTubeVideoStreamExtractor.isGone(mediaId)) "GONE" else "RESOLVE") +
+                "-r" + (retryCountMap[mediaId] ?: 0) + "-s" + player.playbackState
+        notifyMusicWarning("$warning\n诊断码：$diagCode（点右侧复制）")
+        bufferingWaitStartMs.remove(mediaId)
         retryCountMap.remove(mediaId)
         lastPlaybackErrorAtMap.remove(mediaId)
         if (recentlyFailedSongs.size >= FAILED_SONGS_CACHE_SIZE) {

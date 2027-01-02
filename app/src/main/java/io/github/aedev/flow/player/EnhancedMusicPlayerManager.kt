@@ -206,6 +206,10 @@ object EnhancedMusicPlayerManager {
     private val _playbackWarnings = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val playbackWarnings: SharedFlow<String> = _playbackWarnings.asSharedFlow()
 
+    /** 播放页常显诊断码:失败当场可见可复制,不靠一闪而过的 snackbar(step13 承诺兑现)。 */
+    private val _musicDiagnostic = MutableStateFlow<String?>(null)
+    val musicDiagnostic: StateFlow<String?> = _musicDiagnostic.asStateFlow()
+
     /** Emitted after every seek, however it was asked for, so other devices hear the new position at once. */
     private val _seekEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -239,7 +243,7 @@ object EnhancedMusicPlayerManager {
     private val _repeatMode = MutableStateFlow(RepeatMode.OFF)
     val repeatMode: StateFlow<RepeatMode> = _repeatMode.asStateFlow()
 
-    private val _playingFrom = MutableStateFlow("Flow Music")
+    private val _playingFrom = MutableStateFlow("流光音乐")
     val playingFrom: StateFlow<String> = _playingFrom.asStateFlow()
 
     private val _isLiked = MutableStateFlow(false)
@@ -446,6 +450,9 @@ object EnhancedMusicPlayerManager {
                 override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                     Log.e("EnhancedMusicPlayer", "Player error: ${error.errorCodeName} (${error.errorCode})", error)
                     retryCount = 0
+                    // 错误态出口:服务侧负责重取/跳过,这里先停转圈,恢复时状态监听会重新置位。
+                    _playerState.value =
+                        _playerState.value.copy(isBuffering = false, isPreparing = false, isPlaying = false)
                 }
             },
         )
@@ -699,7 +706,12 @@ object EnhancedMusicPlayerManager {
     }
 
     fun showPlaybackWarning(message: String) {
+        if (message.contains("诊断码")) _musicDiagnostic.value = message
         _playbackWarnings.tryEmit(message)
+    }
+
+    fun clearMusicDiagnostic() {
+        _musicDiagnostic.value = null
     }
 
     fun playTrack(
@@ -733,7 +745,13 @@ object EnhancedMusicPlayerManager {
         // would read as the same session. Start radio re-marks it from its pending seed.
         _radioStationActive.value = false
 
-        _playerState.value = _playerState.value.copy(isPreparing = false)
+        _playerState.value =
+            _playerState.value.copy(
+                isPreparing = false,
+                position = startPositionMs,
+                // 队列元数据有时长就先显示,不要等取流成功才从 0:00 跳出来;歌词同步也靠它。
+                duration = if (track.duration > 0) track.duration * 1000L else _playerState.value.duration,
+            )
 
         val activeQueue = if (queue.isNotEmpty()) queue else listOf(track)
         _queue.value = activeQueue
@@ -1549,7 +1567,7 @@ object EnhancedMusicPlayerManager {
         earlyNext = null
         playerItemFiles = emptyMap()
         _currentPosition.value = 0L
-        _playingFrom.value = "Flow Music"
+        _playingFrom.value = "流光音乐"
         _playerState.value = MusicPlayerState()
     }
 

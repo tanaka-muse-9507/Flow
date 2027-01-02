@@ -19,10 +19,31 @@ class SettingsIndexTest {
     }
 
     @Test
-    fun `every page but the editors, which need something to open, has an entry`() {
+    fun `every kept page but the editors, which need something to open, has an entry`() {
         val pages = all.mapNotNull(DestinationIndex::destinationOf).toSet()
         val editors = setOf(SettingsDestination.CUSTOM_THEME_EDIT, SettingsDestination.PROFILE_EDIT)
-        assertEquals(SettingsDestination.entries.toSet() - SettingsDestination.HOME - editors, pages)
+        // 流光精简已删页:搜索不可达,目的地条目与页内选项都不露出。
+        val removed =
+            setOf(
+                SettingsDestination.TASTE,
+                SettingsDestination.INTERESTS,
+                SettingsDestination.HIDDEN_CONTENT,
+                SettingsDestination.FAVOURITE_ARTISTS,
+                SettingsDestination.DISCOVER_CHANNELS,
+                SettingsDestination.TOPICS,
+                SettingsDestination.INTEGRATIONS,
+                SettingsDestination.SCROBBLING,
+                SettingsDestination.DISCORD_PRESENCE,
+                SettingsDestination.SYNC,
+                SettingsDestination.PROFILES,
+                SettingsDestination.NOTIFICATIONS,
+                SettingsDestination.WELLBEING,
+                SettingsDestination.SECURITY,
+                SettingsDestination.WIDGETS,
+            )
+        assertEquals(SettingsDestination.entries.toSet() - SettingsDestination.HOME - editors - removed, pages)
+        assertTrue(all.none { it.destination in removed })
+        assertTrue(all.none { it.key.lowercase().contains("shorts") })
     }
 
     @Test
@@ -77,7 +98,7 @@ class SettingsIndexTest {
     @Test
     fun `a phone reaches every option but the TV-only ones`() {
         val unreachable = all.filterNot { DestinationIndex.isReachable(it, tv = false) }
-        assertEquals(listOf(DestinationIndex.entry(SettingsDestination.REMOTE_GUIDE), ProfilesIndex.askWhosWatching), unreachable)
+        assertEquals(listOf(DestinationIndex.entry(SettingsDestination.REMOTE_GUIDE)), unreachable)
     }
 
     @Test

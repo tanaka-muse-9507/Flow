@@ -1,0 +1,550 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 流光启动屏:深色底#1D1B19+logo融入(去白底)。全部 Starting 子主题同名覆盖,
+     旧版按深色主题/图标别名持久化的启动主题升级首启也落到深色底。 -->
+<resources>
+    <style name="Theme.Flow.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.Aurora" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.Baklava" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.Bauhaus" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.CandyCane" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.Clapper" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.ClapperDark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.Donut" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.Gummy" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.Mallow" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.Mixtape" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.Neon" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.Telly" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.Tide" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Art.Wafer" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Amoled" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.Aurora" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.Baklava" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.Bauhaus" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.CandyCane" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.Clapper" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.ClapperDark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.Donut" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.Gummy" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.Mallow" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.Mixtape" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.Neon" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.Telly" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.Tide" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Art.Wafer" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Dynamic" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Expressive" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Expressive.Cookie" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Expressive.Mint" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Expressive.Oval" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Expressive.Pill" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Expressive.Play" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Expressive.Scallop" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Expressive.Segmented" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Expressive.Sky" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Ghost" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Material.Mint" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Material.Sky" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Monochrome" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.Play" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Amoled" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.Aurora" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.Baklava" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.Bauhaus" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.CandyCane" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.Clapper" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.ClapperDark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.Donut" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.Gummy" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.Mallow" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.Mixtape" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.Neon" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.Telly" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.Tide" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Art.Wafer" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Dynamic" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Expressive" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Expressive.Cookie" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Expressive.Mint" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Expressive.Oval" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Expressive.Pill" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Expressive.Play" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Expressive.Scallop" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Expressive.Segmented" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Expressive.Sky" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Ghost" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Material.Mint" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Material.Sky" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Monochrome" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.Play" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Amoled" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.Aurora" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.Baklava" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.Bauhaus" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.CandyCane" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.Clapper" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.ClapperDark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.Donut" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.Gummy" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.Mallow" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.Mixtape" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.Neon" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.Telly" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.Tide" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Art.Wafer" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Dynamic" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Expressive" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Expressive.Cookie" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Expressive.Mint" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Expressive.Oval" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Expressive.Pill" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Expressive.Play" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Expressive.Scallop" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Expressive.Segmented" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Expressive.Sky" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Material.Mint" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Material.Sky" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Monochrome" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.Play" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Material.Mint" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Material.Sky" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/liuguang_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_liuguang</item>
+        <item name="postSplashScreenTheme">@style/Theme.Flow</item>
+    </style>
+</resources>

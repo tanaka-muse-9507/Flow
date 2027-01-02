@@ -59,7 +59,7 @@ internal fun HomeCardOrigin.lane(): FeedSource? =
         HomeCardOrigin.Kind.SUBSCRIPTION -> FeedSource.SUBS
         HomeCardOrigin.Kind.RELATED -> FeedSource.RELATED
         HomeCardOrigin.Kind.SEARCH -> FeedSource.DISCOVERY
-        HomeCardOrigin.Kind.CHANNEL_MEMORY, HomeCardOrigin.Kind.NEIGHBOUR -> null
+        HomeCardOrigin.Kind.CHANNEL_MEMORY, HomeCardOrigin.Kind.NEIGHBOUR, HomeCardOrigin.Kind.LIUGUANG_SEED -> null
     }
 
 private fun NeuroNeighbourStore.LaneCounts.toYield() =

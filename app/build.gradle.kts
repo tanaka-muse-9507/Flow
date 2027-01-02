@@ -1,5 +1,14 @@
 import com.android.build.api.variant.BuildConfigField
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -60,8 +69,8 @@ android {
         applicationId = "io.github.aedev.flow"
         minSdk = 26
         targetSdk = 36
-        versionCode = 21
-        versionName = "3.1.0"
+        versionCode = 36
+        versionName = "3.1.0-liuguang.step14"
 
         buildConfigField("int", "NIGHTLY_RUN", "0")
         buildConfigField("String", "APP_LANGUAGE_TAGS", "\"${(listOf("en") + translatedLocaleTags()).joinToString(",")}\"")
@@ -107,6 +116,8 @@ android {
         }
         create("foss") {
             dimension = "version"
+            // Fork build (流光): installs beside the original Flow instead of colliding with it.
+            applicationIdSuffix = ".liuguang"
             buildConfigField("Boolean", "UPDATER_ENABLED", "false")
             buildConfigField("String", "UPDATE_APK_PREFIX", "\"flow-foss\"")
         }
@@ -245,6 +256,47 @@ android {
         unitTests {
             isReturnDefaultValues = true
             isIncludeAndroidResources = true
+        }
+    }
+}
+
+// 流光图标:定版原图 base64 存 assets(避免二进制推送污染),构建时解码成高清 drawable-nodpi WebP。
+abstract class DecodeLiuguangIconTask : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val fullB64: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val foregroundB64: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun decodeIcons() {
+        val drawableDir = outputDir.get().asFile.resolve("drawable-nodpi")
+        drawableDir.mkdirs()
+        fun decode(source: RegularFileProperty, targetName: String) {
+            val text = source.get().asFile.readText().filterNot { it.isWhitespace() }
+            drawableDir.resolve(targetName).writeBytes(Base64.getDecoder().decode(text))
+        }
+        decode(foregroundB64, "ic_launcher_foreground_liuguang_hd.webp")
+        decode(fullB64, "ic_splash_liuguang_hd.webp")
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        if (variant.productFlavors.any { it.second == "foss" }) {
+            val decodeTask =
+                tasks.register<DecodeLiuguangIconTask>(
+                    "decode" + variant.name.replaceFirstChar { it.uppercaseChar() } + "LiuguangIcon",
+                ) {
+                    fullB64.set(layout.projectDirectory.file("src/main/assets/liuguang/icon-splash-dark.b64"))
+                    foregroundB64.set(layout.projectDirectory.file("src/main/assets/liuguang/icon-foreground.b64"))
+                }
+            variant.sources.res?.addGeneratedSourceDirectory(decodeTask, DecodeLiuguangIconTask::outputDir)
         }
     }
 }

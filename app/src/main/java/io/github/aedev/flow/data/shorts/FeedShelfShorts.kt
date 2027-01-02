@@ -18,4 +18,4 @@ fun List<FeedShelf>.withoutShorts(): List<FeedShelf> =
     }
 
 /** A collaboration reel arrives as a plain video lockup marked as a Short, so both shapes count. */
-fun FeedItem.isShort(): Boolean = this is FeedItem.ShortItem || (this is FeedItem.VideoItem && video.isShort)
+fun FeedItem.isShort(): Boolean = this is FeedItem.ShortItem || (this is FeedItem.VideoItem && video.isShortLike())
