@@ -3923,7 +3923,7 @@ class PlayerPreferences(
     val preferredSubtitleLanguage: Flow<String> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
-                preferences[Keys.PREFERRED_SUBTITLE_LANGUAGE] ?: CaptionTrackResolver.NO_PREFERRED_LANGUAGE
+                preferences[Keys.PREFERRED_SUBTITLE_LANGUAGE] ?: "zh-Hans" // 流光强制中文默认
             }.distinctUntilChanged()
 
     suspend fun setPreferredSubtitleLanguage(language: String) {

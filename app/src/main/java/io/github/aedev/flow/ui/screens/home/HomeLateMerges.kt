@@ -190,7 +190,7 @@ internal class HomeLateMerges(
                 uiState.update { state ->
                     added = 0
                     // 首页为空时预制供给必须能上屏（旧守卫把供给整批丢弃）；仅 wave1 加载中等待合并。
-                    if (state.isLoading && state.videos.isNotEmpty()) return@update state
+                    // step13:缓存已上屏且 wave1 加载中也合并种子,不整批丢弃。
                     // At the top the seed pool must reach the first screen (5:5), not hide below
                     // the viewport; deeper in the feed keep the no-shift below-viewport merge.
                     val updated =

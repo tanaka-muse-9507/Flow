@@ -1103,7 +1103,7 @@ class EnhancedPlayerManager private constructor() {
                 prefs.preferredSubtitleLanguage,
                 prefs.autoSubtitlesTurnedOff,
             ) { enabled, language, turnedOff ->
-                SubtitleAutoPolicy(enabled, language, turnedOff)
+                SubtitleAutoPolicy(enabled, language.takeUnless { it.isBlank() || it == "none" } ?: "zh-Hans", turnedOff)
             }.collect { policy ->
                 if (subtitleTracks.setPolicy(policy)) {
                     publishSubtitles()
@@ -2622,7 +2622,7 @@ class EnhancedPlayerManager private constructor() {
                 prefs.defaultQualityCellular.first()
             }
         val preferredAudioLanguage = prefs.preferredAudioLanguage.first()
-        val preferredSubtitleLanguage = prefs.preferredSubtitleLanguage.first()
+        val preferredSubtitleLanguage = prefs.preferredSubtitleLanguage.first().takeUnless { it.isBlank() || it == "none" } ?: "zh-Hans"
         val preferredCodecKey = prefs.videoCodecPriority.first()
         val limitFrameRate = prefs.limitFrameRate30.first()
         val extraction =
@@ -2775,7 +2775,7 @@ class EnhancedPlayerManager private constructor() {
                     prefs.defaultQualityCellular.first()
                 }
             val preferredAudioLanguage = prefs.preferredAudioLanguage.first()
-            val preferredSubtitleLanguage = prefs.preferredSubtitleLanguage.first()
+            val preferredSubtitleLanguage = prefs.preferredSubtitleLanguage.first().takeUnless { it.isBlank() || it == "none" } ?: "zh-Hans"
             val preferredCodecKey = prefs.videoCodecPriority.first()
             val limitFrameRate = prefs.limitFrameRate30.first()
             val extraction =

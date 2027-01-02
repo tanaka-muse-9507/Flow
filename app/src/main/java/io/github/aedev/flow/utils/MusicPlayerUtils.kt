@@ -288,15 +288,24 @@ object MusicPlayerUtils {
             // 取流探活：range 请求验证 URL 真能出数据，403/空响应就换下一个格式，
             // 不把死链交给播放器重试到放弃（刘若英《當愛在靠近》类厂牌曲）。
             val triedItags = mutableSetOf<Int>()
+            val firstFormat = format
             while (true) {
                 val url = format.url
-                if (url.isNullOrEmpty() || probeStreamUrl(url)) break
+                if (url.isNullOrEmpty() || probeStreamUrl(url, extraction.usedClient.userAgent)) break
                 triedItags += format.itag
                 Log.w(TAG, "music probe failed $videoId itag=${format.itag}, trying next format")
                 PlayerDiagnostics.logWarning(TAG, "music probe failed $videoId itag=${format.itag}")
-                format = findBestAudioFormat(extraction.audioFormats, prefs, excludedItags + triedItags)
-                    ?: throw IOException("All audio formats probe-failed for $videoId")
-                if (format.itag in triedItags) break
+                val next = findBestAudioFormat(extraction.audioFormats, prefs, excludedItags + triedItags)
+                if (next == null || next.itag in triedItags) {
+                    // step13:探活全失败不判死。旧探活裸连无代理、UA 与客户端不符,
+                    // googlevideo 全 403,好链被误杀停 0:00。交回最佳格式给播放器
+                    // 自身重试/换源链(同路由同请求头),探活只作换格式参考。
+                    Log.w(TAG, "music probe all failed $videoId, serving best itag=${firstFormat.itag} unprobed")
+                    PlayerDiagnostics.logWarning(TAG, "music probe all failed $videoId, unprobed itag=${firstFormat.itag}")
+                    format = firstFormat
+                    break
+                }
+                format = next
             }
             val streamUrl = format.url ?: throw IOException("Audio format ${format.itag} of $videoId has no url")
             val response = extraction.playerResponse
@@ -411,19 +420,35 @@ object MusicPlayerUtils {
 
     private const val MEDIUM_BITRATE_TARGET = 128_000
 
-    /** Range 探活：2xx 且有数据才算活；异常/403 判死换格式。 */
-    private fun probeStreamUrl(url: String): Boolean =
+    /**
+     * Range 探活:必须与播放器同路由(应用代理)+同请求头(客户端 UA),
+     * 裸连探活在代理网络下全 403 误杀好链(step13 郭静停 0:00)。
+     */
+    private fun probeStreamUrl(
+        url: String,
+        userAgent: String,
+    ): Boolean =
         runCatching {
-            val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-            conn.connectTimeout = 6_000
-            conn.readTimeout = 6_000
-            conn.setRequestProperty("Range", "bytes=0-1023")
-            conn.setRequestProperty("User-Agent", "Mozilla/5.0")
-            try {
-                val code = conn.responseCode
-                code in 200..299 && conn.inputStream.use { it.read() >= 0 }
-            } finally {
-                conn.disconnect()
+            val client =
+                io.github.aedev.flow.network.AppProxyManager.buildLive(
+                    okhttp3.OkHttpClient
+                        .Builder()
+                        .connectTimeout(6, java.util.concurrent.TimeUnit.SECONDS)
+                        .readTimeout(6, java.util.concurrent.TimeUnit.SECONDS),
+                )
+            val streamClient = StreamDenialClassifier.clientOf(url)
+            val headers =
+                io.github.aedev.flow.player.datasource.GoogleVideoRequestPolicy.headers(streamClient) +
+                    ("User-Agent" to io.github.aedev.flow.player.datasource.GoogleVideoRequestPolicy.userAgent(streamClient, userAgent))
+            val request =
+                okhttp3.Request
+                    .Builder()
+                    .url(url)
+                    .header("Range", "bytes=0-1023")
+                    .apply { headers.forEach { (k, v) -> header(k, v) } }
+                    .build()
+            client.newCall(request).execute().use { response ->
+                response.code in 200..299 && (response.body?.byteStream()?.read() ?: -1) >= 0
             }
         }.getOrDefault(false)
 }

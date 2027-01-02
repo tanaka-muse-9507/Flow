@@ -1216,7 +1216,7 @@ class Media3MusicService : MediaLibraryService() {
                 } else {
                     performAggressiveCacheClear(mediaId)
                 }
-                notifyMusicWarning(getString(R.string.music_playback_warning_generic))
+                notifyMusicWarning(getString(R.string.music_playback_warning_generic) + "\n诊断码：M-STALL-r$currentRetry-s${player.playbackState}（点右侧复制）")
                 restartFailedItem(failed, fromStart = player.currentPosition <= 0L)
             }
     }

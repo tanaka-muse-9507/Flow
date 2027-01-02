@@ -35,7 +35,7 @@ internal object ShortsCaptionChoice {
         preferredLanguage: String,
     ): SubtitleAutoPolicy =
         when (choice) {
-            FOLLOW -> SubtitleAutoPolicy(autoEnable, preferredLanguage)
+            FOLLOW -> SubtitleAutoPolicy(autoEnable, preferredLanguage.takeUnless { it.isBlank() || it == "none" } ?: "zh-Hans")
             OFF -> SubtitleAutoPolicy.OFF
             else -> SubtitleAutoPolicy(enabled = true, languageTag = choice)
         }

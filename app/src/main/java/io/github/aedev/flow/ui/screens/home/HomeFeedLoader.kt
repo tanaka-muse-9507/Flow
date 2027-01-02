@@ -82,7 +82,8 @@ internal class HomeFeedLoader(
     val isLoadRunning: Boolean get() = feedJob?.isActive == true
 
     fun hydratePersistentHomeFeed() {
-        scope.launch(PerformanceDispatcher.networkIO) {
+        val hydrateStart = System.currentTimeMillis()
+        scope.launch(PerformanceDispatcher.diskIO) {
             val cachedCards =
                 runCatching {
                     persistentHomeFeedCache.loadLastFeedCards(session.cacheFilters())
@@ -108,10 +109,16 @@ internal class HomeFeedLoader(
             // Shown before any network call: the collaboration avatars fill in after (#1301).
             var shownIds = emptyList<String>()
             uiState.update { state ->
-                if (state.videos.isNotEmpty()) return@update state
-                val videos = launchCards
+                // 竞态修复:wave1 先落外部卡时缓存种子仍要并入首屏,不能整批丢弃等 RSS。
+                val hasSeed = state.videos.any {
+                    state.origins[it.id]?.kind in
+                        setOf(HomeCardOrigin.Kind.LIUGUANG_SEED, HomeCardOrigin.Kind.SUBSCRIPTION)
+                }
+                if (hasSeed) return@update state
+                val videos = (launchCards + state.videos).distinctBy { it.id }
                 shownIds = videos.map { it.id }
                 session.cachedOnScreenIds = shownIds.toSet()
+                Log.d(HOME_LOG_TAG, "Home cache first frame cards=${videos.size} hydrateMs=${System.currentTimeMillis() - hydrateStart}")
                 HomeFeedCache.update(videos, state.shorts)
                 state.copy(
                     videos = videos,
@@ -157,6 +164,8 @@ internal class HomeFeedLoader(
         session.feedGeneration++
         io.github.aedev.flow.data.liuguang.LiuguangSupplyGate.homeSupplySettled.value = false
         uiState.update { it.copy(isLoading = true, error = null) }
+        // 流光:152 人池供给与 wave1 并行起跑,不等 wave1 落定才开始拉。
+        lateMerges.startLiuguangRssSupply()
 
         feedJob =
             scope.launch(PerformanceDispatcher.networkIO) {

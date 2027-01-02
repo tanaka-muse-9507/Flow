@@ -606,7 +606,7 @@ internal object CaptionTranslator {
     private fun cacheFile(
         context: Context,
         hash: String,
-    ): File = File(File(context.cacheDir, "subtitle-translate-v4"), "$hash.txt")
+    ): File = File(File(context.cacheDir, "subtitle-translate-v5"), "$hash.txt")
 
     private class Segment(
         val text: String,
@@ -938,6 +938,18 @@ internal object CaptionTranslator {
         }
     }
 
+    /** 第三语言防线:译文含阿拉伯等非中文脚本且无汉字即拒收,走下一兜底,绝不上屏。 */
+    internal fun isChineseOutput(text: String): Boolean {
+        val cjk = text.count { it in '\u4e00'..'\u9fff' }
+        if (cjk > 0) return true
+        val foreignScript =
+            text.count {
+                it in '\u0600'..'\u06ff' || it in '\u0400'..'\u04ff' ||
+                    it in '\u3040'..'\u30ff' || it in '\uac00'..'\ud7af'
+            }
+        return foreignScript == 0
+    }
+
     private fun needsTranslation(text: String): Boolean {
         val letters = text.count { it.isLetter() }
         if (letters == 0) return false
@@ -954,8 +966,8 @@ internal object CaptionTranslator {
             if (token.isCancelled) return null
             val output = runCatching { request(model, joined, token) }.getOrNull() ?: continue
             val parts = output.split(SEPARATOR).map { it.trim() }
-            if (parts.size == chunk.size && parts.any { it.isNotBlank() }) return parts
-            Log.w(TAG, "chunk split mismatch model=$model expected=${chunk.size} got=${parts.size}")
+            if (parts.size == chunk.size && parts.any { it.isNotBlank() } && isChineseOutput(output)) return parts
+            Log.w(TAG, "chunk rejected model=$model expected=${chunk.size} got=${parts.size} chinese=${isChineseOutput(output)}")
         }
         // Third fallback: the viewer's own AI, only when they enabled it and filled a key.
         // Direct route only, so the key never travels through the in-app proxy.
@@ -966,14 +978,19 @@ internal object CaptionTranslator {
                     .getOrNull()
             if (output != null) {
                 val parts = output.split(SEPARATOR).map { it.trim() }
-                if (parts.size == chunk.size && parts.any { it.isNotBlank() }) return parts
+                if (parts.size == chunk.size && parts.any { it.isNotBlank() } && isChineseOutput(output)) return parts
                 Log.w(TAG, "ai chunk split mismatch expected=${chunk.size} got=${parts.size}")
             }
         }
         if (chunk.size == 1 || token.isCancelled) return null
         val singles =
             chunk.map { segment ->
-                if (token.isCancelled) null else runCatching { request("Index-Translate-2B", segment, token) }.getOrNull()
+                if (token.isCancelled) {
+                    null
+                } else {
+                    runCatching { request("Index-Translate-2B", segment, token) }.getOrNull()
+                        ?.takeIf { isChineseOutput(it) }
+                }
             }
         return if (singles.any { !it.isNullOrBlank() }) singles.map { it.orEmpty() } else null
     }
