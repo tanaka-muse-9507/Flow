@@ -226,7 +226,10 @@ object HotFeedFilter {
                         HotTier.INSTITUTION -> "机构号"
                     }
             }
-        return if (categoryName == null) tierName else "$categoryName · $tierName"
+        // 专业媒体无类目判定时按新闻标注（其供给定位即新闻层），不编造具体类目。
+        val resolvedCategory =
+            categoryName ?: if (tierName == "专业媒体") "新闻" else null
+        return if (resolvedCategory == null) tierName else "$resolvedCategory · $tierName"
     }
 
     /** 按内容/频道/语言重打来源标注，不按供给路。 */

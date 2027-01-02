@@ -17,9 +17,9 @@ class HomeRssSupplyTest {
     fun supplyBalancesChineseAndEnglishAndKeepsNewestFirst() =
         runBlocking {
             val result = newSupply().supply(limit = 20)
-            assertEquals(30, result.attemptedChannels)
-            assertEquals(30, result.resolvedChannels)
-            assertEquals(30, result.fetchedChannels)
+            assertEquals(SeedPool.supplyReady.size, result.attemptedChannels)
+            assertEquals(SeedPool.supplyReady.size, result.resolvedChannels)
+            assertEquals(SeedPool.supplyReady.size, result.fetchedChannels)
             assertEquals(0, result.failedChannels)
             assertEquals(20, result.videos.size)
             assertEquals(10, result.zhCount)
@@ -70,7 +70,7 @@ class HomeRssSupplyTest {
                     .mapNotNull { it.handle }
                     .map(::normalizeHandle)
                     .toSet()
-            assertEquals(30, result.attemptedChannels)
+            assertEquals(SeedPool.supplyReady.size, result.attemptedChannels)
             assertEquals(expectedHandles, resolvedHandles.toSet())
             assertFalse(resolvedHandles.contains(normalizeHandle("AIsuperdomain")))
             assertFalse(resolvedHandles.contains(normalizeHandle("neoexplains")))
@@ -95,9 +95,9 @@ class HomeRssSupplyTest {
                     },
                 )
             val result = supply.supply(limit = 20)
-            assertEquals(30, result.attemptedChannels)
-            assertEquals(29, result.resolvedChannels)
-            assertEquals(28, result.fetchedChannels)
+            assertEquals(SeedPool.supplyReady.size, result.attemptedChannels)
+            assertEquals(SeedPool.supplyReady.size - 1, result.resolvedChannels)
+            assertEquals(SeedPool.supplyReady.size - 2, result.fetchedChannels)
             assertEquals(2, result.failedChannels)
             assertTrue(result.videos.isNotEmpty())
         }
@@ -150,16 +150,17 @@ class HomeRssSupplyTest {
                         }
                     },
                 )
-            val first = supply.supply(limit = 20)
+            // 缓存只对默认 limit 生效（60），用默认量测空结果不缓存、成功后命中缓存。
+            val first = supply.supply(limit = 60)
             assertTrue(first.videos.isEmpty())
-            assertEquals(30, first.failedChannels)
-            assertEquals(30, fetchCalls.get())
+            assertEquals(SeedPool.supplyReady.size, first.failedChannels)
+            assertEquals(SeedPool.supplyReady.size, fetchCalls.get())
             fetchEnabled.set(true)
-            val second = supply.supply(limit = 20)
-            assertEquals(20, second.videos.size)
+            val second = supply.supply(limit = 60)
+            assertEquals(60, second.videos.size)
             val secondFetchCount = fetchCalls.get()
-            assertTrue(secondFetchCount > 30)
-            val third = supply.supply(limit = 20)
+            assertTrue(secondFetchCount > SeedPool.supplyReady.size)
+            val third = supply.supply(limit = 60)
             assertEquals(secondFetchCount, fetchCalls.get())
             assertEquals(second.videos.map { it.id }, third.videos.map { it.id })
             assertEquals(second.zhCount, third.zhCount)
