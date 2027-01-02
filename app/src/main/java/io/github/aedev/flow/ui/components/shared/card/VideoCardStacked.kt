@@ -122,7 +122,7 @@ private fun StackedCardText(
             overflow = TextOverflow.Ellipsis,
         )
 
-        // 元数据不截断后段:频道名可省略,播放量·时间固定完整显示。
+        // 元数据:双列频道名独占一行完整显示;宽卡单行频道名可省略保尾段。
         val metadataTail =
             videoMetadataLine(
                 video = video,
@@ -143,6 +143,47 @@ private fun StackedCardText(
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             }
+        // 双列窄卡:频道名优先完整显示独占一行,播放·时间换到第二行,
+        // 不再 TES…/林… 截断频道名保尾段(Tanaka 20:32)。
+        if (dense && showChannel && state.channelName.isNotBlank()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+            ) {
+                if (state.avatarUrls.isNotEmpty()) {
+                    ChannelAvatarStack(
+                        urls = state.avatarUrls,
+                        contentDescription = state.channelName,
+                        avatarSize = MetadataAvatarSize,
+                        modifier = Modifier.size(MetadataAvatarSize).videoCardChannelClickable(state),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = state.channelName,
+                        style = metadataStyle,
+                        color = metadataColor,
+                        minLines = 1,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        text = listOf(metadataTail, video.membersOnlyText)
+                            .filter { !it.isNullOrBlank() }
+                            .joinToString(" \u00b7 "),
+                        style = metadataStyle,
+                        color = metadataColor,
+                        minLines = 1,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Clip,
+                    )
+                }
+            }
+            return@Column
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,

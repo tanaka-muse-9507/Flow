@@ -125,6 +125,10 @@ fun HomeScreen(
             }
         }
     var displayedHome by remember { mutableStateOf<List<Video>>(emptyList()) }
+    // 胶囊/下拉主动应用新批次:整表替换,不看滚动位置(点胶囊必须真刷新)。
+    val newVideosTick by viewModel.newVideosAppliedTick.collectAsStateWithLifecycle()
+    var forceReplaceHome by remember { mutableStateOf(false) }
+    LaunchedEffect(newVideosTick) { if (newVideosTick > 0) forceReplaceHome = true }
     var adoptedRefreshTime by remember { mutableStateOf(0L) }
     var hadPendingFeed by remember { mutableStateOf(false) }
     LaunchedEffect(homeKept, rawUiState.lastRefreshTime, rawUiState.pendingFeed, feedMode) {
@@ -141,6 +145,7 @@ fun HomeScreen(
         hadPendingFeed = rawUiState.pendingFeed != null
         displayedHome =
             when {
+                forceReplaceHome -> { forceReplaceHome = false; homeKept }
                 displayedHome.isEmpty() -> homeKept
                 // 后台新批次:顶部且刷新/待定批次落定才整表原子替换;已下滑只尾部追加,不跳滚动。
                 atTop && (pendingSettled || rawUiState.lastRefreshTime != adoptedRefreshTime) -> homeKept

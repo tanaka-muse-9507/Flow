@@ -57,6 +57,8 @@ class HotFunnel {
     var pickedEn: Int = 0
     /** 首屏 20 条类目计数（脱敏类目名计数，无标题频道）。 */
     var first20Categories: Map<String, Int> = emptyMap()
+    /** 首屏 20 条来源层级计数（个人/专业媒体/机构，脱敏）。 */
+    var first20Tiers: Map<String, Int> = emptyMap()
 
     fun snapshot(): HotFunnel =
         HotFunnel().also {
@@ -64,7 +66,7 @@ class HotFunnel {
             it.shortsLive = shortsLive; it.duration = duration; it.noise = noise
             it.stale = stale; it.missingTimestamp = missingTimestamp
             it.languageUnknown = languageUnknown; it.curatedChannel = curatedChannel; it.institution = institution
-            it.eligible = eligible; it.picked = picked; it.pickedZh = pickedZh; it.pickedEn = pickedEn; it.first20Categories = first20Categories
+            it.eligible = eligible; it.picked = picked; it.pickedZh = pickedZh; it.pickedEn = pickedEn; it.first20Categories = first20Categories; it.first20Tiers = first20Tiers
         }
 }
 
@@ -270,7 +272,8 @@ object HotFeedFilter {
         items: List<HotItem>,
         window: Int = FIRST_SCREEN_WINDOW,
     ): List<HotItem> {
-        val items = items.map { relabel(it) }
+        // 机构号整路不进:缓存旧序里的机构号直接清洗,不只是换出首屏。
+        val items = items.map { relabel(it) }.filter { tierAllowed(it) }
         if (items.size <= 1) return items
         val head = items.take(window).toMutableList()
         val tail = items.drop(window).toMutableList()
@@ -298,8 +301,9 @@ object HotFeedFilter {
             }
             i--
         }
+        // 个人博主主力:同类目队列内个人层排在专业媒体层之前。
         val queues = HotCategory.entries.associateWith { cat ->
-            ArrayDeque(head.filter { canonicalCategory(it) == cat })
+            ArrayDeque(head.filter { canonicalCategory(it) == cat }.sortedBy { tierOf(it).ordinal })
         }
         val pattern = listOf(
             HotCategory.TECH, HotCategory.FINANCE, HotCategory.HUMANITIES, HotCategory.LIFE,
@@ -324,7 +328,39 @@ object HotFeedFilter {
             }
             out.add(next)
         }
-        return out + tail
+        return enforceRollingQuotas(out + tail)
+    }
+
+    /**
+     * 全表滚动配额(缓存旧序/增量冻结序同过):任意连续20条新闻≤5、
+     * 前20同频道≤1、任意连续40条同频道≤2。超额条目稳定沉尾不删除,
+     * 第二屏 VOA 三连这类旧序靠此清洗;供给真不足时沉尾条目仍在表末可达。
+     */
+    fun enforceRollingQuotas(items: List<HotItem>): List<HotItem> {
+        if (items.size <= 1) return items
+        var pending = items
+        val kept = mutableListOf<HotItem>()
+        var guard = 0
+        while (pending.isNotEmpty() && guard++ < 4) {
+            val deferred = mutableListOf<HotItem>()
+            for (item in pending) {
+                val pos = kept.size
+                val newsInWindow = kept.takeLast(FIRST_SCREEN_WINDOW - 1)
+                    .count { canonicalCategory(it) == HotCategory.NEWS }
+                val channelIn20 = kept.takeLast(FIRST_SCREEN_WINDOW - 1)
+                    .count { it.video.channelId == item.video.channelId }
+                val channelIn40 = kept.takeLast(CUMULATIVE_WINDOW - 1)
+                    .count { it.video.channelId == item.video.channelId }
+                val ok = (canonicalCategory(item) != HotCategory.NEWS || newsInWindow < FIRST_SCREEN_WINDOW / 4) &&
+                    (pos >= FIRST_SCREEN_WINDOW || channelIn20 == 0) &&
+                    channelIn40 < CUMULATIVE_CHANNEL_CAP
+                if (ok) kept.add(item) else deferred.add(item)
+            }
+            if (deferred.size == pending.size) { kept.addAll(deferred); break }
+            pending = deferred
+        }
+        if (pending.isNotEmpty() && guard >= 4) kept.addAll(pending)
+        return kept
     }
 
     private val NOISE_WORDS =
@@ -503,14 +539,21 @@ object HotFeedFilter {
             val en = batchLanguage[PoolLanguage.EN] ?: 0
             val preferred = if (zh <= en) PoolLanguage.ZH else PoolLanguage.EN
             // 交错排布：优先语言内按类目/区域已选数升序、同数按热度序（sorted 原序）。
-            fun balanced(pool: List<HotItem>): HotItem? =
-                pool.withIndex().minWithOrNull(
+            fun balanced(pool: List<HotItem>): HotItem? {
+                // 领跑四条非新闻优先(科技财经人文生活交错领跑),供给无非新闻才放新闻。
+                val lead = if (displayed.size + picked.size < 4) {
+                    pool.filter { canonicalCategory(it) != HotCategory.NEWS }.ifEmpty { pool }
+                } else pool
+                return lead.withIndex().minWithOrNull(
                     compareBy<IndexedValue<HotItem>>(
                         { (batchCategory[categoryOf(it.value)] ?: 0) + (displayedCategory[categoryOf(it.value)] ?: 0) },
+                        // 个人博主主力:同类目计数时个人层先于专业媒体层。
+                        { tierOf(it.value).ordinal },
                         { (batchRegion[regionOf(it.value)] ?: 0) + (displayedRegion[regionOf(it.value)] ?: 0) },
                         { it.index },
                     ),
                 )?.value
+            }
             val next = balanced(remaining.filter { it.language == preferred && acceptable(it) })
                 ?: balanced(remaining.filter { acceptable(it) })
                 ?: balanced(remaining.filter { acceptable(it, relaxed = true) })
@@ -528,6 +571,9 @@ object HotFeedFilter {
             it.picked += picked.size
             it.first20Categories = (displayed + picked).take(FIRST_SCREEN_WINDOW)
                 .groupingBy { item -> canonicalCategory(item).name }
+                .eachCount()
+            it.first20Tiers = (displayed + picked).take(FIRST_SCREEN_WINDOW)
+                .groupingBy { item -> tierOf(item).name }
                 .eachCount()
             it.pickedZh += picked.count { item -> item.language == PoolLanguage.ZH }
             it.pickedEn += picked.count { item -> item.language == PoolLanguage.EN }

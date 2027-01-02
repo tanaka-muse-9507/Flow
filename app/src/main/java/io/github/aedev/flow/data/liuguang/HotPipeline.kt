@@ -122,7 +122,7 @@ data class HotDiagnostics(
             "curatedChannel=${funnel.curatedChannel} eligible=${funnel.eligible} picked=${funnel.picked} " +
             "zh=${funnel.pickedZh} en=${funnel.pickedEn} requests=$requests failures=$requestFailures " +
             "circuits=$circuitBreaks batches=$batches degraded=$degradedLevel curatedFill=$curatedFillCount " +
-            "fromCache=$firstFrameFromCache settled=$settledItems first20=${funnel.first20Categories}"
+            "fromCache=$firstFrameFromCache settled=$settledItems first20=${funnel.first20Categories} first20Tiers=${funnel.first20Tiers}"
 }
 
 /**
